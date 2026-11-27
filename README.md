@@ -9,12 +9,16 @@ hoặc máy tính, không cần cài gì.
 A pinball × number-merge game for the browser (Vietnamese UI). Balls carry numbers, bumpers grow
 them, the hoop banks them as money; buy more balls and merge equal numbers.
 
-## Hai chế độ / Two modes
+## Ba chế độ / Three modes
 
 - **Chơi**: mỗi màn 60 giây, 3 bóng cùng lúc, tự tay gạt. Đủ chỉ tiêu thì qua màn và chọn 1 trong
   3 nâng cấp.
 - **Sảng khoái**: bóng không rơi, tay gạt tự đánh, không tính giờ. Mở khi bạn tới màn 5 ở chế độ
   Chơi.
+- **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ở chỗ cái rổ là một ông
+  trùm. Bóng tự chơi, lớn dần nhờ đồ trên sân và trừ máu trùm bằng số của nó; rơi xuống là về số
+  gốc. Bốc đồ vào các ô đặt sẵn, kéo để đổi chỗ, gộp hai món giống nhau lên cấp. Có chiêu bấm tay,
+  nâng cấp, cúp giữ mãi, và sân vẫn kiếm tiền lúc bạn không mở game.
 
 ## Có gì trong game
 
@@ -31,14 +35,23 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 |---|---|
 | `index.html` | toàn bộ game trong một file; GitHub Pages phục vụ file này từ nhánh `main` |
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
+| `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs` kiểm thử tương tác, `run.cjs sim` và `joy.cjs` cho bot chơi thử để cân bằng |
+| `test/` | kịch bản Playwright: `input.cjs` và `arena.cjs` kiểm thử tương tác; `run.cjs sim`, `joy.cjs`, `arenasim.cjs` cho bot chơi thử để cân bằng |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3
 cd test && npm install && npm install playwright
 node input.cjs                               # các kịch bản dùng Chrome ở /usr/bin/google-chrome
 ```
+
+### Thêm một chương cho Đấu Trùm
+
+Mỗi sân là một mục trong `COURTS` (`src/67-arena-data.js`): tên, lời mở và lời kết, kiểu xếp ô
+(`SLOT_SETS`), những món đồ bốc được ở sân đó, và dàn trùm. Mỗi trùm có tên, hình dáng (`look`),
+câu chào, câu thua và các đòn lấy từ `MOVES`. Sau sân viết tay cuối cùng, game tự ghép sân và trùm
+từ các danh sách trong `GEN`, nên đường đi không bao giờ hết. Đồ mới thêm vào `GEAR`, chiêu mới
+vào `SKILLS`; luật của chúng nằm ở `gearHit` và `useSkill` trong `src/68-arena.js`.
 
 Sửa gì trong `src/` thì chạy lại `./build.sh` rồi commit cả `index.html`.
 Thêm `#dev` vào cuối địa chỉ trang để có `window.__pb`, cửa cho các kịch bản kiểm thử.

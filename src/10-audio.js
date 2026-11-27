@@ -178,6 +178,7 @@ const Sfx = (() => {
     save() { if (!ok('save', 0.1)) return; tone(440, 0.12, 'triangle', 0.15, 880); tone(880, 0.2, 'triangle', 0.13, 1320, 0.1); },
     gate() { if (!ok('gate', 0.1)) return; tone(600, 0.1, 'sine', 0.14, 1200); tone(900, 0.14, 'sine', 0.12, 1800, 0.08); },
     fail() { if (!ok('fail', 0.2, 1)) return; [0, -3, -7, -12].forEach((s, k) => tone(330 * Math.pow(2, s / 12), 0.3, 'triangle', 0.14, 0, k * 0.16)); },
+    whistle() { if (!ok('whistle', 0.3, 1)) return; tone(2350, 0.11, 'square', 0.07); tone(2700, 0.2, 'square', 0.07, 0, 0.1); tone(2350, 0.09, 'triangle', 0.08, 0, 0.1); },
     tock(s) { if (!ok('tock', 0.2)) return; tone(s <= 3 ? 1320 : 880, 0.07, 'square', 0.09); },
     buzzer() { if (!ok('buzz', 0.3, 1)) return; tone(196, 0.7, 'sawtooth', 0.16); tone(147, 0.7, 'square', 0.1); },
     /* one note of a tune, by MIDI number: a soft bell. ui = true lets it through on the menu (trying a tune out) */

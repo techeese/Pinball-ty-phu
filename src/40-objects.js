@@ -25,7 +25,7 @@ const OBJ_COL = { add: SUN, mul: MINT, peg: PAPER, pig: '#ffb3cc', bar: CORAL, r
 const VIOLET = '#b28cff';
 
 function hitObj(b, o) {
-  if (o.off) return;
+  if (o.off || o.pen > 0) return;
   const dx = b.x - o.x, dy = b.y - o.y, rr = b.r + o.r, d2 = dx * dx + dy * dy;
   if (d2 >= rr * rr) return;
   if (o.sensor) { sensorTouch(o, b); return; }
@@ -78,6 +78,8 @@ function hitObject(o, b, nx, ny, px, py) {
 }
 function triggerObj(o, b, primary) {
   o.pulse = 1; o.flash = 1;
+  if (o.kind === 'boss') { bossHit(o, b); return; }
+  if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
     case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
@@ -176,8 +178,16 @@ function dupBall(o, b) {
 function cannonFire(o) {
   const b = o.hold;
   o.hold = null; b.held = null; o.cd = 8; o.pulse = 1;
-  const hp = lvl.hoops[0], g = gravity();
-  const dx = hp.bx + hp.dir * hp.w * 0.5 - o.x, dy = hp.y - 26 - o.y;
+  const hp = lvl.hoops[0], g = gravity(), B = lvl.boss;
+  let dx, dy;
+  if (B) {
+    /* Đấu Trùm: there is no hoop; the lob comes down on the boss's head, where he will be by then */
+    dy = B.y - B.r - 4 - o.y;
+    const Tb = clamp(Math.sqrt((2 * Math.max(40, 110 - dy)) / g) + 0.4, 0.6, 1.25), m = B.mv;
+    dx = (m && m.t === 'h' ? B.x0 + m.a * Math.sin((TAU * (lvl.t + Tb)) / m.p + (m.ph || 0)) : B.x) - o.x;
+    b.shotK = o.gear ? GEAR[o.gear].val(o.tier) : 1.5;
+  } else if (hp) { dx = hp.bx + hp.dir * hp.w * 0.5 - o.x; dy = hp.y - 26 - o.y; }
+  else { dx = FW / 2 - o.x; dy = 120 - o.y; }
   const T = clamp(Math.sqrt((2 * Math.max(40, 110 - dy)) / g) + 0.4, 0.6, 1.25);
   b.x = o.x; b.y = o.y; b.vx = dx / T; b.vy = (dy - 0.5 * g * T * T) / T;
   b.flight = T; b.cannon = T + 0.6; b.noFlip = false; b.stuckT = 0;

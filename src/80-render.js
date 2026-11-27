@@ -182,7 +182,11 @@ function drawHoopFront(c, h) {
   c.restore();
 }
 
-function drawObj(c, o) {
+function drawObj(c, o, raw) {
+  if (!raw) {
+    if (o.kind === 'boss') { drawBoss(c, o); return; }
+    if (o.gear) { drawGear(c, o); return; }
+  }
   c.save();
   c.translate(o.x, o.y);
   const p = o.pulse, sc = 1 + 0.26 * p * p;
@@ -453,7 +457,8 @@ function drawField(c) {
   if (!stCv || stKey !== view.k) buildStatic();
   c.drawImage(stCv, 0, 0, stCv.width, stCv.height, 0, 0, stCv.width / view.k, stCv.height / view.k);
   if (run.feverT > 0) drawFever(c);
-  if (!S.demo && !joy() && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
+  if (!S.demo && run.mode === 'normal' && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
+  if (arena()) drawArenaSlots(c);
   for (const h of lvl.hoops) drawBoard(c, h);
   for (const o of lvl.objs) drawObj(c, o);
   if (joy()) drawJoyFloor(c); else if (run.m.net > 0) drawNet(c);
@@ -469,6 +474,7 @@ function drawField(c) {
   if (lb && !lb.launch && (hot || balls.length > 1)) drawCrown(c, lb.x, lb.y - lb.r * (1 + 0.045 * Math.min(lb.tier, 4)) - (hot ? 7 : 5), hot ? 1.25 : 1);
   for (const h of lvl.hoops) drawHoopFront(c, h);
   if (hot) for (const h of lvl.hoops) drawHoopCall(c, h);
+  if (arena()) drawArenaOver(c);
   if (timed() && run.clockOn && run.timeLeft <= 5 && S.screen === 'play' && !REDUCE) {
     c.save();
     c.globalAlpha = 0.55 * (run.timeLeft - Math.floor(run.timeLeft));
@@ -523,6 +529,7 @@ function drawCombo(c) {
 
 /* ---------- HUD and tray ---------- */
 function drawHUD(c) {
+  if (arena()) { drawArenaHUD(c); return; }
   c.fillStyle = INK; c.fillRect(0, 0, LW, HUD_H);
   c.textAlign = 'left'; c.textBaseline = 'middle';
   c.font = '400 16px ' + FD; c.fillStyle = PAPER;
@@ -626,6 +633,7 @@ function drawHUD(c) {
 }
 
 function trayGeom() {
+  if (arena()) return arenaTrayGeom();
   const n = run.slots, pad = 8, buyW = 76, gap = 5;
   const availW = LW - pad * 2 - buyW - 8;
   const w = Math.min(54, (availW - gap * (n - 1)) / n), h = 62;
@@ -635,6 +643,7 @@ function trayGeom() {
 function slotRect(i, g) { return { x: g.x0 + i * (g.w + g.gap), y: g.y, w: g.w, h: g.h }; }
 
 function drawTray(c) {
+  if (arena()) { drawArenaTray(c); return; }
   const g = trayGeom(), y0 = HUD_H + FH;
   c.fillStyle = INK; c.fillRect(0, y0, LW, TRAY_H + 2);
   c.fillStyle = 'rgba(255,248,234,.14)'; c.fillRect(0, y0, LW, 2);
@@ -721,6 +730,7 @@ function drawFly(c) {
   }
 }
 function drawDrag(c) {
+  if (arena()) { drawArenaDrag(c); return; }
   const d = S.drag;
   if (!d || !d.drag) return;
   const t = run.tiles[d.i];
@@ -766,7 +776,8 @@ function drawHint(c) {
   for (const ln of lines) tw = Math.max(tw, c.measureText(ln).width);
   const two = lines.length > 1, w = Math.min(LW - 10, tw + 30), hh = two ? 46 : 29;
   /* top lines sit clear of the toast that may be showing under the score bar */
-  const y = HUD_H + (h.top ? (two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
+  /* in Đấu Trùm the boss stands where a top line would go: there it sits above his head */
+  const y = HUD_H + (h.top ? (arena() ? (two ? 42 : 34) : two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
   c.fillStyle = 'rgba(0,0,0,.35)'; rr(c, LW / 2 - w / 2, y - hh / 2 + 3.5, w, hh, 14.5); c.fill();
   rr(c, LW / 2 - w / 2, y - hh / 2 - 0.5, w, hh, 14.5); c.fillStyle = PAPER; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
   if (two) { txt(c, lines[0], LW / 2, y - 9, 14, INK); txt(c, lines[1], LW / 2, y + 8, 14, INK); }
@@ -830,7 +841,7 @@ function render() {
   drawTray(c);
   c.save();
   c.translate(S.shx, HUD_H + S.shy);
-  drawParticles(c); drawPopups(c); drawCombo(c);
+  drawParticles(c); drawPopups(c); if (!arena()) drawCombo(c);
   c.restore();
   drawPend(c); drawFly(c); drawCoach(c); drawDrag(c); drawBanner(c); drawHint(c);
   if (S.flash > 0) { c.globalAlpha = S.flash; c.fillStyle = S.flashCol; c.fillRect(0, HUD_H, LW, FH); c.globalAlpha = 1; }

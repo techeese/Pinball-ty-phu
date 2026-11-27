@@ -20,7 +20,10 @@
     <h1 class="logo"><span class="l1">PINBALL</span><span class="l2">TỶ PHÚ</span></h1>
     <p class="tag">Nảy bóng, gộp số, úp rổ lấy tiền</p>
     <button class="btn" id="bPlay" type="button">CHƠI<small>thử thách tính giờ, tự tay gạt</small></button>
+    <div class="modes">
     <button class="btn joy" id="bJoy" type="button"><span class="lk" id="jLock" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="19" height="19"><path d="M7.2 10.5V7.6a4.8 4.8 0 0 1 9.6 0v2.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10.2" width="15" height="11" rx="2.6" fill="currentColor"/></svg></span>SẢNG KHOÁI<small id="jSub">bóng không rơi, tay gạt tự đánh</small></button>
+    <button class="btn boss" id="bBoss" type="button"><i class="new">MỚI</i>ĐẤU TRÙM<small id="bossSub">xếp đồ, gộp đồ, hạ trùm</small></button>
+    </div>
     <ol class="how panel" id="mHow">
       <li><span>Chạm vào một <b>số</b> ở khay để thả bóng</span></li>
       <li><span>Chạm <b>trái</b> hoặc <b>phải</b> màn hình để gạt</span></li>
@@ -82,6 +85,25 @@
     <button class="btn sm" id="bSetBack" type="button">XONG</button>
   </section>
 
+  <section class="ov" id="ovArena">
+    <h2 class="ttl">PHÒNG THAY ĐỒ</h2>
+    <p class="sub" id="arHead"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="up" id="arTabUp" type="button" role="tab">Nâng cấp</button>
+      <button class="tab" data-t="cup" id="arTabCup" type="button" role="tab">Cúp</button>
+      <button class="tab" data-t="map" id="arTabMap" type="button" role="tab">Hành trình</button>
+    </div>
+    <div class="panel pf" id="arBody"></div>
+    <button class="btn sm" id="bArBack" type="button">VÀO SÂN</button>
+  </section>
+
+  <section class="ov" id="ovStory">
+    <p class="cap" id="stCap"></p>
+    <h2 class="ttl" id="stTitle"></h2>
+    <div class="panel story" id="stBody"></div>
+    <button class="btn" id="bStory" type="button">TIẾP</button>
+  </section>
+
   <section class="ov" id="ovProf">
     <h2 class="ttl">HỒ SƠ</h2>
     <div class="tierbox" id="pfTier"></div>
@@ -108,6 +130,12 @@
       <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <h3>Chế độ Đấu Trùm</h3>
+      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ở chỗ cái rổ là một ông trùm. Bóng chạm trùm thì trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
+      <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc.</p>
+      <p><b>Bốc đồ</b> đặt một món vào ô trống bất kỳ. Kéo để đổi ô, kéo hai món giống nhau vào nhau để gộp lên cấp, kéo xuống nút BÁN để bán. Chạm vào một món để xem nó làm gì.</p>
+      <p>Trùm đánh lại: chắn bóng, thổi phạt đồ, quát bóng bay, uống nước hồi máu. Các nút tròn ở góc sân là chiêu của bạn.</p>
+      <p>Hạ hết trùm của một sân thì sang sân mới và bắt đầu lại từ nhỏ. Cúp và những gì mua bằng cúp thì giữ mãi; sân đã lấy lại tự góp cúp theo giờ.</p>
       <h3>Chế độ Sảng khoái</h3>
       <p>Chế độ này mở khi bạn tới <b>màn <span id="hJoyAt">5</span></b> ở chế độ Chơi.</p>
       <p>Bóng không rơi: đệm lò xo dưới tay gạt và hai bàn đạp trên dốc luôn hất bóng lên lại. Bóng tự thả, tay gạt tự đánh, không tính giờ, không thua.</p>

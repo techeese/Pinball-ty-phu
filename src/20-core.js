@@ -89,6 +89,7 @@ function loadBest() {
         S.prof.song = { cur: sg.cur > 0 ? sg.cur | 0 : 0, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
         if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
         S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
+        S.prof.arena = p.arena ? arenaLoad(p.arena) : null;
       } else {
         /* a save from before there was a table: keep its records, marked as old */
         if (S.best.level > 1) S.prof.hs.normal.push({ id: 1, l: S.best.level, t: S.best.total, n: 0, d: 0, old: 1 });
@@ -111,13 +112,20 @@ function blankRun(mode) {
     combo: 0, comboT: 0, maxCombo: 0, bestDunk: 0, dunks: 0,
     fever: 0, feverT: 0, feverNeed: mode === 'joy' ? 110 : 60, fevers: 0,
     up: {}, upList: [],
-    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode === 'joy', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
+    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode !== 'normal', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
     tut: {}, time: 0, launches: 0, drains: 0, mile: 0, hitN: 0, ageSum: 0, nudges: 0,
   };
 }
 function newRun(mode) {
   run = blankRun(mode);
   balls.length = 0; pend.length = 0;
+  /* Đấu Trùm is not a run that starts over: it picks up the court that is kept in the save */
+  if (mode === 'boss') {
+    S.melPos = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
+    clearFx();
+    arenaBegin();
+    return;
+  }
   if (live()) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); bump('runs'); S.melPos = 0; }
   addTile(1); addTile(1); addTile(1);
   S.moneyShown = 0; S.progShown = 0; S.prevShown = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
@@ -344,9 +352,7 @@ function tierUp(b, tr) {
   if (tr <= lvl.maxTier) return;
   lvl.maxTier = tr;
   popup(b.x, b.y - 30, 'GẤP ' + fmt(Math.pow(10, tr)), tr >= 3 ? PUNCH : SUN, 15 + Math.min(tr, 4) * 2, 1.1, 1);
-  if (tr >= 3) award('x1k');
-  if (tr >= 6) award('x1m');
-  if (tr >= 9) award('x1b');
+  if (joy()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); }
   spark(b.x, b.y, SUN, 8 + k * 3, 300, 0.5);
   Sfx.tier(tr);
 }
@@ -360,7 +366,7 @@ function comboHit(w) {
     run.maxCombo = run.combo;
     if (!joy()) { if (run.combo === 30) award('combo30'); else if (run.combo === 80) award('combo80'); }
   }
-  if (run.feverT <= 0 && !S.demo && S.screen === 'play') {
+  if (run.feverT <= 0 && !S.demo && S.screen === 'play' && !arena()) {
     run.fever += w;
     if (run.fever >= run.feverNeed) startFever();
   }
@@ -377,6 +383,7 @@ const MILES = [[1e3, 'NGHÌN ĐÔ ĐẦU TIÊN'], [1e6, 'TRIỆU PHÚ'], [1e9, '
 function bank(amount, x, y) {
   amount = Math.floor(amount);
   if (!(amount > 0)) return 0;
+  if (arena()) return arenaPay(amount, x, y, true);
   run.money += amount; run.total += amount;
   coinsFx(x, y, amount);
   if (!S.demo) {
@@ -445,6 +452,7 @@ function drainBall(b) {
   }
   b.dead = true; run.drains++; run.ageSum += b.age;
   shake(4); Sfx.drain();
+  if (arena()) arenaLost(b);
   spark(clamp(b.x, FL.lx, FL.rx), FH - 8, SKIN[b.type].f, 10, 260, 0.5);
   if (run.m.insure > 0) {
     const pay = Math.floor(b.v * run.m.insure);
@@ -564,10 +572,10 @@ function scanLead(dt) {
   if (lead && S.screen === 'play' && !S.demo && need > 0 && pay >= need) {
     if (lvl.clutchT <= 0 && !lvl.clutchSaid && !lead.launch) {
       lvl.clutchSaid = true;
-      popup(lead.x, lead.y - 34, 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
+      popup(lead.x, lead.y - 34, arena() ? 'MỘT CÚ NỮA LÀ HẠ' : 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
       ring(lead.x, lead.y, 10, 70, 0.5, SUN, 5);
       Sfx.clutch();
-      if (live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
+      if (!arena() && live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
     }
     lvl.clutchT += dt;
   } else lvl.clutchT = 0;
@@ -599,7 +607,7 @@ function updateGame(dt, rdt) {
       ballFx(b, rdt);
     }
     if (b.v > lvl.maxV) lvl.maxV = b.v;
-    if (joy() && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
+    if ((joy() || arena()) && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
     if (b.held) continue;
     if (Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) > 8) { b.ax = b.x; b.ay = b.y; b.stuckT = 0; }
     else {
@@ -616,7 +624,8 @@ function updateGame(dt, rdt) {
   }
   const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? AUTO_SK : null);
   if (sk) botThink(dt, sk);
-  if (joy()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (joy() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (arena()) arenaUpdate(dt);
   if (S.demo && run.time > 50) newRun(run.mode);
   if (S.screen === 'clear') updateClear(rdt);
   else if (S.screen === 'play' && run.clockOn && timed()) {
@@ -718,6 +727,7 @@ function tutorial(rdt) {
   if (S.demo || S.sim || S.screen !== 'play') return;
   const tu = run.tut, pt = S.prof.tut, idle = balls.length === 0 && pend.length === 0;
   if (idle) S.idleT += rdt; else S.idleT = 0;
+  if (arena()) { arenaTutorial(); return; }
   if (S.rt < S.hintLock || (S.drag && S.drag.drag)) return;
   if (joy()) {
     if (!(pt.buy >= 2) && canBuy()) coach('buy', 'Đủ tiền rồi: bấm nút vàng để thêm bóng vào sân');

@@ -19,7 +19,7 @@ const LOG = [];
   const P = (lx, ly) => [box.x + (lx / 420) * box.width, box.y + (ly / 790) * box.height];
   const slot = (i) => page.evaluate((i) => { const g = __pb.trayGeom(), r = __pb.slotRect(i, g); return [r.x + r.w / 2, r.y + r.h / 2]; }, i);
   const buy = () => page.evaluate(() => { const b = __pb.trayGeom().buy; return [b.x + b.w / 2, b.y + b.h / 2]; });
-  const st = (f) => page.evaluate(f);
+  const st = (f, a) => page.evaluate(f, a);
   const tapAt = async (sel) => { const b = await page.locator(sel).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
 
   check('menu visible, demo running', await st(() => __pb.S.demo && document.getElementById('ovMenu').classList.contains('on')));
@@ -64,12 +64,13 @@ const LOG = [];
   await st(() => { __pb.run.money = 1000; __pb.S.hintLock = 0; });
   await page.waitForTimeout(250);
   check('with money in hand the coach points at the buy button', await st(() => __pb.S.coach && __pb.S.coach.kind === 'buy' && /nút vàng/.test(__pb.S.hint.text)), await st(() => [__pb.S.coach, __pb.S.hint && __pb.S.hint.text]));
+  const pre = await st(() => [__pb.run.money, __pb.run.total]);
   await page.mouse.click(...P(...(await buy())));
   await page.waitForTimeout(200);
   check('the first purchase is an achievement, shown as a toast and kept in the profile', await st(() => __pb.S.prof.ach.buy1 > 0 && __pb.S.prof.tut.buy === 1 && __pb.S.prof.st.buys === 1 && !!document.querySelector('#toasts .toast') && (/Khách quen/.test(document.getElementById('toasts').textContent) || __pb.toastQ.some((q) => q.title === 'Khách quen'))), await st(() => [__pb.S.prof.ach, document.getElementById('toasts').textContent, __pb.toastQ.map((q) => q.title)]));
   check('and the coach says what the new number is for', await st(() => /Số mới đã vào khay/.test(__pb.S.hint.text)), await st(() => __pb.S.hint && __pb.S.hint.text));
   await page.waitForTimeout(100);
-  check('buy button adds a number and charges for it', await st(() => !!__pb.run.tiles[3] && __pb.run.tiles[3].v === 1 && __pb.run.money < 1000 && __pb.run.buys === 1));
+  check('buy button adds a number and charges for it', await st((pre) => !!__pb.run.tiles[3] && __pb.run.tiles[3].v === 1 && (__pb.run.money - pre[0]) - (__pb.run.total - pre[1]) < 0 && __pb.run.buys === 1, pre));
 
   const a = await slot(1), b = await slot(2);
   await page.mouse.move(...P(...a)); await page.mouse.down();

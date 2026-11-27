@@ -106,7 +106,7 @@ function songCur() {
 function bounceNote(soft) {
   if (!live()) return false;
   const st = songState();
-  if (!joy()) {
+  if (run.mode === 'normal') {
     const before = songsOpen();
     bump('bounces');
     const after = songsOpen();
@@ -120,7 +120,7 @@ function bounceNote(soft) {
   }
   const sg = songCur();
   if (!sg) return false;
-  if (S.rt - S.melT < (joy() ? 0.19 : 0.12)) return true;
+  if (S.rt - S.melT < (joy() ? 0.19 : arena() ? 0.16 : 0.12)) return true;
   S.melT = S.rt;
   if (S.melPos >= sg.notes.length) S.melPos = 0;
   Sfx.mel(sg.notes[S.melPos], soft, run.feverT > 0);

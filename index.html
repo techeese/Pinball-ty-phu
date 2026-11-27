@@ -53,6 +53,19 @@ body{
 .btn.joy.locked:active{transform:none;box-shadow:none}
 .btn.joy.nope{animation:nope .34s}
 @keyframes nope{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+.modes{display:flex;gap:10px;width:100%;max-width:340px;align-items:stretch}
+.modes .btn{flex:1 1 0;min-width:0;font-size:15.5px;padding:12px 8px 10px}
+.modes .btn small{font-size:11.5px;line-height:1.15;margin-top:5px;text-wrap:balance}
+.modes .btn.joy .lk{margin-right:5px;vertical-align:-4px}
+.btn.boss{position:relative;background:var(--punch);color:var(--paper);box-shadow:0 6px 0 var(--court)}
+.btn.boss:active{box-shadow:0 1px 0 var(--court)}
+.btn.boss .new{position:absolute;right:-6px;top:-10px;font:800 10.5px/1 var(--body);font-style:normal;color:var(--ink);background:var(--sun);border:2px solid var(--ink);border-radius:8px;padding:4px 6px 3px;transform:rotate(8deg)}
+.cap{margin:0;font:800 13px/1 var(--body);letter-spacing:.08em;color:var(--sun)}
+.story{padding:14px 16px;font-size:15.5px;font-weight:600;line-height:1.35;max-width:350px}
+.story p{margin:0 0 9px}
+.story p:last-child{margin-bottom:0}
+#ovArena{gap:11px}
+#ovArena .pf{height:432px}
 .btn.alt{font:800 16px/1.1 var(--body);background:transparent;color:var(--paper);border:2.5px solid var(--paper);box-shadow:none;padding:12px 20px 10px}
 .btn.alt small{display:block;font-weight:600;font-size:13px;margin-top:3px}
 .btn.alt:active{transform:translateY(2px);background:rgba(255,248,234,.14)}
@@ -203,7 +216,10 @@ div.sg{cursor:default}
     <h1 class="logo"><span class="l1">PINBALL</span><span class="l2">TỶ PHÚ</span></h1>
     <p class="tag">Nảy bóng, gộp số, úp rổ lấy tiền</p>
     <button class="btn" id="bPlay" type="button">CHƠI<small>thử thách tính giờ, tự tay gạt</small></button>
+    <div class="modes">
     <button class="btn joy" id="bJoy" type="button"><span class="lk" id="jLock" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="19" height="19"><path d="M7.2 10.5V7.6a4.8 4.8 0 0 1 9.6 0v2.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10.2" width="15" height="11" rx="2.6" fill="currentColor"/></svg></span>SẢNG KHOÁI<small id="jSub">bóng không rơi, tay gạt tự đánh</small></button>
+    <button class="btn boss" id="bBoss" type="button"><i class="new">MỚI</i>ĐẤU TRÙM<small id="bossSub">xếp đồ, gộp đồ, hạ trùm</small></button>
+    </div>
     <ol class="how panel" id="mHow">
       <li><span>Chạm vào một <b>số</b> ở khay để thả bóng</span></li>
       <li><span>Chạm <b>trái</b> hoặc <b>phải</b> màn hình để gạt</span></li>
@@ -265,6 +281,25 @@ div.sg{cursor:default}
     <button class="btn sm" id="bSetBack" type="button">XONG</button>
   </section>
 
+  <section class="ov" id="ovArena">
+    <h2 class="ttl">PHÒNG THAY ĐỒ</h2>
+    <p class="sub" id="arHead"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="up" id="arTabUp" type="button" role="tab">Nâng cấp</button>
+      <button class="tab" data-t="cup" id="arTabCup" type="button" role="tab">Cúp</button>
+      <button class="tab" data-t="map" id="arTabMap" type="button" role="tab">Hành trình</button>
+    </div>
+    <div class="panel pf" id="arBody"></div>
+    <button class="btn sm" id="bArBack" type="button">VÀO SÂN</button>
+  </section>
+
+  <section class="ov" id="ovStory">
+    <p class="cap" id="stCap"></p>
+    <h2 class="ttl" id="stTitle"></h2>
+    <div class="panel story" id="stBody"></div>
+    <button class="btn" id="bStory" type="button">TIẾP</button>
+  </section>
+
   <section class="ov" id="ovProf">
     <h2 class="ttl">HỒ SƠ</h2>
     <div class="tierbox" id="pfTier"></div>
@@ -291,6 +326,12 @@ div.sg{cursor:default}
       <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <h3>Chế độ Đấu Trùm</h3>
+      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ở chỗ cái rổ là một ông trùm. Bóng chạm trùm thì trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
+      <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc.</p>
+      <p><b>Bốc đồ</b> đặt một món vào ô trống bất kỳ. Kéo để đổi ô, kéo hai món giống nhau vào nhau để gộp lên cấp, kéo xuống nút BÁN để bán. Chạm vào một món để xem nó làm gì.</p>
+      <p>Trùm đánh lại: chắn bóng, thổi phạt đồ, quát bóng bay, uống nước hồi máu. Các nút tròn ở góc sân là chiêu của bạn.</p>
+      <p>Hạ hết trùm của một sân thì sang sân mới và bắt đầu lại từ nhỏ. Cúp và những gì mua bằng cúp thì giữ mãi; sân đã lấy lại tự góp cúp theo giờ.</p>
       <h3>Chế độ Sảng khoái</h3>
       <p>Chế độ này mở khi bạn tới <b>màn <span id="hJoyAt">5</span></b> ở chế độ Chơi.</p>
       <p>Bóng không rơi: đệm lò xo dưới tay gạt và hai bàn đạp trên dốc luôn hất bóng lên lại. Bóng tự thả, tay gạt tự đánh, không tính giờ, không thua.</p>
@@ -550,6 +591,7 @@ const Sfx = (() => {
     save() { if (!ok('save', 0.1)) return; tone(440, 0.12, 'triangle', 0.15, 880); tone(880, 0.2, 'triangle', 0.13, 1320, 0.1); },
     gate() { if (!ok('gate', 0.1)) return; tone(600, 0.1, 'sine', 0.14, 1200); tone(900, 0.14, 'sine', 0.12, 1800, 0.08); },
     fail() { if (!ok('fail', 0.2, 1)) return; [0, -3, -7, -12].forEach((s, k) => tone(330 * Math.pow(2, s / 12), 0.3, 'triangle', 0.14, 0, k * 0.16)); },
+    whistle() { if (!ok('whistle', 0.3, 1)) return; tone(2350, 0.11, 'square', 0.07); tone(2700, 0.2, 'square', 0.07, 0, 0.1); tone(2350, 0.09, 'triangle', 0.08, 0, 0.1); },
     tock(s) { if (!ok('tock', 0.2)) return; tone(s <= 3 ? 1320 : 880, 0.07, 'square', 0.09); },
     buzzer() { if (!ok('buzz', 0.3, 1)) return; tone(196, 0.7, 'sawtooth', 0.16); tone(147, 0.7, 'square', 0.1); },
     /* one note of a tune, by MIDI number: a soft bell. ui = true lets it through on the menu (trying a tune out) */
@@ -663,6 +705,7 @@ function loadBest() {
         S.prof.song = { cur: sg.cur > 0 ? sg.cur | 0 : 0, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
         if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
         S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
+        S.prof.arena = p.arena ? arenaLoad(p.arena) : null;
       } else {
         /* a save from before there was a table: keep its records, marked as old */
         if (S.best.level > 1) S.prof.hs.normal.push({ id: 1, l: S.best.level, t: S.best.total, n: 0, d: 0, old: 1 });
@@ -685,13 +728,20 @@ function blankRun(mode) {
     combo: 0, comboT: 0, maxCombo: 0, bestDunk: 0, dunks: 0,
     fever: 0, feverT: 0, feverNeed: mode === 'joy' ? 110 : 60, fevers: 0,
     up: {}, upList: [],
-    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode === 'joy', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
+    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode !== 'normal', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
     tut: {}, time: 0, launches: 0, drains: 0, mile: 0, hitN: 0, ageSum: 0, nudges: 0,
   };
 }
 function newRun(mode) {
   run = blankRun(mode);
   balls.length = 0; pend.length = 0;
+  /* Đấu Trùm is not a run that starts over: it picks up the court that is kept in the save */
+  if (mode === 'boss') {
+    S.melPos = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
+    clearFx();
+    arenaBegin();
+    return;
+  }
   if (live()) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); bump('runs'); S.melPos = 0; }
   addTile(1); addTile(1); addTile(1);
   S.moneyShown = 0; S.progShown = 0; S.prevShown = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
@@ -918,9 +968,7 @@ function tierUp(b, tr) {
   if (tr <= lvl.maxTier) return;
   lvl.maxTier = tr;
   popup(b.x, b.y - 30, 'GẤP ' + fmt(Math.pow(10, tr)), tr >= 3 ? PUNCH : SUN, 15 + Math.min(tr, 4) * 2, 1.1, 1);
-  if (tr >= 3) award('x1k');
-  if (tr >= 6) award('x1m');
-  if (tr >= 9) award('x1b');
+  if (joy()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); }
   spark(b.x, b.y, SUN, 8 + k * 3, 300, 0.5);
   Sfx.tier(tr);
 }
@@ -934,7 +982,7 @@ function comboHit(w) {
     run.maxCombo = run.combo;
     if (!joy()) { if (run.combo === 30) award('combo30'); else if (run.combo === 80) award('combo80'); }
   }
-  if (run.feverT <= 0 && !S.demo && S.screen === 'play') {
+  if (run.feverT <= 0 && !S.demo && S.screen === 'play' && !arena()) {
     run.fever += w;
     if (run.fever >= run.feverNeed) startFever();
   }
@@ -951,6 +999,7 @@ const MILES = [[1e3, 'NGHÌN ĐÔ ĐẦU TIÊN'], [1e6, 'TRIỆU PHÚ'], [1e9, '
 function bank(amount, x, y) {
   amount = Math.floor(amount);
   if (!(amount > 0)) return 0;
+  if (arena()) return arenaPay(amount, x, y, true);
   run.money += amount; run.total += amount;
   coinsFx(x, y, amount);
   if (!S.demo) {
@@ -1019,6 +1068,7 @@ function drainBall(b) {
   }
   b.dead = true; run.drains++; run.ageSum += b.age;
   shake(4); Sfx.drain();
+  if (arena()) arenaLost(b);
   spark(clamp(b.x, FL.lx, FL.rx), FH - 8, SKIN[b.type].f, 10, 260, 0.5);
   if (run.m.insure > 0) {
     const pay = Math.floor(b.v * run.m.insure);
@@ -1138,10 +1188,10 @@ function scanLead(dt) {
   if (lead && S.screen === 'play' && !S.demo && need > 0 && pay >= need) {
     if (lvl.clutchT <= 0 && !lvl.clutchSaid && !lead.launch) {
       lvl.clutchSaid = true;
-      popup(lead.x, lead.y - 34, 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
+      popup(lead.x, lead.y - 34, arena() ? 'MỘT CÚ NỮA LÀ HẠ' : 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
       ring(lead.x, lead.y, 10, 70, 0.5, SUN, 5);
       Sfx.clutch();
-      if (live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
+      if (!arena() && live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
     }
     lvl.clutchT += dt;
   } else lvl.clutchT = 0;
@@ -1173,7 +1223,7 @@ function updateGame(dt, rdt) {
       ballFx(b, rdt);
     }
     if (b.v > lvl.maxV) lvl.maxV = b.v;
-    if (joy() && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
+    if ((joy() || arena()) && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
     if (b.held) continue;
     if (Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) > 8) { b.ax = b.x; b.ay = b.y; b.stuckT = 0; }
     else {
@@ -1190,7 +1240,8 @@ function updateGame(dt, rdt) {
   }
   const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? AUTO_SK : null);
   if (sk) botThink(dt, sk);
-  if (joy()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (joy() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (arena()) arenaUpdate(dt);
   if (S.demo && run.time > 50) newRun(run.mode);
   if (S.screen === 'clear') updateClear(rdt);
   else if (S.screen === 'play' && run.clockOn && timed()) {
@@ -1292,6 +1343,7 @@ function tutorial(rdt) {
   if (S.demo || S.sim || S.screen !== 'play') return;
   const tu = run.tut, pt = S.prof.tut, idle = balls.length === 0 && pend.length === 0;
   if (idle) S.idleT += rdt; else S.idleT = 0;
+  if (arena()) { arenaTutorial(); return; }
   if (S.rt < S.hintLock || (S.drag && S.drag.drag)) return;
   if (joy()) {
     if (!(pt.buy >= 2) && canBuy()) coach('buy', 'Đủ tiền rồi: bấm nút vàng để thêm bóng vào sân');
@@ -1535,7 +1587,7 @@ const OBJ_COL = { add: SUN, mul: MINT, peg: PAPER, pig: '#ffb3cc', bar: CORAL, r
 const VIOLET = '#b28cff';
 
 function hitObj(b, o) {
-  if (o.off) return;
+  if (o.off || o.pen > 0) return;
   const dx = b.x - o.x, dy = b.y - o.y, rr = b.r + o.r, d2 = dx * dx + dy * dy;
   if (d2 >= rr * rr) return;
   if (o.sensor) { sensorTouch(o, b); return; }
@@ -1588,6 +1640,8 @@ function hitObject(o, b, nx, ny, px, py) {
 }
 function triggerObj(o, b, primary) {
   o.pulse = 1; o.flash = 1;
+  if (o.kind === 'boss') { bossHit(o, b); return; }
+  if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
     case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
@@ -1686,8 +1740,16 @@ function dupBall(o, b) {
 function cannonFire(o) {
   const b = o.hold;
   o.hold = null; b.held = null; o.cd = 8; o.pulse = 1;
-  const hp = lvl.hoops[0], g = gravity();
-  const dx = hp.bx + hp.dir * hp.w * 0.5 - o.x, dy = hp.y - 26 - o.y;
+  const hp = lvl.hoops[0], g = gravity(), B = lvl.boss;
+  let dx, dy;
+  if (B) {
+    /* Đấu Trùm: there is no hoop; the lob comes down on the boss's head, where he will be by then */
+    dy = B.y - B.r - 4 - o.y;
+    const Tb = clamp(Math.sqrt((2 * Math.max(40, 110 - dy)) / g) + 0.4, 0.6, 1.25), m = B.mv;
+    dx = (m && m.t === 'h' ? B.x0 + m.a * Math.sin((TAU * (lvl.t + Tb)) / m.p + (m.ph || 0)) : B.x) - o.x;
+    b.shotK = o.gear ? GEAR[o.gear].val(o.tier) : 1.5;
+  } else if (hp) { dx = hp.bx + hp.dir * hp.w * 0.5 - o.x; dy = hp.y - 26 - o.y; }
+  else { dx = FW / 2 - o.x; dy = 120 - o.y; }
   const T = clamp(Math.sqrt((2 * Math.max(40, 110 - dy)) / g) + 0.4, 0.6, 1.25);
   b.x = o.x; b.y = o.y; b.vx = dx / T; b.vy = (dy - 0.5 * g * T * T) / T;
   b.flight = T; b.cannon = T + 0.6; b.noFlip = false; b.stuckT = 0;
@@ -2317,7 +2379,7 @@ for (const a of ACH) {
   if (a.stat) (ACH_BY_STAT[a.stat] = ACH_BY_STAT[a.stat] || []).push(a);
 }
 
-function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, song: { cur: 0, auto: true, on: true } }; }
+function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, song: { cur: 0, auto: true, on: true }, arena: null }; }
 /* nothing a test bot or the menu's background table does counts for the player */
 function live() { return !S.sim && !S.demo; }
 function stars() { let n = 0; for (const a of ACH) if (S.prof.ach[a.id]) n += a.pts; return n; }
@@ -2529,7 +2591,7 @@ function songCur() {
 function bounceNote(soft) {
   if (!live()) return false;
   const st = songState();
-  if (!joy()) {
+  if (run.mode === 'normal') {
     const before = songsOpen();
     bump('bounces');
     const after = songsOpen();
@@ -2543,7 +2605,7 @@ function bounceNote(soft) {
   }
   const sg = songCur();
   if (!sg) return false;
-  if (S.rt - S.melT < (joy() ? 0.19 : 0.12)) return true;
+  if (S.rt - S.melT < (joy() ? 0.19 : arena() ? 0.16 : 0.12)) return true;
   S.melT = S.rt;
   if (S.melPos >= sg.notes.length) S.melPos = 0;
   Sfx.mel(sg.notes[S.melPos], soft, run.feverT > 0);
@@ -2569,6 +2631,762 @@ function bounceSfx(kind) {
   else if (kind === 'clash') Sfx.clash();
   else if (kind === 'pig') Sfx.pig();
   else Sfx.hit(hitTone());
+}
+/* ===================== Đấu Trùm: what the mode is made of =====================
+   Courts, bosses, gear, moves, skills and upgrades are plain data. A new chapter of the story is a new entry in COURTS;
+   past the last hand-written one, courts are made up from the lists at the bottom, so the road never ends. */
+
+/* ---- gear: what the player draws onto the slots. Tier t is entry t - 1 of each table ---- */
+const GEAR_MAX = 7;
+const G_ADD = [1, 3, 8, 20, 50, 125, 320];
+const GEAR = {
+  /* grow: makes the ball's number bigger */
+  cone: { name: 'Cọc tập', role: 'grow', kind: 'add', w: 40, col: '#ff8a3d',
+    val: (t) => G_ADD[t - 1], tell: (t) => 'bóng chạm vào được cộng ' + G_ADD[t - 1] + ' lần số gốc' },
+  board: { name: 'Bảng rổ', role: 'grow', kind: 'mul', w: 24, col: '#fff8ea',
+    val: (t) => [1.3, 1.5, 1.75, 2.1, 2.5, 3, 3.6][t - 1], tell: (t) => 'nhân số trên bóng với ' + GEAR.board.val(t) + ', mỗi quả bóng một lần cho tới khi nó rơi' },
+  fan: { name: 'Quạt sân', role: 'grow', kind: 'rotor', w: 12, col: '#8fd3ff',
+    val: (t) => Math.ceil(G_ADD[t - 1] * 0.6), tell: (t) => 'cánh quạt quay, quật bóng đi và cộng ' + GEAR.fan.val(t) + ' lần số gốc' },
+  /* pass: gets the ball to the boss */
+  shoe: { name: 'Giày bật', role: 'pass', kind: 'add', w: 22, col: '#3ee6c1',
+    val: (t) => Math.ceil(G_ADD[t - 1] * 0.5), rest: 2.5, tell: (t) => 'đá bóng thẳng vào trùm và cộng ' + GEAR.shoe.val(t) + ' lần số gốc, rồi nghỉ ' + GEAR.shoe.rest + ' giây' },
+  feed: { name: 'Máy chuyền', role: 'pass', kind: 'cannon', w: 12, col: '#ff6a3d',
+    val: (t) => [1.5, 1.9, 2.4, 3, 3.8, 4.8, 6][t - 1], tell: (t) => 'bắt bóng rồi bắn vào đầu trùm, cú đó mạnh gấp ' + GEAR.feed.val(t) + ' (nghỉ 8 giây)' },
+  /* keep: keeps the ball alive */
+  bottle: { name: 'Bình nước', role: 'keep', kind: 'add', w: 14, col: '#b28cff',
+    val: (t) => [4, 5, 6, 7, 8, 10, 12][t - 1], rest: (t) => [12, 11, 10, 9, 8, 7, 6][t - 1],
+    tell: (t) => 'tiếp sức: ' + GEAR.bottle.val(t) + ' giây tới bóng rơi sẽ được cứu (nghỉ ' + GEAR.bottle.rest(t) + ' giây)' },
+  /* cash */
+  pig: { name: 'Heo đất', role: 'cash', kind: 'pig', w: 10, col: '#ffb3cc',
+    val: (t) => [3, 5, 8, 12, 18, 27, 40][t - 1], tell: (t) => 'chạm 4 lần thì vỡ, trả tiền bằng ' + GEAR.pig.val(t) + ' lần số trên bóng' },
+};
+const ROLE_NAME = { grow: 'làm bóng lớn', pass: 'đưa bóng tới trùm', keep: 'giữ mạng bóng', cash: 'kiếm tiền' };
+
+/* ---- where gear can stand: every court has its own pattern; the first ARENA_SLOT0 entries are open from the start.
+   Centres are at least 84 apart and 62 from a wall, so a ball always fits between two pieces ---- */
+const SLOT_SETS = {
+  hex: [[166, 340], [254, 340], [210, 262], [210, 418], [122, 262], [298, 262], [122, 418], [298, 418], [78, 340], [342, 340]],
+  cols: [[210, 300], [96, 338], [324, 338], [210, 388], [96, 250], [324, 250], [96, 426], [324, 426], [210, 476]],
+  ring: [[210, 360], [98, 360], [322, 360], [210, 472], [131, 281], [289, 281], [131, 439], [289, 439], [210, 248]],
+};
+
+/* ---- what a boss can do back. `call` is what he shouts while winding up ---- */
+const MOVES = {
+  block: { name: 'CHẮN BÓNG', call: 'Chắn này!', tell: 'giơ tay chắn: bóng chạm lúc đó không gây sát thương và bị đập xuống' },
+  whistle: { name: 'TUÝT CÒI', call: 'Tuýt! Phạm lỗi!', tell: 'thổi phạt: món đồ xịn nhất bị cấm 6 giây (trùm sân phạt hai món)' },
+  shout: { name: 'QUÁT', call: 'RA KHỎI SÂN!', tell: 'quát: mọi quả bóng bị thổi bay xuống dưới' },
+  heal: { name: 'UỐNG NƯỚC', call: 'Nghỉ uống nước đã.', tell: 'uống nước: hồi lại một ít máu' },
+};
+
+/* ---- skills: the player's own moves, on buttons in the bottom corners. `need` is how many bosses must be beaten ---- */
+const SKILLS = [
+  { id: 'dunk', name: 'ÚP RỔ', cd: 20, need: 1, tell: 'Quả bóng lớn nhất bay lên úp thẳng xuống đầu trùm: sát thương gấp 4, phá luôn thế chắn.' },
+  { id: 'timeout', name: 'HỘI Ý', cd: 40, need: 3, tell: 'Trùm đứng hình 6 giây, đồ bị phạt được trả lại, mọi quả bóng được cứu nếu rơi.' },
+  { id: 'fast', name: 'PHẢN CÔNG', cd: 35, need: 6, tell: '8 giây mọi thứ nhân đôi: đồ cộng gấp đôi, bóng đánh trùm gấp đôi.' },
+];
+
+/* ---- upgrades bought with the court's own money: they start over on every new court ---- */
+const AUPS = [
+  { id: 'base', name: 'Bơm căng', max: 40, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
+  { id: 'ball', name: 'Thêm bóng', max: 4, c0: 300, r: 7, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
+  { id: 'slot', name: 'Mở thêm ô', max: 9, c0: 80, r: 2.3, tell: () => 'Mở thêm 1 ô đặt đồ (đang mở ' + slotsOpen() + '/' + courtDef().slots.length + ').' },
+  { id: 'net', name: 'Lưới đỡ', max: 3, c0: 1000, r: 9, tell: () => 'Lưới dưới tay gạt hất bóng rơi lên lại, nghỉ ' + [20, 20, 13, 8][Math.min(3, upLv('net') + 1)] + ' giây giữa hai lần.' },
+  { id: 'luck', name: 'Bốc xịn', max: 5, c0: 440, r: 3.2, tell: () => 'Bốc đồ có ' + (upLv('luck') + 1) * 12 + '% ra thẳng đồ cấp 2.' },
+];
+/* ---- and the ones bought with trophies: these stay for good ---- */
+const ATREE = [
+  { id: 'power', name: 'Uy tín', max: 60, c0: 2, step: 1, tell: () => 'Bóng đánh trùm mạnh thêm 20% ở mọi sân (đang +' + treeLv('power') * 20 + '%).' },
+  { id: 'bag', name: 'Túi đồ', max: 4, c0: 3, step: 3, tell: () => 'Sân mới có sẵn thêm 1 món đồ (đang ' + treeLv('bag') + ').' },
+  { id: 'away', name: 'Quản lý sân', max: 10, c0: 2, step: 2, tell: () => 'Lúc bạn vắng, sân được tính thêm 1 giờ (đang ' + awayHours() + ' giờ).' },
+  { id: 'cool', name: 'Thể lực', max: 5, c0: 4, step: 4, tell: () => 'Chiêu hồi nhanh hơn 8% (đang ' + treeLv('cool') * 8 + '%).' },
+  { id: 'cheap', name: 'Mặc cả', max: 5, c0: 3, step: 3, tell: () => 'Bốc đồ rẻ hơn 6% (đang ' + treeLv('cheap') * 6 + '%).' },
+];
+
+/* ---- the numbers of the mode, in one place for the balance bot to turn ---- */
+const AE = {
+  /* A boss's health is hp0 * k^i, the court's own boss hpLast times that. Every court starts as small as the first, so its
+     opening is as quick; what makes a later court longer is k, which is hpK on the first court and hpKc times bigger on each one after */
+  hp0: 15, hpK: 4, hpKc: 1.18, hpLast: 3.2, cash0: 60,
+  pay: 1, bounty: 0.3,                                /* money for each point of damage; beating a boss pays this share of his health on top */
+  draw0: 24, drawR: 1.3,                              /* the price ladder of drawing gear */
+  baseR: 1.5,                                         /* what one "Bơm căng" does to the ball's own number */
+  awayK: 0.5, awayH: 2, cupH: 1,                      /* time away: half the measured rate, for up to awayH hours; a finished court sends cupH trophies an hour */
+  swatV: 920, slam: 4, stun: 6, fastT: 8, blockT: 2.2, banT: 6, heal: 0.04,
+};
+
+/* ---- the story so far. A look is: body and trim colours, shape (round, box, tall), hat, eyes, and a jersey number or sign ---- */
+const COURTS = [
+  { name: 'Sân xi măng xóm Đình', set: 'hex', pool: ['cone', 'board', 'shoe'],
+    intro: ['Cả xóm chỉ có đúng một quả bóng và một cái sân.', 'Nhưng sân đã có chủ: mấy ông trùm đứng giữ rổ, không cho ai ném.', 'Hạ từng trùm một để lấy lại sân!'],
+    outro: 'Sân xóm Đình đã về tay đội bóng. Tin này bay nhanh hơn cả quả bóng.',
+    bosses: [
+      { name: 'Cột Rổ Lung Lay', look: { body: '#9aa3b8', trim: '#ff6a3d', shape: 'tall', hat: 'board', eye: 'big' },
+        in: 'Ném nhẹ thôi… tôi sắp đổ rồi!', out: 'Đổ thật rồi nhé!', moves: [] },
+      { name: 'Trọng Tài Tuýt', look: { body: '#f4f4f4', trim: '#10154a', shape: 'round', hat: 'whistle', eye: 'angry', num: '!' },
+        in: 'Tuýt! Ai cho phép ném?', out: 'Tuýt… hết giờ của tôi rồi.', moves: ['whistle'], every: 13 },
+      { name: 'Thánh Chắn Bóng', look: { body: '#ff3e7f', trim: '#fff8ea', shape: 'tall', hat: 'band', eye: 'angry', num: '0' },
+        in: 'Không quả nào qua nổi tay này!', out: 'Tay tôi… mỏi quá.', moves: ['block'], every: 11 },
+      { name: 'Máy Bán Nước Nuốt Xu', look: { body: '#3d58f2', trim: '#ffc928', shape: 'box', hat: 'antenna', eye: 'dot', num: '$' },
+        in: 'Bỏ xu vào. Không trả lại đâu.', out: 'Lỗi… lỗi… trả hết xu!', moves: ['heal'], every: 12 },
+      { name: 'Linh Vật Gà Bông', look: { body: '#ffc928', trim: '#ff6a3d', shape: 'round', hat: 'comb', eye: 'big', num: '1' },
+        in: 'Cục ta cục tác! Sân này của đội gà!', out: 'Em chỉ là sinh viên làm thêm thôi mà!', moves: ['shout', 'whistle'], every: 11, sway: 46 },
+      { name: 'Vua Sân Xi Măng', look: { body: '#7a4bd6', trim: '#ffc928', shape: 'round', hat: 'crown', eye: 'glasses', num: '10' },
+        in: 'Mười năm nay chưa ai úp được rổ sân này.', out: 'Được. Sân này là của các cậu.', moves: ['block', 'whistle'], every: 9 },
+    ] },
+  { name: 'Nhà thi đấu trường Làng', set: 'cols', pool: ['cone', 'board', 'shoe', 'bottle', 'feed'], fixed: [['peg', 58, 196], ['peg', 362, 196]],
+    intro: ['Nhà thi đấu của trường mời đội bóng xóm tới… để dằn mặt.', 'Sàn gỗ bóng loáng, và trùm ở đây khó chịu hơn nhiều.', 'Đồ mới: Bình nước cứu bóng, Máy chuyền bắn thẳng vào trùm.'],
+    outro: 'Cả trường đứng trên khán đài vỗ tay. Thầy giám thị cũng lén vỗ theo.',
+    bosses: [
+      { name: 'Thầy Giám Thị', look: { body: '#6b7a99', trim: '#fff8ea', shape: 'box', hat: 'none', eye: 'glasses', num: '7h' },
+        in: 'Trật tự! Giờ này là giờ tự học!', out: 'Thôi được, ra chơi năm phút.', moves: ['whistle'], every: 11 },
+      { name: 'Cây Lau Sàn', look: { body: '#3ee6c1', trim: '#10154a', shape: 'tall', hat: 'mop', eye: 'sleepy' },
+        in: 'Sàn vừa lau! Cấm vào!', out: 'Lại bẩn mất rồi…', moves: ['shout'], every: 10, sway: 60 },
+      { name: 'Bảng Điểm Ăn Gian', look: { body: '#10154a', trim: '#ff3e7f', shape: 'box', hat: 'antenna', eye: 'dot', num: '99' },
+        in: 'Tỉ số 99–0, nghiêng về tôi.', out: 'Hết… pin…', moves: ['heal', 'whistle'], every: 10 },
+      { name: 'Đội Trưởng Tạo Dáng', look: { body: '#ff6a3d', trim: '#fff8ea', shape: 'tall', hat: 'band', eye: 'sleepy', num: '23' },
+        in: 'Chờ chút, để tôi chụp cái ảnh.', out: 'Xấu mặt quá, đừng đăng nhé!', moves: ['block'], every: 9 },
+      { name: 'Đồng Hồ 24 Giây', look: { body: '#232b78', trim: '#ffc928', shape: 'round', hat: 'antenna', eye: 'dot', num: '24' },
+        in: 'Tích tắc. Các cậu sắp hết giờ.', out: 'Hết… giờ… của tôi.', moves: ['heal', 'block'], every: 8 },
+      { name: 'Huấn Luyện Viên Quát', look: { body: '#d63b3b', trim: '#fff8ea', shape: 'round', hat: 'cap', eye: 'angry', num: 'HLV' },
+        in: 'CHẠY! CHẠY NỮA! Chưa đủ!', out: '…Giỏi. Mai tập tiếp.', moves: ['shout', 'block', 'whistle'], every: 8, sway: 40 },
+    ] },
+  { name: 'Sân thượng Chợ Đêm', set: 'ring', pool: ['cone', 'board', 'shoe', 'bottle', 'feed', 'pig', 'fan'], fixed: [['peg', 150, 206], ['peg', 270, 206]],
+    intro: ['Trên nóc chợ đêm có một cái sân chỉ sáng đèn sau mười giờ.', 'Ai thắng ở đây thì cả thành phố biết tên.', 'Đồ mới: Heo đất trả tiền, Quạt sân quật bóng.'],
+    outro: 'Đèn chợ đêm tắt dần. Sáng mai cả thành phố sẽ nhắc tới đội bóng xóm Đình.',
+    bosses: [
+      { name: 'Đèn Cao Áp Chập Chờn', look: { body: '#ffe27a', trim: '#10154a', shape: 'tall', hat: 'bulb', eye: 'sleepy' },
+        in: 'Tắt… bật… tắt… đố ném trúng.', out: 'Cháy bóng rồi.', moves: ['whistle'], every: 9 },
+      { name: 'Xe Kem Lạc Đường', look: { body: '#ffb3cc', trim: '#3d58f2', shape: 'box', hat: 'cap', eye: 'big', num: 'KEM' },
+        in: 'Kem đây! Ăn kem thì khỏi chơi bóng nhé.', out: 'Tan chảy mất thôi…', moves: ['heal', 'shout'], every: 9, sway: 70 },
+      { name: 'Bình Luận Viên Nói Dai', look: { body: '#2f9e6f', trim: '#fff8ea', shape: 'round', hat: 'antenna', eye: 'glasses', num: 'TV' },
+        in: 'Và anh ấy ném… trượt! Tôi đoán trước mà.', out: 'Tôi… hết lời rồi.', moves: ['shout', 'whistle'], every: 8 },
+      { name: 'Anh Em Chắn Đôi', look: { body: '#3d58f2', trim: '#ffc928', shape: 'box', hat: 'band', eye: 'angry', num: '2' },
+        in: 'Hai chắn một. Công bằng mà!', out: 'Chia nhau mà khóc.', moves: ['block', 'block', 'heal'], every: 7 },
+      { name: 'Ông Chủ Bao Sân', look: { body: '#10154a', trim: '#ffc928', shape: 'round', hat: 'cap', eye: 'glasses', num: '$$' },
+        in: 'Sân này tôi thuê tới năm 3000.', out: 'Hợp đồng… vô hiệu!', moves: ['whistle', 'heal', 'shout'], every: 7 },
+      { name: 'Vua Úp Rổ Chợ Đêm', look: { body: '#ff3e7f', trim: '#ffc928', shape: 'round', hat: 'crown', eye: 'angry', num: '1' },
+        in: 'Úp rổ à? Để ta dạy.', out: 'Ngai này… nhường các cậu.', moves: ['block', 'shout', 'heal', 'whistle'], every: 6, sway: 50 },
+    ] },
+];
+
+/* ---- beyond the written story: courts and bosses put together from parts, the same ones for everybody ---- */
+const GEN = {
+  place: ['Sân ga đêm', 'Bến cảng', 'Nóc nhà cao tầng', 'Hầm gửi xe', 'Chân cầu vượt', 'Sân bay', 'Đỉnh đèo mù sương', 'Đảo ngoài khơi', 'Trạm không gian', 'Mặt trăng'],
+  title: ['Trung Phong', 'Hậu Vệ', 'Trọng Tài', 'Đội Trưởng', 'Linh Vật', 'Cổ Động Viên', 'Bảo Vệ Sân', 'Bình Luận Viên', 'Thủ Quỹ', 'Chủ Tịch Câu Lạc Bộ'],
+  nick: ['Ngủ Gật', 'Cáu Kỉnh', 'Tay Dài', 'Hay Dỗi', 'Chân Chì', 'Nói Nhiều', 'Mê Ăn Vặt', 'Sợ Bóng', 'Khoe Giày', 'Đếm Sai', 'Trốn Tập', 'Thích Chụp Ảnh'],
+  king: ['Vua', 'Trùm', 'Chúa Tể', 'Ông Hoàng'],
+  inL: ['Sân này có chủ rồi nhé.', 'Ném trúng ta thì tính sau.', 'Lại một đội tới nộp bóng à?', 'Ta đứng đây từ sáng rồi đấy.', 'Đừng tưởng dễ.', 'Luật ở đây là do ta đặt.'],
+  outL: ['Thôi, ta về ăn cơm.', 'Lần sau ta không nhường đâu!', 'Ai lau mồ hôi giùm với…', 'Bóng gì mà to thế!', 'Ta… cần hội ý.', 'Ghi vào sổ: thua có lý do.'],
+  body: ['#ff6a3d', '#3d58f2', '#2f9e6f', '#7a4bd6', '#d63b3b', '#ffc928', '#3ee6c1', '#ffb3cc', '#6b7a99', '#232b78'],
+  hat: ['band', 'cap', 'antenna', 'whistle', 'comb', 'mop', 'bulb', 'none', 'board'],
+  eye: ['big', 'angry', 'sleepy', 'glasses', 'dot'],
+  shape: ['round', 'box', 'tall'],
+};
+const GEN_CACHE = {};
+function genCourt(ix) {
+  if (GEN_CACHE[ix]) return GEN_CACHE[ix];
+  const rng = mulberry32(ix * 9973 + 131), pk = (a) => a[Math.floor(rng() * a.length)];
+  const k = ix - COURTS.length, lap = Math.floor(k / GEN.place.length), place = GEN.place[k % GEN.place.length];
+  const bosses = [], moveIds = Object.keys(MOVES);
+  for (let i = 0; i < 6; i++) {
+    /* one move for the first of a court, up to all four for its own boss; no move twice, so nobody heals without end */
+    const last = i === 5, n = Math.min(moveIds.length, 1 + Math.floor(i / 2) + (last ? 1 : 0)), bag = moveIds.slice(), moves = [];
+    for (let j = 0; j < n; j++) moves.push(bag.splice(Math.floor(rng() * bag.length), 1)[0]);
+    const trim = pk(['#fff8ea', '#ffc928', '#10154a']);
+    /* no two of a court share a name */
+    let name = last ? pk(GEN.king) + ' ' + place : '';
+    for (let tries = 0; !name || bosses.some((q) => q.name === name); tries++) name = pk(GEN.title) + ' ' + pk(GEN.nick) + (tries > 20 ? ' ' + (i + 1) : '');
+    bosses.push({
+      name,
+      look: { body: pk(GEN.body), trim, shape: pk(GEN.shape), hat: last ? 'crown' : pk(GEN.hat), eye: pk(GEN.eye), num: '' + Math.floor(rng() * 100) },
+      in: pk(GEN.inL), out: pk(GEN.outL), moves, every: Math.max(7, 11 - Math.floor(k / 3) - (last ? 1 : 0)), sway: rng() < 0.5 ? 0 : 36 + Math.floor(rng() * 40),
+    });
+  }
+  const name = 'Giải ' + place + (lap > 0 ? ' mùa ' + (lap + 1) : '');
+  GEN_CACHE[ix] = {
+    name, set: ['hex', 'cols', 'ring'][ix % 3], pool: Object.keys(GEAR), bosses, gen: true,
+    fixed: ix % 3 === 0 ? [] : ix % 3 === 1 ? [['peg', 58, 196], ['peg', 362, 196]] : [['peg', 150, 206], ['peg', 270, 206]],
+    intro: ['Tiếng tăm của đội bóng xóm Đình đã bay tới ' + place + '.', 'Ở đó có một giải đấu mà chưa đội khách nào thắng nổi.'],
+    outro: 'Thêm một chiếc cúp nữa. Xe đội lại lên đường.',
+  };
+  return GEN_CACHE[ix];
+}
+/* ===================== Đấu Trùm: the rules =====================
+   A table that is kept: its own money, its gear on fixed slots, and a boss where the hoop would be. A ball grows as it
+   bounces and takes that number off the boss each time it touches him; when it falls it is back to its starting number.
+   Everything here lives in S.prof.arena, so the game can be closed and picked up again. */
+const arena = () => !!run && run.mode === 'boss';
+const ARENA_SLOT0 = 4, BOSS_R = 46, BOSS_Y = 140, GEAR_R = 20;
+
+/* a court starts with pocket money for the first two pieces */
+function blankCourt() { return { boss: 0, hp: -1, money: AE.cash0, earned: 0, draws: 0, gear: [], up: {}, t: 0, won: 0 }; }
+let gearSeq = 1;
+function blankArena() { return { v: 1, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
+/* a save is trusted only as far as its shape goes */
+function arenaLoad(p) {
+  const A = blankArena();
+  if (!p || typeof p !== 'object') return A;
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : d), obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  A.court = Math.min(1e6, Math.floor(num(p.court, 0))); A.cups = Math.floor(num(p.cups, 0)); A.kills = Math.floor(num(p.kills, 0));
+  A.rate = num(p.rate, 0); A.seen = num(p.seen, 0); A.frac = Math.min(1, num(p.frac, 0));
+  A.done = Array.isArray(p.done) ? p.done.filter((d) => typeof d === 'number').slice(-200) : [];
+  for (const u of ATREE) A.tree[u.id] = Math.min(u.max, Math.floor(num(obj(p.tree)[u.id], 0)));
+  for (const k in obj(p.flags)) if (p.flags[k]) A.flags[k] = 1;
+  const c = obj(p.c), cd = courtDef(A.court);
+  A.c.boss = clamp(Math.floor(num(c.boss, 0)), 0, cd.bosses.length - 1);
+  A.c.hp = typeof c.hp === 'number' && c.hp > 0 ? c.hp : -1;
+  A.c.won = c.won ? 1 : 0;
+  A.c.money = num(c.money, 0); A.c.earned = num(c.earned, 0); A.c.draws = Math.floor(num(c.draws, 0)); A.c.t = num(c.t, 0);
+  for (const u of AUPS) A.c.up[u.id] = Math.min(u.max, Math.floor(num(obj(c.up)[u.id], 0)));
+  if (Array.isArray(c.gear)) for (let i = 0; i < cd.slots.length; i++) { const g = c.gear[i]; A.c.gear[i] = Array.isArray(g) && GEAR[g[0]] ? [g[0], clamp(g[1] | 0, 1, GEAR_MAX)] : null; }
+  return A;
+}
+function AR() { if (!S.prof.arena) S.prof.arena = blankArena(); return S.prof.arena; }
+function courtDef(ix) {
+  if (ix === undefined) ix = AR().court;
+  const cd = ix < COURTS.length ? COURTS[ix] : genCourt(ix);
+  if (!cd.slots) cd.slots = SLOT_SETS[cd.set];
+  return cd;
+}
+
+/* ---------- what the upgrades come to ---------- */
+function upLv(id) { return AR().c.up[id] | 0; }
+function treeLv(id) { return AR().tree[id] | 0; }
+function baseAt(n) { return Math.ceil(Math.pow(AE.baseR, n) - 1e-9); }
+function ballBase() { return baseAt(upLv('base')); }
+function ballsOwned() { return 1 + upLv('ball'); }
+function slotsOpen() { return Math.min(courtDef().slots.length, ARENA_SLOT0 + upLv('slot')); }
+function dmgK() { return 1 + 0.2 * treeLv('power'); }
+function awayHours() { return AE.awayH + treeLv('away'); }
+function bossHp(court, i) {
+  const n = courtDef(court).bosses.length;
+  return nice(AE.hp0 * Math.pow(AE.hpK * Math.pow(AE.hpKc, court), i) * (i === n - 1 ? AE.hpLast : 1));
+}
+function drawCost() { return Math.max(1, Math.ceil(AE.draw0 * Math.pow(AE.drawR, AR().c.draws) * Math.pow(0.94, treeLv('cheap')))); }
+function upMax(u) { return u.id === 'slot' ? courtDef().slots.length - ARENA_SLOT0 : u.max; }
+function upCost(u) { return Math.ceil(u.c0 * Math.pow(u.r, upLv(u.id))); }
+function treeCost(u) { return u.c0 + u.step * treeLv(u.id); }
+function skillOpen(sk) { return AR().kills >= sk.need; }
+function skillCd(sk) { return sk.cd * Math.pow(0.92, treeLv('cool')); }
+/* the run's own modifiers that the rest of the game reads */
+function arenaApply() {
+  run.m.add = ballBase(); run.m.net = upLv('net'); run.m.hoopMul = dmgK();
+  run.m.feverDur = AE.fastT; run.m.feverMul = 2; run.m.auto = !AR().flags.manual; run.m.maxBalls = 9; run.m.coolK = 0.8;
+}
+
+/* ---------- money ---------- */
+function arenaPay(n, x, y, show) {
+  n = Math.floor(n);
+  if (!(n > 0)) return 0;
+  const A = AR();
+  run.money += n; run.total += n; A.c.money = run.money; A.c.earned = run.total; lvl.inc += n; S.dirty = true;
+  /* a boss is touched several times a second: coins fly for the big moments and now and then, not for every touch */
+  if (show || lvl.t - lvl.coinT > 0.5) { lvl.coinT = lvl.t; coinsFx(x, y, n); }
+  return n;
+}
+function arenaSpend(n) { run.money -= n; AR().c.money = run.money; S.dirty = true; }
+
+/* ---------- entering the mode, building the court ---------- */
+function arenaBegin() {
+  const A = AR();
+  if (A.c.won) courtAdvance();
+  run.level = 1; run.revives = 0; run.rid = 0;
+  arenaApply();
+  run.slots = ballsOwned();
+  for (let i = 0; i < run.slots; i++) addTile(ballBase());
+  run.money = A.c.money; run.total = A.c.earned; S.moneyShown = run.money;
+  buildArena();
+  S.screen = 'play'; S.paused = false; S.ts = 1; S.slowT = 0; S.idleT = 0; S.progShown = 0; S.prevShown = 0; S.autoT = 0;
+  Sfx.setDense(false);
+  if (S.sim) return;
+  const cd = courtDef(), away = arenaAway();
+  if (away) awayCard(away);
+  if (!A.flags['in' + A.court]) {
+    A.flags['in' + A.court] = 1;
+    const lines = cd.intro.slice();
+    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân.');
+    storyCard({ cap: 'SÂN ' + (A.court + 1), title: cd.name, lines, btn: 'VÀO SÂN' });
+  }
+}
+function buildArena() {
+  const A = AR(), cd = courtDef();
+  lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
+    miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
+    slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0 };
+  for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
+  for (let i = 0; i < cd.slots.length; i++) {
+    const g = A.c.gear[i];
+    lvl.gearAt[i] = null;
+    if (g) { const o = mkGear(i, g[0], g[1]); o.uid = gearSeq++; lvl.gearAt[i] = o; lvl.objs.push(o); }
+  }
+  spawnBoss();
+  updateObjs(0);
+}
+
+/* ---------- gear ---------- */
+function mkGear(slot, key, tier) {
+  const g = GEAR[key], p = lvl.slots[slot], o = mkObj(g.kind, p[0], p[1]);
+  o.gear = key; o.tier = tier; o.slot = slot; o.pen = 0;
+  if (g.kind === 'add') o.r = GEAR_R;
+  else if (g.kind === 'mul') { o.r = GEAR_R; o.m = g.val(tier); }
+  else if (g.kind === 'rotor') { o.len = 24; o.r = 30; o.w = slot % 2 ? -2.8 : 2.8; }
+  else if (g.kind === 'pig') o.r = 21;
+  else if (g.kind === 'cannon') o.r = 18;
+  labelGear(o);
+  return o;
+}
+function labelGear(o) {
+  const g = GEAR[o.gear], v = g.val(o.tier);
+  o.label = o.gear === 'board' || o.gear === 'feed' ? '×' + trimNum(v) : o.gear === 'bottle' ? v + 's' : o.gear === 'pig' ? '$×' + v : '+' + fmtS(Math.ceil(v * ballBase()));
+}
+function emptySlots() {
+  const out = [], g = AR().c.gear;
+  for (let i = 0, n = slotsOpen(); i < n; i++) if (!g[i]) out.push(i);
+  return out;
+}
+function canDraw() { return run.money >= drawCost() && emptySlots().length > 0; }
+function rollGear() {
+  const pool = courtDef().pool;
+  let sum = 0;
+  for (const k of pool) sum += GEAR[k].w;
+  let r = Math.random() * sum;
+  for (const k of pool) { r -= GEAR[k].w; if (r <= 0) return k; }
+  return pool[0];
+}
+/* put a piece on a slot; `was` is the piece it used to be when it only moves, so a rest it was taking moves with it */
+function putGear(slot, key, tier, was) {
+  takeGear(slot);
+  AR().c.gear[slot] = [key, tier];
+  const o = mkGear(slot, key, tier);
+  /* a piece keeps its name when it only changes place, so a ball cannot use the same backboard twice by having it moved */
+  o.uid = was ? was.uid : gearSeq++;
+  if (was) { o.cd = was.cd; o.cdMax = was.cdMax; o.pen = was.pen; o.off = was.off; if (was.hp !== undefined) o.hp = was.hp; if (was.ang !== undefined) o.ang = was.ang; }
+  lvl.gearAt[slot] = o; lvl.objs.push(o); o.pulse = 1;
+  S.dirty = true;
+  return o;
+}
+function takeGear(slot) {
+  const o = lvl.gearAt[slot];
+  AR().c.gear[slot] = null;
+  if (!o) return null;
+  if (o.hold) { o.hold.held = null; o.hold = null; }
+  const i = lvl.objs.indexOf(o);
+  if (i >= 0) lvl.objs.splice(i, 1);
+  lvl.gearAt[slot] = null;
+  return o;
+}
+/* the yellow button: one piece, of a kind the court knows, onto a free slot picked by chance */
+function arenaDraw() {
+  if (S.screen !== 'play') return false;
+  const A = AR(), free = emptySlots(), cost = drawCost();
+  if (!free.length) { S.buyShake = 1; Sfx.deny(); setHint('Hết ô trống: gộp hai món giống nhau, bán bớt hoặc mở thêm ô', 2.2, true); return false; }
+  if (run.money < cost) { S.buyShake = 1; Sfx.deny(); return false; }
+  arenaSpend(cost);
+  A.c.draws++;
+  const slot = free[Math.floor(Math.random() * free.length)], key = rollGear(), tier = Math.random() < upLv('luck') * 0.12 ? 2 : 1;
+  const o = putGear(slot, key, tier);
+  ring(o.x, o.y, 8, 54, 0.35, PAPER, 4); spark(o.x, o.y, SUN, 12, 300, 0.5);
+  popup(o.x, o.y - 34, GEAR[key].name.toUpperCase() + (tier > 1 ? ' CẤP ' + tier : ''), SUN, 14, 1.1, 1);
+  Sfx.buy();
+  if (live()) { A.flags.drew = (A.flags.drew || 0) + 1; }
+  return true;
+}
+function canMergeGear(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[1] < GEAR_MAX; }
+/* drop the piece of slot `from` on slot `to`: an empty slot takes it, the same piece of the same tier makes the next tier, anything else swaps */
+function moveGear(from, to) {
+  const g = AR().c.gear;
+  if (from === to || !g[from] || to < 0 || to >= slotsOpen()) return '';
+  const a = g[from], b = g[to], oa = lvl.gearAt[from], ob = lvl.gearAt[to];
+  if (!b) { takeGear(from); putGear(to, a[0], a[1], oa); Sfx.ui(); return 'move'; }
+  if (canMergeGear(a, b)) {
+    takeGear(from); takeGear(to);
+    const o = putGear(to, a[0], a[1] + 1);
+    ring(o.x, o.y, 10, 64, 0.4, SUN, 5); spark(o.x, o.y, SUN, 16, 340, 0.6); shake(3);
+    popup(o.x, o.y - 36, GEAR[a[0]].name.toUpperCase() + ' CẤP ' + (a[1] + 1), SUN, 15, 1.2, 1);
+    Sfx.merge(a[1] + 1);
+    if (live()) AR().flags.merged = 1;
+    return 'merge';
+  }
+  takeGear(from); takeGear(to);
+  putGear(to, a[0], a[1], oa); putGear(from, b[0], b[1], ob);
+  Sfx.ui();
+  return 'swap';
+}
+/* what a piece sells for: always less than the cheapest draw, so buying to sell never pays */
+function gearRefund(g) { return Math.ceil(AE.draw0 * 0.5 * Math.pow(2, g[1] - 1)); }
+function sellGear(slot) {
+  const g = AR().c.gear[slot], o = lvl.gearAt[slot];
+  if (!g || !o) return false;
+  const pay = gearRefund(g);
+  takeGear(slot);
+  popup(o.x, o.y - 20, 'BÁN +$' + fmt(pay), PAPER, 14, 1);
+  spark(o.x, o.y, PAPER, 8, 240, 0.4);
+  arenaPay(pay, o.x, o.y, true);
+  return true;
+}
+function gearTell(g) { return GEAR[g[0]].name + ' cấp ' + g[1] + ' (' + ROLE_NAME[GEAR[g[0]].role] + '): ' + GEAR[g[0]].tell(g[1]); }
+
+/* what a touch does, piece by piece */
+function gearHit(o, b, primary) {
+  const g = GEAR[o.gear], t = o.tier, base = ballBase();
+  switch (o.gear) {
+    case 'cone': gainAdd(b, g.val(t) * base, o.x, o.y - o.r - 8); comboHit(1); bounceSfx('hit'); break;
+    case 'fan': gainAdd(b, g.val(t) * base, o.x, o.y - 26); comboHit(1); bounceSfx(primary ? 'bat' : 'hit'); break;
+    case 'board':
+      /* once for each ball, until that ball falls: growth stays something the player builds, not something that runs away */
+      if (!b.brd) b.brd = {};
+      if (!b.brd[o.uid]) { b.brd[o.uid] = 1; gainMul(b, o.m, o.x, o.y - o.r - 8); comboHit(2); Sfx.mul(); }
+      else if (primary) Sfx.thud();
+      break;
+    case 'shoe': {
+      /* it rests between passes, or one shoe under the boss would be a machine gun */
+      if (o.cd > 0) { if (primary) Sfx.thud(); break; }
+      gainAdd(b, g.val(t) * base, o.x, o.y - o.r - 8); comboHit(1); bounceSfx('kick');
+      o.cd = o.cdMax = g.rest;
+      const B = lvl.boss;
+      if (primary && B && !B.off) {
+        /* a flat, quick pass at the boss; he may have walked on by the time it arrives, that is part of the game */
+        const T = clamp(Math.hypot(B.x - b.x, B.y - b.y) / 760, 0.26, 0.6);
+        b.vx = (B.x - b.x) / T; b.vy = (B.y - b.y - 0.5 * gravity() * T * T) / T; b.stuckT = 0; b.fed = lvl.t;
+      }
+      break;
+    }
+    case 'bottle':
+      if (o.cd <= 0) {
+        b.saveT = Math.max(b.saveT, g.val(t)); b.aid = lvl.t + g.val(t);
+        o.cd = o.cdMax = g.rest(t);
+        popup(o.x, o.y - o.r - 8, 'TIẾP SỨC', VIOLET, 13, 0.9); ring(b.x, b.y, 8, 34, 0.3, VIOLET, 4); Sfx.save();
+      } else if (primary) Sfx.thud();
+      break;
+    case 'pig': {
+      o.hp--;
+      gainAdd(b, base, o.x, o.y - o.r - 6); comboHit(1); bounceSfx('pig');
+      spark(o.x, o.y, SUN, 5, 240, 0.4);
+      if (o.hp > 0) break;
+      o.off = true; o.cd = 9;
+      const pay = Math.floor(b.v * g.val(t) * feverK());
+      popup(o.x, o.y - 24, 'HEO VỠ +$' + fmt(pay), SUN, 17, 1.25, 1);
+      spark(o.x, o.y, '#ffb3cc', 16, 380, 0.7); ring(o.x, o.y, 8, 72, 0.35, PAPER, 5); shake(6); Sfx.pigBreak();
+      arenaPay(pay, o.x, o.y, true);
+      break;
+    }
+  }
+}
+
+/* ---------- the boss ---------- */
+function spawnBoss() {
+  const A = AR(), cd = courtDef(), i = clamp(A.c.boss, 0, cd.bosses.length - 1), def = cd.bosses[i];
+  const o = mkObj('boss', FW / 2, BOSS_Y, { r: BOSS_R, kick: 360, e: 0.5 });
+  o.def = def; o.ix = i; o.last = i === cd.bosses.length - 1;
+  o.hpMax = bossHp(A.court, i); o.hp = A.c.hp > 0 ? Math.min(A.c.hp, o.hpMax) : o.hpMax;
+  o.st = 'in'; o.stT = 1; o.moveT = (def.every || 11) * 0.8; o.moveIx = 0; o.next = ''; o.hurt = 0; o.stun = 0; o.arm = 0; o.talk = null; o.blockN = 0;
+  if (def.sway) o.mv = { t: 'h', a: def.sway, p: def.swayP || 8, ph: 0 };
+  lvl.boss = o; lvl.objs.push(o);
+  run.target = o.hpMax; run.earned = o.hpMax - o.hp;
+  lvl.clutchT = 0; lvl.clutchSaid = false; lvl.nextT = 0;
+  bossSay(o, def.in, 3);
+  if (!S.sim) banner((o.last ? 'TRÙM SÂN' : 'TRÙM ' + (i + 1) + '/' + cd.bosses.length), def.name, 1.8);
+  return o;
+}
+function bossSay(o, text, dur) { if (!S.sim && text) o.talk = { text, t: dur || 2.2, d: dur || 2.2 }; }
+function bossBusy(o) { return !o || o.st === 'in' || o.st === 'out'; }
+/* a ball touches the boss: its number comes off his health and is paid out as money */
+function bossHit(o, b) {
+  if (bossBusy(o)) return;
+  if ((b.bossT || 0) > lvl.t) return;
+  b.bossT = lvl.t + 0.28;
+  lvl.hitsB++;
+  if (o.st === 'block' && !b.slam) { swatBall(o, b); return; }
+  let k = dmgK() * feverK(), tag = '';
+  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = 'CHUYỀN ×' + trimNum(b.shotK); }
+  if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') { o.st = 'idle'; popup(o.x, o.y + o.r + 16, 'PHÁ CHẮN', MINT, 15, 1, 1); } }
+  b.shotK = 0; b.slam = 0; b.cannon = 0;
+  const dmg = Math.min(o.hp, Math.max(1, Math.floor(b.v * k))), frac = dmg / o.hpMax, kill = dmg >= o.hp;
+  const clutch = lvl.clutchT > 0.3 && b.id === lvl.lead;
+  o.hp -= dmg; run.earned = o.hpMax - o.hp; AR().c.hp = o.hp > 0 ? o.hp : -1; lvl.dmg += dmg;
+  o.hurt = 1;
+  if (dmg > run.bestDunk) run.bestDunk = dmg;
+  popup(o.x + rnd(-18, 18), o.y - o.r - 12, '-' + fmt(dmg), SUN, 15 + 13 * Math.min(1, frac * 5), 1, frac > 0.08 ? 1 : 0);
+  if (tag) popup(o.x, o.y - o.r - 40, tag, PAPER, 12, 1);
+  spark(b.x, b.y, SUN, 6 + Math.round(12 * Math.min(1, frac * 4)), 300, 0.45);
+  shake(1.5 + 6 * Math.min(1, frac * 4));
+  Sfx.dunk(frac > 0.12);
+  if (frac > 0.2 && !kill) slowmo(0.35, 0.2);
+  arenaPay(dmg * AE.pay, o.x, o.y, frac > 0.1);
+  if (kill) bossDown(o, clutch);
+}
+/* hands up: the ball does nothing and is slapped down towards the drain */
+function swatBall(o, b) {
+  b.vx = rnd(-140, 140); b.vy = AE.swatV; b.stuckT = 0; o.blockN++;
+  popup(o.x, o.y + o.r + 14, 'CHẮN!', PUNCH, 17, 0.9, 1);
+  ring(b.x, b.y, 6, 40, 0.3, PUNCH, 4); shake(4); Sfx.thud();
+  if (live() && !AR().flags.swat) { AR().flags.swat = 1; say('Trùm đang giơ tay chắn: bóng chạm lúc này bị đập xuống. Chiêu ÚP RỔ phá được thế chắn', 4, true); }
+}
+function bossDown(o, clutch) {
+  const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty);
+  o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x;
+  A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;
+  if (o.last) { A.c.won = 1; lvl.courtDone = true; }
+  lvl.nextT = 1.7; lvl.clutchT = 0;
+  arenaPay(bounty, o.x, o.y, true);
+  popup(o.x, o.y - o.r - 30, 'THƯỞNG +$' + fmt(bounty), SUN, 17, 1.6, 1);
+  if (clutch) popup(o.x, o.y + o.r + 20, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1);
+  bossSay(o, def.out, 1.6);
+  if (!S.sim) banner(o.last ? 'LẤY LẠI SÂN!' : 'HẠ TRÙM!', def.name + ' · +' + cups + ' cúp', 2.2);
+  confetti(o.last ? 90 : 45); slowmo(0.3, 0.5); flash(PAPER, 0.4); shake(8); Sfx.clear();
+  for (const sk of SKILLS) if (A.kills === sk.need && !S.sim) toast('open', 'Chiêu ' + sk.name, sk.tell);
+  S.dirty = true;
+  if (!S.sim && S.prof) saveBest();
+}
+/* the next boss walks on, or the court is won */
+function arenaNext() {
+  const old = lvl.boss;
+  if (old) { const i = lvl.objs.indexOf(old); if (i >= 0) lvl.objs.splice(i, 1); lvl.boss = null; }
+  if (lvl.courtDone) { courtComplete(); return; }
+  spawnBoss();
+}
+/* a won court is left as it is and sends trophies from then on; the next one starts from nothing but what the trophies bought */
+function courtAdvance() {
+  const A = AR();
+  A.done.push(Math.round(A.c.t));
+  A.court++; A.c = blankCourt(); A.rate = 0;
+  const pool = courtDef().pool;
+  for (let i = 0, n = Math.min(treeLv('bag'), ARENA_SLOT0); i < n; i++) A.c.gear[i] = [pool[i % Math.min(pool.length, 3)], 1];
+  S.dirty = true;
+}
+function courtComplete() {
+  const A = AR(), cd = courtDef(), no = A.court + 1, t = A.c.t;
+  courtAdvance();
+  if (S.sim) { lvl.simWon = true; return; }
+  saveBest();
+  storyCard({ cap: 'XONG SÂN ' + no + ' · ' + fmtTime(t), title: cd.name, lines: [cd.outro, 'Sân này từ nay tự góp ' + AE.cupH + ' cúp mỗi giờ, kể cả lúc bạn không mở game.'], btn: 'SANG SÂN MỚI', then: () => { newRun('boss'); } });
+}
+
+/* what the boss does on his own */
+function bossThink(o, dt) {
+  if (o.hurt > 0) o.hurt = Math.max(0, o.hurt - dt * 3.2);
+  if (o.talk) { o.talk.t -= dt; if (o.talk.t <= 0) o.talk = null; }
+  const up = o.st === 'block' || o.st === 'tele';
+  o.arm += ((up ? 1 : 0) - o.arm) * Math.min(1, dt * 10);
+  if (o.st === 'in') { o.stT -= dt; if (o.stT <= 0) o.st = 'idle'; return; }
+  if (o.st === 'out') { o.stT -= dt; return; }
+  if (o.stun > 0) { o.stun -= dt; if (o.st !== 'idle') o.st = 'idle'; return; }
+  if (o.st === 'block') { o.stT -= dt; if (o.stT <= 0) o.st = 'idle'; return; }
+  if (o.st === 'tele') { o.stT -= dt; if (o.stT <= 0) bossMove(o, o.next); return; }
+  const mv = o.def.moves;
+  if (!mv || !mv.length) return;
+  o.moveT -= dt;
+  if (o.moveT > 0) return;
+  o.next = mv[o.moveIx++ % mv.length];
+  o.st = 'tele'; o.stT = 0.9; o.moveT = o.def.every || 11;
+  bossSay(o, MOVES[o.next].call, 1.5);
+  if (!S.sim) Sfx.tock(3);
+}
+function bossMove(o, id) {
+  o.st = 'idle';
+  const A = AR();
+  if (live() && !A.flags['mv' + id]) { A.flags['mv' + id] = 1; say(o.def.name + ' ' + MOVES[id].tell, 4, true); }
+  if (id === 'block') { o.st = 'block'; o.stT = AE.blockT; popup(o.x, o.y + o.r + 14, MOVES.block.name, PUNCH, 15, 1.1, 1); return; }
+  if (id === 'whistle') {
+    const list = lvl.gearAt.filter((g) => g && !(g.pen > 0)).sort((p, q) => q.tier - p.tier).slice(0, o.last ? 2 : 1);
+    for (const g of list) { g.pen = AE.banT; g.flash = 1; popup(g.x, g.y - g.r - 10, 'PHẠT', PUNCH, 13, 1); ring(g.x, g.y, 8, 40, 0.3, PUNCH, 4); }
+    popup(o.x, o.y + o.r + 14, MOVES.whistle.name, PUNCH, 15, 1.1, 1);
+    Sfx.whistle();
+    return;
+  }
+  if (id === 'shout') {
+    /* blown away from him, harder the closer they are; never straight down the drain */
+    for (const b of balls) {
+      if (b.launch || b.held || b.flight > 0) continue;
+      const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy) || 1, k = 440 * clamp(1.25 - d / 420, 0.35, 1);
+      b.vx += (dx / d) * k + (dx < 0 ? -90 : 90); b.vy += clamp((dy / d) * k, -k, k * 0.6); b.stuckT = 0;
+    }
+    ring(o.x, o.y, o.r, 240, 0.5, PAPER, 6); shake(7); Sfx.boom();
+    popup(o.x, o.y + o.r + 14, MOVES.shout.name, PUNCH, 15, 1.1, 1);
+    return;
+  }
+  if (id === 'heal') {
+    const amt = Math.floor(Math.min(o.hpMax - o.hp, o.hpMax * AE.heal));
+    if (amt > 0) { o.hp += amt; run.earned = o.hpMax - o.hp; A.c.hp = o.hp; popup(o.x, o.y - o.r - 12, '+' + fmt(amt) + ' máu', MINT, 14, 1.1); }
+    ring(o.x, o.y, o.r, o.r + 26, 0.4, MINT, 5); Sfx.save();
+  }
+}
+
+/* ---------- the player's skills ---------- */
+function skillLeft(sk) { return Math.max(0, (lvl.skill[sk.id] || 0) - lvl.t); }
+function useSkill(id) {
+  const sk = SKILLS.find((s) => s.id === id), o = lvl.boss;
+  if (!sk || !skillOpen(sk) || S.screen !== 'play' || skillLeft(sk) > 0) { Sfx.deny(); return false; }
+  if (id === 'dunk') {
+    if (bossBusy(o)) { Sfx.deny(); return false; }
+    let b = null;
+    for (const q of balls) if (!q.dead && !q.launch && !q.held && q.flight <= 0 && (!b || q.v > b.v)) b = q;
+    if (!b) { Sfx.deny(); setHint('Chưa có quả bóng nào trên sân để úp', 1.6, true); return false; }
+    ring(b.x, b.y, 6, 44, 0.3, PAPER, 4);
+    b.x = clamp(o.x + rnd(-8, 8), WL + 40, WR - 40); b.y = Math.max(WT + b.r + 4, o.y - o.r - 70);
+    b.vx = 0; b.vy = 880; b.slam = AE.slam; b.bossT = 0; b.noFlip = false; b.stuckT = 0; b.trail.length = 0;
+    ring(b.x, b.y, 10, 70, 0.4, SUN, 6); popup(o.x, o.y - o.r - 62, sk.name + '!', SUN, 24, 1.2, 1);
+    Sfx.fire();
+  } else if (id === 'timeout') {
+    if (o && !bossBusy(o)) { o.stun = AE.stun; o.st = 'idle'; }
+    for (const g of lvl.gearAt) if (g) g.pen = 0;
+    for (const b of balls) { b.saveT = Math.max(b.saveT, AE.stun); b.aid = lvl.t + AE.stun; }
+    if (!S.sim) banner(sk.name, 'Trùm đứng hình ' + AE.stun + ' giây', 1.5);
+    flash(MINT, 0.3); Sfx.whistle();
+  } else if (id === 'fast') {
+    run.feverT = run.m.feverDur; run.fever = run.feverNeed;
+    if (!S.sim) banner(sk.name, 'Mọi thứ nhân đôi trong ' + run.m.feverDur + ' giây', 1.5);
+    flash(PUNCH, 0.4); Sfx.fever();
+  }
+  lvl.skill[id] = lvl.t + skillCd(sk);
+  if (live()) AR().flags['sk' + id] = 1;
+  return true;
+}
+
+/* ---------- upgrades ---------- */
+function buyUp(id) {
+  const u = AUPS.find((q) => q.id === id), A = AR();
+  if (!u || upLv(id) >= upMax(u)) return false;
+  const cost = upCost(u);
+  if (run.money < cost) return false;
+  arenaSpend(cost);
+  A.c.up[id] = upLv(id) + 1;
+  arenaApply();
+  if (id === 'ball') { run.slots = ballsOwned(); addTile(ballBase()); }
+  else if (id === 'base') {
+    const v = ballBase();
+    for (const t of run.tiles) if (t) { t.v = v; t.pop = 1; }
+    for (const g of lvl.gearAt) if (g) labelGear(g);
+  }
+  return true;
+}
+function buyTree(id) {
+  const u = ATREE.find((q) => q.id === id), A = AR();
+  if (!u || treeLv(id) >= u.max) return false;
+  const cost = treeCost(u);
+  if (A.cups < cost) return false;
+  A.cups -= cost; A.tree[id] = treeLv(id) + 1; S.dirty = true;
+  arenaApply();
+  return true;
+}
+
+/* ---------- time away ---------- */
+/* What the court made while nobody watched: the rate it was making lately, at a discount, for a capped number of hours;
+   and the trophies that finished courts send. Returns null when there is nothing worth telling. */
+function arenaAway() {
+  const A = AR(), now = Date.now(), gap = A.seen > 0 ? (now - A.seen) / 1000 : 0;
+  A.seen = now;
+  if (!(gap >= 120)) return null;
+  const cap = awayHours() * 3600, sec = Math.min(gap, cap);
+  const cash = Math.floor(A.rate * sec * AE.awayK);
+  A.frac += (A.court * AE.cupH * sec) / 3600;
+  const cups = Math.floor(A.frac);
+  A.frac -= cups;
+  if (cash <= 0 && cups <= 0) return null;
+  A.c.money += cash; A.c.earned += cash; A.cups += cups;
+  if (run && arena()) { run.money = A.c.money; run.total = A.c.earned; }
+  S.dirty = true;
+  return { gap, sec, cash, cups, capped: gap > cap };
+}
+function awayCard(a) {
+  const lines = ['Sân tự chạy trong lúc bạn vắng ' + fmtAway(a.gap) + (a.capped ? ' (chỉ tính ' + awayHours() + ' giờ đầu)' : '') + '.'];
+  if (a.cash > 0) lines.push('Tiền thu về: +$' + fmt(a.cash));
+  if (a.cups > 0) lines.push('Các sân đã lấy lại gửi: +' + a.cups + ' cúp');
+  storyCard({ cap: 'LÚC BẠN VẮNG', title: 'Sân vẫn chạy', lines, btn: 'NHẬN' });
+}
+function fmtAway(sec) {
+  const m = Math.floor(sec / 60), h = Math.floor(m / 60);
+  return h > 0 ? h + ' giờ ' + (m % 60) + ' phút' : m + ' phút';
+}
+
+/* ---------- each frame ---------- */
+function arenaUpdate(dt) {
+  const A = AR(), o = lvl.boss;
+  A.c.t += dt;
+  lvl.incT += dt;
+  if (lvl.incT >= 5) {
+    const r = lvl.inc / lvl.incT;
+    A.rate = A.rate > 0 ? A.rate + (r - A.rate) * 0.15 : r;
+    lvl.inc = 0; lvl.incT = 0;
+  }
+  for (let i = 0; i < lvl.gearAt.length; i++) { const g = lvl.gearAt[i]; if (g && g.pen > 0) { g.pen -= dt; if (g.pen <= 0) { g.pen = 0; g.pulse = 1; } } }
+  if (o) bossThink(o, dt);
+  if (lvl.nextT > 0) { lvl.nextT -= dt; if (lvl.nextT <= 0) arenaNext(); }
+  if (S.sim) return;
+  /* the clock that time away is measured from; a long gap with the page open (a sleeping phone) counts as away too */
+  const now = Date.now();
+  if (A.seen > 0 && now - A.seen > 120000) { const a = arenaAway(); if (a) awayCard(a); }
+  else if (now - A.seen > 1000) A.seen = now;
+}
+function arenaLost(b) {
+  lvl.lives++;
+  if (S.fxOn) popup(clamp(b.x, 60, FW - 60), FH - 40, 'XÌ HƠI', PAPER, 13, 0.9);
+}
+
+/* ---------- a few words at the right moment ---------- */
+function arenaTutorial() {
+  const A = AR(), f = A.flags;
+  if (S.rt < S.hintLock || S.drag) return;
+  const g = A.c.gear, n = g.filter(Boolean).length;
+  if (!f.drew && canDraw()) { setHint('Bấm BỐC ĐỒ: một món đồ rơi vào ô trống trên sân', 0.3, true); return; }
+  if (!f.merged && n >= 2) {
+    for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (canMergeGear(g[i], g[j])) { setHint('Kéo hai món giống nhau vào nhau để gộp lên cấp', 0.3, true); return; }
+  }
+  for (const sk of SKILLS) if (skillOpen(sk) && !f['sk' + sk.id] && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { setHint('Chiêu ' + sk.name + ' đã sẵn sàng: bấm nút tròn ở góc sân', 0.3, true); return; }
+}
+
+/* ---------- a bot plays the mode with no rendering, to balance it (tests only) ---------- */
+function arenaSim(opt) {
+  opt = opt || {};
+  const keep = { fx: S.fxOn, arena: S.prof.arena, bot: S.bot };
+  S.sim = true; S.fxOn = false; S.demo = false; S.paused = false;
+  S.prof.arena = opt.state ? arenaLoad(opt.state) : blankArena();
+  if (opt.tree) Object.assign(S.prof.arena.tree, opt.tree);
+  if (opt.ae) Object.assign(AE, opt.ae);
+  if (opt.ups) for (const id in opt.ups) Object.assign(AUPS.find((q) => q.id === id), opt.ups[id]);
+  S.bot = opt.skill || null;
+  newRun('boss');
+  const out = [], maxT = opt.maxTime || 3600, active = opt.active !== false;
+  let wait = 0, T = 0, last = 0, lives0 = 0, court0 = AR().court, mark = lvl.boss.ix;
+  const firstCourt = court0;
+  const order = opt.order || ['slot', 'base', 'ball', 'net', 'luck'];
+  for (let guard = 0; guard < 4e6 && T < maxT; guard++) {
+    wait += 4 * STEP; T += 4 * STEP;
+    if (wait > 0.5) {
+      wait = 0;
+      if (!opt.nobuy) {
+        /* merge whatever can be merged, then spend: a draw when there is room, else the cheapest upgrade in the order given */
+        const g = AR().c.gear;
+        for (let pass = 0; pass < 4; pass++) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (canMergeGear(g[i], g[j])) moveGear(j, i);
+        for (let k = 0; k < 6; k++) {
+          let did = false;
+          if (canDraw()) { arenaDraw(); did = true; }
+          else for (const id of order) {
+            const u = AUPS.find((q) => q.id === id);
+            if (upLv(id) < upMax(u) && run.money >= upCost(u) && (id !== 'base' || upCost(u) <= drawCost() * 3 || !emptySlots().length)) { buyUp(id); did = true; break; }
+          }
+          if (!did) break;
+        }
+      }
+      if (!opt.notree) for (const id of opt.treeOrder || ['power', 'bag', 'power', 'cheap', 'power', 'cool']) { const u = ATREE.find((q) => q.id === id); if (treeLv(id) < u.max && AR().cups >= treeCost(u)) { buyTree(id); break; } }
+      if (active) for (const sk of SKILLS) if (skillOpen(sk) && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { if (sk.id !== 'dunk' || lvl.boss.st === 'block' || Math.random() < 0.5) useSkill(sk.id); }
+    }
+    for (let k = 0; k < 4; k++) tick(STEP);
+    updateGame(4 * STEP, 4 * STEP);
+    const b = lvl.boss;
+    if (lvl.simWon || (b && b.ix !== mark)) {
+      const won = !!lvl.simWon;
+      /* the state of the court the boss was beaten on; once a court is won the save has already moved on to the next */
+      out.push({ court: court0, boss: mark, t: +(T - last).toFixed(1), nudges: run.nudges, lives: lvl.lives - lives0, hits: lvl.hitsB, money: Math.floor(run.money), hp: bossHp(court0, mark),
+        draws: won ? -1 : AR().c.draws, gear: won ? '' : AR().c.gear.filter(Boolean).map((q) => q[0][0] + q[1]).join(' '), up: won ? '' : Object.keys(AR().c.up).filter((k) => AR().c.up[k]).map((k) => k + AR().c.up[k]).join(' '), rate: +AR().rate.toFixed(1) });
+      last = T; lives0 = lvl.lives; lvl.hitsB = 0;
+      if (won) { if (opt.courts && AR().court - firstCourt >= opt.courts) break; court0 = AR().court; newRun('boss'); lives0 = 0; }
+      mark = lvl.boss.ix;
+    }
+  }
+  const res = { bosses: out, time: +T.toFixed(0), court: AR().court, boss: AR().c.boss, cups: AR().cups, kills: AR().kills, state: JSON.parse(JSON.stringify(S.prof.arena)), hpLeft: lvl.boss ? lvl.boss.hp / lvl.boss.hpMax : 0 };
+  S.sim = false; S.fxOn = keep.fx; S.prof.arena = keep.arena; S.bot = keep.bot;
+  return res;
 }
 /* ===================== effects: particles, pop-up numbers, flying coins, shake ===================== */
 const P = [], POP = [], FLY = [], BOLTS = [];
@@ -2868,7 +3686,11 @@ function drawHoopFront(c, h) {
   c.restore();
 }
 
-function drawObj(c, o) {
+function drawObj(c, o, raw) {
+  if (!raw) {
+    if (o.kind === 'boss') { drawBoss(c, o); return; }
+    if (o.gear) { drawGear(c, o); return; }
+  }
   c.save();
   c.translate(o.x, o.y);
   const p = o.pulse, sc = 1 + 0.26 * p * p;
@@ -3139,7 +3961,8 @@ function drawField(c) {
   if (!stCv || stKey !== view.k) buildStatic();
   c.drawImage(stCv, 0, 0, stCv.width, stCv.height, 0, 0, stCv.width / view.k, stCv.height / view.k);
   if (run.feverT > 0) drawFever(c);
-  if (!S.demo && !joy() && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
+  if (!S.demo && run.mode === 'normal' && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
+  if (arena()) drawArenaSlots(c);
   for (const h of lvl.hoops) drawBoard(c, h);
   for (const o of lvl.objs) drawObj(c, o);
   if (joy()) drawJoyFloor(c); else if (run.m.net > 0) drawNet(c);
@@ -3155,6 +3978,7 @@ function drawField(c) {
   if (lb && !lb.launch && (hot || balls.length > 1)) drawCrown(c, lb.x, lb.y - lb.r * (1 + 0.045 * Math.min(lb.tier, 4)) - (hot ? 7 : 5), hot ? 1.25 : 1);
   for (const h of lvl.hoops) drawHoopFront(c, h);
   if (hot) for (const h of lvl.hoops) drawHoopCall(c, h);
+  if (arena()) drawArenaOver(c);
   if (timed() && run.clockOn && run.timeLeft <= 5 && S.screen === 'play' && !REDUCE) {
     c.save();
     c.globalAlpha = 0.55 * (run.timeLeft - Math.floor(run.timeLeft));
@@ -3209,6 +4033,7 @@ function drawCombo(c) {
 
 /* ---------- HUD and tray ---------- */
 function drawHUD(c) {
+  if (arena()) { drawArenaHUD(c); return; }
   c.fillStyle = INK; c.fillRect(0, 0, LW, HUD_H);
   c.textAlign = 'left'; c.textBaseline = 'middle';
   c.font = '400 16px ' + FD; c.fillStyle = PAPER;
@@ -3312,6 +4137,7 @@ function drawHUD(c) {
 }
 
 function trayGeom() {
+  if (arena()) return arenaTrayGeom();
   const n = run.slots, pad = 8, buyW = 76, gap = 5;
   const availW = LW - pad * 2 - buyW - 8;
   const w = Math.min(54, (availW - gap * (n - 1)) / n), h = 62;
@@ -3321,6 +4147,7 @@ function trayGeom() {
 function slotRect(i, g) { return { x: g.x0 + i * (g.w + g.gap), y: g.y, w: g.w, h: g.h }; }
 
 function drawTray(c) {
+  if (arena()) { drawArenaTray(c); return; }
   const g = trayGeom(), y0 = HUD_H + FH;
   c.fillStyle = INK; c.fillRect(0, y0, LW, TRAY_H + 2);
   c.fillStyle = 'rgba(255,248,234,.14)'; c.fillRect(0, y0, LW, 2);
@@ -3407,6 +4234,7 @@ function drawFly(c) {
   }
 }
 function drawDrag(c) {
+  if (arena()) { drawArenaDrag(c); return; }
   const d = S.drag;
   if (!d || !d.drag) return;
   const t = run.tiles[d.i];
@@ -3452,7 +4280,8 @@ function drawHint(c) {
   for (const ln of lines) tw = Math.max(tw, c.measureText(ln).width);
   const two = lines.length > 1, w = Math.min(LW - 10, tw + 30), hh = two ? 46 : 29;
   /* top lines sit clear of the toast that may be showing under the score bar */
-  const y = HUD_H + (h.top ? (two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
+  /* in Đấu Trùm the boss stands where a top line would go: there it sits above his head */
+  const y = HUD_H + (h.top ? (arena() ? (two ? 42 : 34) : two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
   c.fillStyle = 'rgba(0,0,0,.35)'; rr(c, LW / 2 - w / 2, y - hh / 2 + 3.5, w, hh, 14.5); c.fill();
   rr(c, LW / 2 - w / 2, y - hh / 2 - 0.5, w, hh, 14.5); c.fillStyle = PAPER; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
   if (two) { txt(c, lines[0], LW / 2, y - 9, 14, INK); txt(c, lines[1], LW / 2, y + 8, 14, INK); }
@@ -3516,7 +4345,7 @@ function render() {
   drawTray(c);
   c.save();
   c.translate(S.shx, HUD_H + S.shy);
-  drawParticles(c); drawPopups(c); drawCombo(c);
+  drawParticles(c); drawPopups(c); if (!arena()) drawCombo(c);
   c.restore();
   drawPend(c); drawFly(c); drawCoach(c); drawDrag(c); drawBanner(c); drawHint(c);
   if (S.flash > 0) { c.globalAlpha = S.flash; c.fillStyle = S.flashCol; c.fillRect(0, HUD_H, LW, FH); c.globalAlpha = 1; }
@@ -3584,6 +4413,545 @@ function drawIcon(c, ic) {
     c.fillStyle = PAPER; circ(c, 0, 0, 21); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
     c.fillStyle = '#d8d2c0'; circ(c, -7, -6, 5); c.fill(); circ(c, 8, 4, 6.5); c.fill(); circ(c, -5, 10, 3.5); c.fill();
   }
+}
+/* ===================== Đấu Trùm: what it looks like and how it is touched ===================== */
+const SKILL_POS = [[36, 608], [FW - 36, 608], [36, 556]], SKILL_R = 23;
+const ROLE_COL = { grow: SUN, pass: MINT, keep: VIOLET, cash: '#ffb3cc' };
+
+/* the bottom bar: the balls the player owns, the locker-room button, the draw button */
+function arenaTrayGeom() {
+  const pad = 8, h = 62, y = HUD_H + FH + (TRAY_H - h) / 2;
+  const buy = { x: LW - pad - 88, y, w: 88, h }, upg = { x: buy.x - 6 - 70, y, w: 70, h };
+  const n = Math.max(1, run.slots), availW = upg.x - 8 - pad, gap = 4;
+  const w = Math.min(46, (availW - gap * (n - 1)) / n), x0 = pad + (availW - (w * n + gap * (n - 1))) / 2;
+  return { n, w, h, y, x0, gap, buy, upg };
+}
+function drawCup(c, x, y, s, col) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = col || SUN; c.strokeStyle = INK; c.lineWidth = 1.6; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-6, -7); c.lineTo(6, -7); c.quadraticCurveTo(6, 3, 0, 4); c.quadraticCurveTo(-6, 3, -6, -7); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.arc(-6.5, -3.5, 3, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+  c.beginPath(); c.arc(6.5, -3.5, 3, -Math.PI * 0.5, Math.PI * 0.5); c.stroke();
+  c.fillRect(-1.2, 4, 2.4, 3); c.beginPath(); c.rect(-4.5, 7, 9, 2.4); c.fill(); c.stroke();
+  c.restore();
+}
+function anyUpAffordable() {
+  for (const u of AUPS) if (upLv(u.id) < upMax(u) && run.money >= upCost(u)) return true;
+  for (const u of ATREE) if (treeLv(u.id) < u.max && AR().cups >= treeCost(u)) return true;
+  return false;
+}
+function drawArenaTray(c) {
+  const g = arenaTrayGeom(), y0 = HUD_H + FH, A = AR();
+  c.fillStyle = INK; c.fillRect(0, y0, LW, TRAY_H + 2);
+  c.fillStyle = 'rgba(255,248,234,.14)'; c.fillRect(0, y0, LW, 2);
+  for (let i = 0; i < g.n; i++) {
+    const r = slotRect(i, g), t = run.tiles[i];
+    rr(c, r.x, r.y, r.w, r.h, 12); c.fillStyle = '#1b2167'; c.fill();
+    if (!t) continue;
+    const br = Math.min(19, r.w / 2 - 3), cx = r.x + r.w / 2, cy = r.y + r.h / 2 - 1;
+    const sc = 1 + 0.32 * Math.sin(Math.min(1, t.pop) * Math.PI) * t.pop;
+    if (t.st === 'cool') {
+      /* a ball that fell is being pumped up again */
+      drawBall(c, cx, cy, br, t.type, fmtS(t.v), 0.35, sc, 0.3);
+      c.save(); c.translate(cx, cy); arcProg(c, br + 3, 1 - t.cool / (t.coolMax || 1), MINT, 3); c.restore();
+    } else {
+      const ob = t.st === 'play' ? ballOf(t) : null;
+      drawBall(c, cx, cy, br - (ob ? 2 : 0), t.type, fmtS(ob ? ob.v : t.v), 0.35, sc + (ob ? 0.12 * ob.pop : 0));
+      if (ob && ob.id === lvl.lead && (lvl.clutchT > 0 || balls.length > 1)) drawCrown(c, cx, cy - br + 1, 0.82);
+    }
+  }
+  /* the locker room: upgrades, trophies, the road so far */
+  const u = g.upg, hot = anyUpAffordable();
+  c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, u.x, u.y + 4, u.w, u.h, 14); c.fill();
+  rr(c, u.x, u.y, u.w, u.h, 14); c.fillStyle = '#232b78'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = hot ? SUN : 'rgba(255,248,234,.55)'; c.stroke();
+  txt(c, 'NÂNG CẤP', u.x + u.w / 2, u.y + 21, 11.5, PAPER);
+  drawCup(c, u.x + u.w / 2 - 13, u.y + 43, 1);
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '800 13px ' + FB; c.fillStyle = SUN; c.fillText(fmtS(A.cups), u.x + u.w / 2 - 2, u.y + 44);
+  if (hot && !REDUCE) { c.fillStyle = PUNCH; circ(c, u.x + u.w - 7, u.y + 7, 5 + Math.sin(S.rt * 6)); c.fill(); c.lineWidth = 2; c.strokeStyle = PAPER; c.stroke(); }
+  /* draw a piece, or sell the one being dragged */
+  const b = g.buy, d = S.drag && S.drag.drag && S.drag.gear !== undefined ? A.c.gear[S.drag.gear] : null;
+  const sx = S.buyShake > 0 ? Math.sin(S.buyShake * 40) * 4 * S.buyShake : 0;
+  c.save(); c.translate(b.x + sx, b.y);
+  if (d) {
+    c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, 0, 4, b.w, b.h, 14); c.fill();
+    rr(c, 0, 0, b.w, b.h, 14); c.fillStyle = PUNCH; c.fill(); c.lineWidth = 2.5; c.strokeStyle = PAPER; c.stroke();
+    txt(c, 'BÁN', b.w / 2, 22, 17, PAPER, INK, 4, FD, 400);
+    txt(c, '+$' + fmt(gearRefund(d)), b.w / 2, 44, 13.5, PAPER, INK, 3);
+    c.restore(); return;
+  }
+  const room = emptySlots().length > 0, cost = drawCost(), can = room && run.money >= cost;
+  const pulse = can && !REDUCE ? 1 + 0.03 * Math.sin(S.rt * 7) : 1;
+  c.translate(b.w / 2, b.h / 2); c.scale(pulse, pulse); c.translate(-b.w / 2, -b.h / 2);
+  c.fillStyle = can ? PUNCH : 'rgba(0,0,0,.4)'; rr(c, 0, 4, b.w, b.h, 14); c.fill();
+  rr(c, 0, 0, b.w, b.h, 14); c.fillStyle = can ? SUN : '#565d99'; c.fill();
+  c.lineWidth = 2.5; c.strokeStyle = can ? PAPER : 'rgba(255,248,234,.35)'; c.stroke();
+  const ink = can ? INK : 'rgba(255,248,234,.7)';
+  if (!room) { txt(c, 'ĐẦY Ô', b.w / 2, 22, 15, ink, null, 0, FD, 400); txt(c, 'gộp hoặc bán', b.w / 2, 44, 11.5, ink); }
+  else {
+    txt(c, 'BỐC ĐỒ', b.w / 2, 21, 15, ink, null, 0, FD, 400);
+    txt(c, '$' + fmt(cost), b.w / 2, 44, 14, ink);
+    if (!can) {
+      const k = clamp(run.money / cost, 0, 1);
+      c.fillStyle = 'rgba(255,248,234,.18)'; rr(c, 8, b.h - 8, b.w - 16, 4, 2); c.fill();
+      if (k > 0.02) { c.fillStyle = SUN; rr(c, 8, b.h - 8, (b.w - 16) * k, 4, 2); c.fill(); }
+    }
+  }
+  c.restore();
+}
+
+function drawArenaHUD(c) {
+  const A = AR(), cd = courtDef(), o = lvl.boss;
+  c.fillStyle = INK; c.fillRect(0, 0, LW, HUD_H);
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.font = '400 16px ' + FD; c.fillStyle = PAPER;
+  const lv = 'SÂN ' + (A.court + 1);
+  c.fillText(lv, 12, 18);
+  const lw = c.measureText(lv).width;
+  c.font = '800 12px ' + FB; c.fillStyle = MINT;
+  c.fillText('TRÙM ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length, 20 + lw, 19);
+  /* money, sound, pause: where every mode has them */
+  c.save();
+  c.translate(BTN_SND.x - 8, 18);
+  const sc = 1 + 0.22 * S.moneyBump;
+  c.scale(sc, sc);
+  c.textAlign = 'right'; c.font = '400 18px ' + FD; c.fillStyle = SUN;
+  c.fillText('$' + fmt(S.moneyShown), 0, 0.5);
+  c.restore();
+  for (const b of [BTN_SND, BTN_PAUSE]) { rr(c, b.x, b.y, b.w, b.h, 8); c.fillStyle = '#232b78'; c.fill(); }
+  c.fillStyle = PAPER; c.strokeStyle = PAPER; c.lineWidth = 2; c.lineCap = 'round';
+  let x = BTN_PAUSE.x + BTN_PAUSE.w / 2, y = BTN_PAUSE.y + BTN_PAUSE.h / 2;
+  c.fillRect(x - 5.5, y - 6, 4, 12); c.fillRect(x + 1.5, y - 6, 4, 12);
+  x = BTN_SND.x + BTN_SND.w / 2; y = BTN_SND.y + BTN_SND.h / 2;
+  c.beginPath(); c.moveTo(x - 8, y - 3); c.lineTo(x - 4, y - 3); c.lineTo(x + 1, y - 7); c.lineTo(x + 1, y + 7); c.lineTo(x - 4, y + 3); c.lineTo(x - 8, y + 3); c.closePath(); c.fill();
+  if (Sfx.isMuted()) { c.strokeStyle = PUNCH; c.beginPath(); c.moveTo(x + 4, y - 4); c.lineTo(x + 9, y + 4); c.moveTo(x + 9, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); }
+  else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
+
+  /* the boss's health: it empties from the right; the pale end is what the ball to watch would take off now */
+  const px = 12, py = 31, pw = LW - 24, ph = 15;
+  rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
+  const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
+  const hot = !!o && lvl.clutchT > 0 && S.screen === 'play';
+  c.save(); rr(c, px, py, pw, ph, 7.5); c.clip();
+  if (o && left > 0.002) {
+    c.fillStyle = PUNCH; c.fillRect(px, py, pw * left, ph);
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(px, py + 2, pw * left, 3);
+    if (next > 0.004) { c.fillStyle = hot ? 'rgba(255,248,234,.75)' : 'rgba(255,248,234,.45)'; c.fillRect(px + pw * Math.max(0, left - next), py, pw * Math.min(left, next), ph); }
+  }
+  c.restore();
+  const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
+  rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
+  const label = !o ? cd.name : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
+  txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  /* a thin line under it while PHẢN CÔNG runs */
+  const fy = 50, fh = 4.5;
+  rr(c, px, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
+  if (run.feverT > 0) { rr(c, px, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+}
+
+/* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */
+function drawArenaSlots(c) {
+  const A = AR(), n = slotsOpen(), d = S.drag && S.drag.drag && S.drag.gear !== undefined ? S.drag : null, dg = d ? A.c.gear[d.gear] : null;
+  for (let i = 0; i < lvl.slots.length; i++) {
+    const p = lvl.slots[i], g = A.c.gear[i];
+    if (i >= n) {
+      if (i !== n) continue;
+      /* the next slot money can open */
+      c.globalAlpha = 0.5; c.setLineDash([2, 6]); c.lineWidth = 2; c.strokeStyle = PAPER; circ(c, p[0], p[1], GEAR_R - 2); c.stroke(); c.setLineDash([]);
+      c.fillStyle = PAPER; rr(c, p[0] - 5, p[1] - 2, 10, 8, 2); c.fill();
+      c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1] - 3, 3.2, Math.PI, 0); c.stroke();
+      c.globalAlpha = 1;
+      continue;
+    }
+    if (g && !(d && d.gear === i)) {
+      if (d) { c.lineWidth = 3.5; c.strokeStyle = canMergeGear(dg, g) ? SUN : 'rgba(255,248,234,.4)'; circ(c, p[0], p[1], (lvl.gearAt[i] ? lvl.gearAt[i].r : GEAR_R) + 6 + (canMergeGear(dg, g) && !REDUCE ? Math.sin(S.rt * 9) * 1.5 : 0)); c.stroke(); }
+      continue;
+    }
+    c.setLineDash([5, 6]); c.lineWidth = 2; c.strokeStyle = d ? MINT : 'rgba(255,248,234,.3)'; circ(c, p[0], p[1], GEAR_R - 1); c.stroke(); c.setLineDash([]);
+    if (!d) { c.strokeStyle = 'rgba(255,248,234,.3)'; c.beginPath(); c.moveTo(p[0] - 5, p[1]); c.lineTo(p[0] + 5, p[1]); c.moveTo(p[0], p[1] - 5); c.lineTo(p[0], p[1] + 5); c.stroke(); }
+  }
+}
+
+/* one piece of gear: its picture on a round plate, its tier, what it gives, and whether it is resting or banned */
+function gearArt(c, key, r) {
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 2;
+  if (key === 'cone') {
+    c.fillStyle = '#ff6a3d';
+    c.beginPath(); c.moveTo(0, -13); c.lineTo(9, 7); c.lineTo(-9, 7); c.closePath(); c.fill(); c.stroke();
+    rr(c, -12, 7, 24, 5, 2); c.fill(); c.stroke();
+    c.strokeStyle = PAPER; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-3.6, -4); c.lineTo(3.6, -4); c.moveTo(-6.2, 2); c.lineTo(6.2, 2); c.stroke();
+  } else if (key === 'board') {
+    rr(c, -13, -12, 26, 18, 3); c.fillStyle = '#fff'; c.fill(); c.stroke();
+    c.strokeStyle = PUNCH; c.lineWidth = 2; c.strokeRect(-5, -6, 10, 8);
+    c.strokeStyle = '#ff6a3d'; c.lineWidth = 3; c.beginPath(); c.moveTo(-7, 8); c.lineTo(7, 8); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-6, 9); c.lineTo(-3, 14); c.moveTo(0, 9); c.lineTo(0, 14); c.moveTo(6, 9); c.lineTo(3, 14); c.stroke();
+  } else if (key === 'shoe') {
+    c.fillStyle = '#fff';
+    c.beginPath(); c.moveTo(-12, 6); c.lineTo(-12, -6); c.quadraticCurveTo(-8, -11, -4, -7); c.lineTo(0, -1); c.quadraticCurveTo(9, 0, 13, 5); c.lineTo(13, 6); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = PUNCH; rr(c, -13, 6, 27, 4.5, 2); c.fill(); c.stroke();
+    c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5, -5); c.lineTo(-1.5, -7.5); c.moveTo(-2.5, -1.5); c.lineTo(1, -4); c.stroke();
+    /* which way it sends the ball */
+    c.strokeStyle = INK; c.lineWidth = 2.2; c.beginPath(); c.moveTo(6, -6); c.lineTo(6, -14); c.moveTo(2.5, -10.5); c.lineTo(6, -14); c.lineTo(9.5, -10.5); c.stroke();
+  } else if (key === 'bottle') {
+    c.fillStyle = '#8fd3ff'; rr(c, -7, -7, 14, 21, 4); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; rr(c, -4, -12, 8, 6, 2); c.fill(); c.stroke();
+    c.fillStyle = PUNCH; rr(c, -5, -15.5, 10, 4, 1.5); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; c.fillRect(-7, 1, 14, 6); c.lineWidth = 1.4; c.strokeRect(-7, 1, 14, 6);
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-4.5, -5, 2.4, 5);
+  }
+}
+function drawGear(c, o) {
+  const d = S.drag, lifted = !!d && d.drag && d.gear === o.slot, pen = o.pen > 0, g = GEAR[o.gear];
+  c.save();
+  if (lifted) c.globalAlpha = 0.28;
+  if (o.gear === 'pig' || o.gear === 'fan' || o.gear === 'feed') {
+    /* the game's own piggy bank, rotor and cannon */
+    if (o.gear === 'feed' && lvl.boss) o.aim = Math.atan2(lvl.boss.y - o.y, lvl.boss.x - o.x);
+    drawObj(c, o, true);
+    c.translate(o.x, o.y);
+  } else {
+    c.translate(o.x, o.y);
+    const spent = o.gear === 'board' && balls.length > 0 && balls.every((b) => b.brd && b.brd[o.uid]);
+    const rest = o.cd > 0 || spent, s = rest ? 0.88 : 1 + 0.26 * o.pulse * o.pulse;
+    c.save(); c.scale(s, s);
+    c.fillStyle = SHADOW; circ(c, 2, 4, o.r); c.fill();
+    c.fillStyle = rest ? '#9aa0c8' : ROLE_COL[g.role]; circ(c, 0, 0, o.r); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.5; circ(c, 0, 0, o.r - 4.5); c.stroke();
+    c.lineWidth = 2.5; c.strokeStyle = INK; circ(c, 0, 0, o.r); c.stroke();
+    c.save(); c.scale(0.86, 0.86); gearArt(c, o.gear, o.r); c.restore();
+    if (o.flash > 0) { c.globalAlpha = (lifted ? 0.28 : 1) * o.flash * 0.8; c.fillStyle = '#fff'; circ(c, 0, 0, o.r); c.fill(); c.globalAlpha = lifted ? 0.28 : 1; }
+    c.restore();
+    if (o.cd > 0) arcProg(c, o.r + 4.5, 1 - o.cd / (o.cdMax || 1), PAPER, 3);
+  }
+  const rr0 = Math.min(o.r, 22);
+  if (pen) {
+    c.fillStyle = 'rgba(16,21,74,.66)'; circ(c, 0, 0, rr0 + 2); c.fill();
+    txt(c, 'PHẠT', 0, 0, 11, PUNCH, INK, 3);
+    arcProg(c, rr0 + 5, o.pen / AE.banT, PUNCH, 3);
+  }
+  /* tier, top right; what it gives, underneath */
+  if (o.tier > 1) {
+    circ(c, rr0 * 0.78, -rr0 * 0.78, 8); c.fillStyle = INK; c.fill(); c.lineWidth = 1.6; c.strokeStyle = PAPER; c.stroke();
+    txt(c, '' + o.tier, rr0 * 0.78, -rr0 * 0.78, 10.5, SUN);
+  }
+  if (!pen) txt(c, o.label, 0, rr0 + 10, 10.5, PAPER, INK, 3);
+  c.restore();
+}
+
+/* the boss: one funny fellow put together from a look. He watches the ball, flinches when hit, raises his hands to block,
+   gets plasters as his health goes, and flies off when it is gone */
+function drawBoss(c, o) {
+  const lk = o.def.look, r = o.r, t = S.rt, hpf = clamp(o.hp / o.hpMax, 0, 1);
+  let ox = 0, oy = REDUCE ? 0 : Math.sin(t * 2.2) * 2, rot = 0, sx = 1, sy = 1, alpha = 1;
+  if (o.st === 'in') { const u = clamp(o.stT / 1, 0, 1); oy -= u * u * 230; }
+  else if (o.st === 'out') { const u = 1 - clamp(o.stT / 1.5, 0, 1); ox = u * 250; oy = -u * 330 + u * u * 120; rot = u * 9; sx = sy = 1 - u * 0.5; alpha = 1 - Math.max(0, u - 0.7) / 0.3; }
+  else if (o.hurt > 0) { sx = 1 + 0.12 * o.hurt; sy = 1 - 0.1 * o.hurt; ox = REDUCE ? 0 : Math.sin(t * 60) * 3 * o.hurt; }
+  if (o.st === 'tele' && !REDUCE) ox += Math.sin(t * 46) * 2.2;
+  c.save();
+  c.translate(o.x + ox, o.y + oy);
+  c.globalAlpha = alpha;
+  if (o.st !== 'out') { c.fillStyle = SHADOW; c.beginPath(); c.ellipse(3, r + 3 - oy * 0.4, r * 0.86, 9, 0, 0, TAU); c.fill(); }
+  c.rotate(rot); c.scale(sx, sy);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  /* arms: hands down by the sides, up and open when he blocks */
+  const a = o.arm || 0;
+  for (const s of [-1, 1]) {
+    const hx = s * lerp(r + 7, r * 0.72, a), hy = lerp(10, -r - 8, a), hr = lerp(10, 13, a);
+    c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.moveTo(s * r * 0.7, 2); c.lineTo(hx, hy); c.stroke();
+    c.strokeStyle = lk.body; c.lineWidth = 5; c.beginPath(); c.moveTo(s * r * 0.7, 2); c.lineTo(hx, hy); c.stroke();
+    circ(c, hx, hy, hr); c.fillStyle = lk.trim === INK ? PAPER : lk.trim; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  }
+  /* body */
+  const body = () => {
+    if (lk.shape === 'box') rr(c, -r * 0.9, -r * 0.92, r * 1.8, r * 1.86, 13);
+    else if (lk.shape === 'tall') { c.beginPath(); c.ellipse(0, 0, r * 0.8, r * 1.02, 0, 0, TAU); }
+    else circ(c, 0, 0, r);
+  };
+  body(); c.fillStyle = lk.body; c.fill();
+  c.save(); body(); c.clip();
+  c.fillStyle = lk.trim; c.fillRect(-r, r * 0.34, r * 2, r * 0.9);
+  c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.5, r * 0.34, r * 0.2, -0.5, 0, TAU); c.fill();
+  if (o.hurt > 0.05) { c.globalAlpha = alpha * o.hurt * 0.7; c.fillStyle = '#fff'; c.fillRect(-r, -r * 1.1, r * 2, r * 2.2); c.globalAlpha = alpha; }
+  c.restore();
+  body(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  if (lk.num) txt(c, lk.num, 0, r * 0.64, lk.num.length > 2 ? 12 : 15, lk.trim === INK || lk.trim === '#232b78' ? PAPER : INK, null, 0, FD, 400);
+
+  /* hat */
+  c.strokeStyle = INK; c.lineWidth = 2.5;
+  const top = lk.shape === 'tall' ? -r * 1.02 : lk.shape === 'box' ? -r * 0.92 : -r;
+  switch (lk.hat) {
+    case 'band': c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, r * (lk.shape === 'round' ? 0.94 : 0.78), Math.PI * 1.2, Math.PI * 1.8); c.stroke();
+      c.strokeStyle = lk.trim === INK ? PAPER : lk.trim; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, r * (lk.shape === 'round' ? 0.94 : 0.78), Math.PI * 1.2, Math.PI * 1.8); c.stroke(); break;
+    case 'cap': case 'whistle':
+      c.beginPath(); c.arc(0, top + 13, r * 0.62, Math.PI, 0); c.closePath(); c.fillStyle = lk.hat === 'whistle' ? INK : lk.trim === PAPER ? PUNCH : lk.trim; c.fill(); c.stroke();
+      rr(c, 0, top + 9, r * 0.82, 6, 3); c.fill(); c.stroke(); break;
+    case 'crown':
+      c.beginPath(); c.moveTo(-20, top + 8); c.lineTo(-22, top - 14); c.lineTo(-10, top - 3); c.lineTo(0, top - 18); c.lineTo(10, top - 3); c.lineTo(22, top - 14); c.lineTo(20, top + 8); c.closePath();
+      c.fillStyle = SUN; c.fill(); c.stroke(); c.fillStyle = PUNCH; circ(c, 0, top - 1, 3); c.fill(); break;
+    case 'comb':
+      c.fillStyle = '#ff3b30';
+      for (const q of [-10, 0, 10]) { circ(c, q, top - 2 - (q === 0 ? 4 : 0), 7); c.fill(); c.stroke(); }
+      break;
+    case 'antenna':
+      c.beginPath(); c.moveTo(0, top); c.lineTo(0, top - 15); c.stroke();
+      circ(c, 0, top - 18, 4.5); c.fillStyle = Math.sin(t * 6) > 0 ? PUNCH : SUN; c.fill(); c.stroke(); break;
+    case 'bulb':
+      circ(c, 0, top - 6, 11); c.fillStyle = Math.sin(t * 9) > -0.3 ? '#fff6c2' : '#8a8f6a'; c.fill(); c.stroke(); break;
+    case 'mop':
+      c.strokeStyle = INK; c.lineWidth = 6;
+      for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(q * 6, top + 6); c.quadraticCurveTo(q * 8, top - 8, q * 9 + Math.sin(t * 3 + q) * 2, top + 14); c.stroke(); }
+      c.strokeStyle = PAPER; c.lineWidth = 3;
+      for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(q * 6, top + 6); c.quadraticCurveTo(q * 8, top - 8, q * 9 + Math.sin(t * 3 + q) * 2, top + 14); c.stroke(); }
+      break;
+    case 'board':
+      /* a hoop that grew a face: the backboard is the hat */
+      rr(c, -24, top - 26, 48, 30, 4); c.fillStyle = '#fff'; c.fill(); c.stroke();
+      c.strokeStyle = PUNCH; c.lineWidth = 2; c.strokeRect(-9, top - 16, 18, 13);
+      c.strokeStyle = '#ff6a3d'; c.lineWidth = 4; c.beginPath(); c.moveTo(-13, top + 5); c.lineTo(13, top + 5); c.stroke();
+      break;
+  }
+
+  /* face */
+  const out = o.st === 'out', ouch = o.hurt > 0.45, stun = o.stun > 0, ey = -r * 0.2, ex = r * 0.34, er = lk.eye === 'dot' ? 4 : 9.5;
+  let lx = 0, ly = 0;
+  if (!out && !ouch) {
+    /* he keeps an eye on the nearest ball */
+    let best = null, bd = 1e9;
+    for (const b of balls) { const d = Math.hypot(b.x - o.x, b.y - o.y); if (d < bd) { bd = d; best = b; } }
+    if (best) { const d = Math.hypot(best.x - o.x, best.y - o.y) || 1; lx = ((best.x - o.x) / d) * 3.4; ly = ((best.y - o.y) / d) * 3.4; }
+  }
+  c.strokeStyle = INK; c.lineWidth = 2.2;
+  for (const s of [-1, 1]) {
+    const cx = s * ex;
+    if (out || stun) { c.lineWidth = 3; c.beginPath(); c.moveTo(cx - 5, ey - 5); c.lineTo(cx + 5, ey + 5); c.moveTo(cx + 5, ey - 5); c.lineTo(cx - 5, ey + 5); c.stroke(); c.lineWidth = 2.2; continue; }
+    /* screwed shut: > < */
+    if (ouch) { c.lineWidth = 3; c.beginPath(); c.moveTo(cx + s * 6, ey - 5); c.lineTo(cx - s * 4, ey); c.lineTo(cx + s * 6, ey + 5); c.stroke(); c.lineWidth = 2.2; continue; }
+    if (lk.eye === 'dot') { circ(c, cx + lx * 0.5, ey + ly * 0.5, er); c.fillStyle = lk.body === INK || lk.body === '#232b78' ? SUN : INK; c.fill(); continue; }
+    circ(c, cx, ey, er); c.fillStyle = '#fff'; c.fill(); c.stroke();
+    circ(c, cx + lx, ey + ly, 4); c.fillStyle = INK; c.fill();
+    if (lk.eye === 'sleepy') { c.fillStyle = lk.body; c.beginPath(); c.arc(cx, ey, er + 0.5, Math.PI, 0); c.closePath(); c.fill(); c.beginPath(); c.moveTo(cx - er, ey); c.lineTo(cx + er, ey); c.stroke(); }
+    if (lk.eye === 'angry' || o.st === 'block' || o.st === 'tele') { c.lineWidth = 3.2; c.beginPath(); c.moveTo(cx - s * 11, ey - 14); c.lineTo(cx + s * 7, ey - 8); c.stroke(); c.lineWidth = 2.2; }
+    if (lk.eye === 'glasses') { c.lineWidth = 2.8; circ(c, cx, ey, er + 3); c.stroke(); c.lineWidth = 2.2; }
+  }
+  if (lk.eye === 'glasses' && !out && !ouch && !stun) { c.lineWidth = 2.8; c.beginPath(); c.moveTo(-ex + er + 3, ey); c.lineTo(ex - er - 3, ey); c.stroke(); }
+  /* mouth */
+  const my = r * 0.14;
+  c.lineWidth = 2.6; c.strokeStyle = INK;
+  if (out) { c.beginPath(); c.moveTo(-9, my + 6); c.quadraticCurveTo(0, my - 4, 9, my + 6); c.stroke(); }
+  else if (ouch) { c.beginPath(); c.ellipse(0, my + 3, 7, 9, 0, 0, TAU); c.fillStyle = INK; c.fill(); }
+  else if (o.st === 'block') { rr(c, -11, my - 2, 22, 10, 3); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.lineWidth = 1.4; c.beginPath(); c.moveTo(-4, my - 2); c.lineTo(-4, my + 8); c.moveTo(4, my - 2); c.lineTo(4, my + 8); c.stroke(); }
+  else if (o.st === 'tele' || (o.talk && Math.sin(t * 16) > 0)) { c.beginPath(); c.ellipse(0, my + 3, 6, 5, 0, 0, TAU); c.fillStyle = INK; c.fill(); }
+  else if (hpf < 0.3) { c.beginPath(); c.moveTo(-10, my + 4); c.quadraticCurveTo(-5, my - 2, 0, my + 4); c.quadraticCurveTo(5, my + 10, 10, my + 4); c.stroke(); }
+  else { c.beginPath(); c.moveTo(-10, my); c.quadraticCurveTo(0, my + 9, 11, my - 2); c.stroke(); }
+  if (lk.hat === 'whistle' && !out) { rr(c, 6, my - 1, 13, 8, 3); c.fillStyle = SUN; c.fill(); c.lineWidth = 2; c.stroke(); }
+  /* the worse it goes for him, the more plasters and sweat */
+  if (hpf < 0.6 && !out) {
+    c.save(); c.translate(-r * 0.5, -r * 0.62); c.rotate(-0.5);
+    rr(c, -9, -3.5, 18, 7, 3); c.fillStyle = '#f6d7b0'; c.fill(); c.lineWidth = 1.6; c.stroke();
+    if (hpf < 0.3) { c.rotate(1.4); rr(c, -9, -3.5, 18, 7, 3); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  if (hpf < 0.3 && !out && !REDUCE) {
+    c.fillStyle = '#9fe3ff'; c.lineWidth = 1.5;
+    for (const q of [0, 1]) { const u = (t * 1.3 + q * 0.5) % 1; c.globalAlpha = alpha * (1 - u); c.beginPath(); c.ellipse((q ? 1 : -1) * (r * 0.9 + u * 6), -r * 0.4 + u * 22, 3, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
+    c.globalAlpha = alpha;
+  }
+  /* blocking: a wall of hands is drawn above; here the warning line under him */
+  if (o.st === 'block') { c.strokeStyle = PUNCH; c.lineWidth = 4; c.setLineDash([8, 6]); c.lineDashOffset = -t * 30; circ(c, 0, 0, r + 9); c.stroke(); c.setLineDash([]); }
+  if (stun && !REDUCE) { c.fillStyle = SUN; for (let q = 0; q < 3; q++) { const an = t * 5 + (q * TAU) / 3; circ(c, Math.cos(an) * 24, top - 10 + Math.sin(an) * 6, 4); c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); } }
+  c.restore();
+  /* an exclamation mark while he winds up */
+  if (o.st === 'tele') { const k = 1 + 0.2 * Math.sin(t * 20); txt(c, '!', o.x + r + 14, o.y - r - 2, 30 * k, PUNCH, PAPER, 5, FD, 400); }
+}
+function wrapText(c, s, maxW) {
+  const words = s.split(' '), out = [];
+  let line = '';
+  for (const w of words) {
+    const tr = line ? line + ' ' + w : w;
+    if (line && c.measureText(tr).width > maxW) { out.push(line); line = w; } else line = tr;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function drawBossTalk(c, o) {
+  const tk = o.talk;
+  if (!tk) return;
+  const right = o.x <= FW / 2, maxW = 128;
+  c.font = '800 12.5px ' + FB;
+  const lines = wrapText(c, tk.text, maxW).slice(0, 4);
+  let w = 0;
+  for (const l of lines) w = Math.max(w, c.measureText(l).width);
+  w += 18;
+  const h = lines.length * 15 + 12, bx = clamp(right ? o.x + o.r + 16 : o.x - o.r - 16 - w, WL + 6, WR - 6 - w), by = clamp(o.y - o.r - 4, WT + 6, 200);
+  const a = clamp(Math.min(tk.t, tk.d - tk.t) * 6, 0, 1);
+  c.save(); c.globalAlpha = a;
+  c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round';
+  rr(c, bx, by, w, h, 10); c.fill(); c.stroke();
+  const tx = right ? bx : bx + w, ty = by + Math.min(h - 10, 22);
+  c.beginPath(); c.moveTo(tx, ty - 6); c.lineTo(tx + (right ? -11 : 11), ty + 2); c.lineTo(tx, ty + 6); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(tx, ty - 6); c.lineTo(tx + (right ? -11 : 11), ty + 2); c.lineTo(tx, ty + 6); c.stroke();
+  c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle';
+  for (let i = 0; i < lines.length; i++) c.fillText(lines[i], bx + 9, by + 14 + i * 15);
+  c.restore();
+}
+/* the skill buttons in the two bottom corners, outside the slopes */
+function drawSkills(c) {
+  for (let i = 0; i < SKILLS.length; i++) {
+    const sk = SKILLS[i], p = SKILL_POS[i];
+    if (!skillOpen(sk)) continue;
+    const left = skillLeft(sk), rdy = left <= 0, k = rdy && !REDUCE ? 1 + 0.04 * Math.sin(S.rt * 6 + i) : 1;
+    c.save(); c.translate(p[0], p[1]); c.scale(k, k);
+    c.fillStyle = 'rgba(0,0,0,.35)'; circ(c, 0, 3, SKILL_R); c.fill();
+    circ(c, 0, 0, SKILL_R); c.fillStyle = rdy ? (i === 0 ? SUN : i === 1 ? MINT : PUNCH) : '#3a4391'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = rdy ? PAPER : 'rgba(255,248,234,.4)'; c.stroke();
+    c.strokeStyle = rdy ? INK : 'rgba(255,248,234,.6)'; c.fillStyle = c.strokeStyle; c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round';
+    if (sk.id === 'dunk') {
+      /* a ball coming down through a rim */
+      c.beginPath(); c.ellipse(0, 7, 11, 4, 0, 0, TAU); c.stroke();
+      circ(c, 0, -5, 6.5); c.stroke();
+      c.beginPath(); c.moveTo(-12, -9); c.lineTo(-12, -2); c.moveTo(12, -9); c.lineTo(12, -2); c.stroke();
+    } else if (sk.id === 'timeout') {
+      /* the referee's T */
+      c.lineWidth = 4; c.beginPath(); c.moveTo(-10, -7); c.lineTo(10, -7); c.moveTo(0, -7); c.lineTo(0, 10); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-10, -8); c.lineTo(-1, 0); c.lineTo(-10, 8); c.moveTo(1, -8); c.lineTo(10, 0); c.lineTo(1, 8); c.stroke();
+    }
+    if (!rdy) { arcProg(c, SKILL_R + 0.5, 1 - left / skillCd(sk), PAPER, 3.5); txt(c, '' + Math.ceil(left), 0, 0, 15, PAPER, INK, 4, FD, 400); }
+    c.restore();
+  }
+}
+function drawArenaOver(c) {
+  if (S.demo) return;
+  drawSkills(c);
+  if (lvl.boss) drawBossTalk(c, lvl.boss);
+}
+/* the piece being carried, a little above the finger */
+function drawArenaDrag(c) {
+  const d = S.drag;
+  if (!d || !d.drag || d.gear === undefined) return;
+  const o = lvl.gearAt[d.gear];
+  if (!o) return;
+  const ghost = Object.assign({}, o, { x: d.x, y: d.y - HUD_H - 30, slot: -1, pulse: 0.6, pen: 0, cd: 0 });
+  c.save(); c.translate(0, HUD_H);
+  drawGear(c, ghost);
+  c.restore();
+}
+
+/* ---------- touch ---------- */
+/* true when the press was for the bar, a skill or a piece of gear; false lets it through to the flippers */
+function arenaDown(e, p) {
+  if (p.y >= HUD_H + FH) {
+    const g = arenaTrayGeom();
+    if (hitRect(g.buy, p, 3)) arenaDraw();
+    else if (hitRect(g.upg, p, 3)) openSheet();
+    return true;
+  }
+  const fx = p.x, fy = p.y - HUD_H;
+  for (let i = 0; i < SKILLS.length; i++) {
+    if (!skillOpen(SKILLS[i])) continue;
+    const q = SKILL_POS[i];
+    if (Math.hypot(fx - q[0], fy - q[1]) <= SKILL_R + 6) { useSkill(SKILLS[i].id); return true; }
+  }
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < lvl.gearAt.length; i++) {
+    const o = lvl.gearAt[i];
+    if (!o) continue;
+    const d = Math.hypot(fx - o.x, fy - o.y);
+    if (d <= Math.max(o.r, GEAR_R) + 10 && d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) return false;
+  ptrs.set(e.pointerId, { kind: 'gear', i: best, sx: p.x, sy: p.y });
+  S.drag = { gear: best, x: p.x, y: p.y, drag: false };
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+  return true;
+}
+function arenaDrop(i, d, p) {
+  const g = AR().c.gear[i];
+  if (!g) return;
+  if (!d.drag) { say(gearTell(g), 3.4, true); Sfx.ui(); return; }
+  if (p.y >= HUD_H + FH - 4) { if (hitRect(arenaTrayGeom().buy, p, 12)) sellGear(i); return; }
+  /* it lands where the picture is, not under the finger */
+  const fx = p.x, fy = p.y - HUD_H - 30;
+  let best = -1, bd = 48;
+  for (let j = 0, n = slotsOpen(); j < n; j++) { const q = lvl.slots[j], dd = Math.hypot(fx - q[0], fy - q[1]); if (dd < bd) { bd = dd; best = j; } }
+  if (best >= 0 && best !== i) moveGear(i, best);
+}
+
+/* ---------- the locker room: upgrades, trophies, the road ---------- */
+function openSheet(tab) {
+  if (S.sim || S.demo) return;
+  S.paused = true; releaseAll();
+  if (tab) S.arTab = tab;
+  Sfx.ui();
+  uiShow('arena');
+}
+function closeSheet() {
+  uiHide(); S.paused = false;
+  if (S.dirty) saveBest();
+}
+function renderArena(tab) {
+  tab = tab || S.arTab || 'up';
+  S.arTab = tab;
+  const A = AR(), cd = courtDef(), body = $('arBody'), keep = body.scrollTop;
+  for (const b of document.querySelectorAll('#ovArena .tab')) b.classList.toggle('on', b.dataset.t === tab);
+  /* what the court makes while nobody plays: the rate it has been making lately, at the discount for time away */
+  const perH = Math.floor(A.rate * 3600 * AE.awayK);
+  $('arHead').textContent = 'Tiền sân này $' + fmt(run.money) + ' · ' + A.cups + ' cúp' + (perH > 0 ? ' · vắng mặt kiếm khoảng $' + fmt(perH) + '/giờ' : '');
+  body.textContent = '';
+  const row = (lv, max, title, desc, price, can, onBuy, id) => {
+    const full = lv >= max, r = el(full || !can ? 'div' : 'button', 'sg' + (full || !can ? ' off' : '')), tx = el('span', 'tx');
+    tx.append(el('b', '', title), el('span', '', desc));
+    r.append(el('span', 'no', lv + '/' + max), tx, el('span', 'tg', full ? 'tối đa' : price));
+    if (!full && can) { r.type = 'button'; r.addEventListener('click', () => { if (onBuy()) { Sfx.buy(); renderArena(tab); } else Sfx.deny(); }); }
+    r.id = id;
+    body.append(r);
+  };
+  if (tab === 'up') {
+    body.append(el('p', 'empty', 'Mua bằng tiền của sân này. Sang sân mới, tiền và các nâng cấp này tính lại từ đầu; chỉ cúp là giữ mãi.'));
+    for (const u of AUPS) { const lv = upLv(u.id), cost = upCost(u); row(lv, upMax(u), u.name, u.tell(), '$' + fmt(cost), run.money >= cost, () => buyUp(u.id), 'au-' + u.id); }
+  } else if (tab === 'cup') {
+    body.append(el('p', 'empty', 'Hạ mỗi trùm được 1 cúp, trùm sân 3 cúp. Mỗi sân đã lấy lại tự góp ' + AE.cupH + ' cúp một giờ' + (A.court > 0 ? ' (đang có ' + A.court + ' sân).' : '.') + ' Những gì mua bằng cúp là của bạn mãi mãi.'));
+    for (const u of ATREE) { const lv = treeLv(u.id), cost = treeCost(u); row(lv, u.max, u.name, u.tell(), cost + ' cúp', A.cups >= cost, () => buyTree(u.id), 'at-' + u.id); }
+  } else {
+    body.append(el('h3', '', 'Các sân'));
+    const line = (no, name, note, cls) => { const r = el('div', 'sg' + (cls || '')), tx = el('span', 'tx'); tx.append(el('b', '', name), el('span', '', note)); r.append(el('span', 'no', no), tx); body.append(r); };
+    for (let i = Math.max(0, A.court - 4); i < A.court; i++) line('' + (i + 1), courtDef(i).name, 'Đã lấy lại' + (A.done[i] ? ' sau ' + fmtTime(A.done[i]) : '') + ' · góp ' + AE.cupH + ' cúp/giờ');
+    line('' + (A.court + 1), cd.name, 'Đang đấu trùm ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length + ': ' + cd.bosses[Math.min(A.c.boss, cd.bosses.length - 1)].name, ' me');
+    line('' + (A.court + 2), '???', 'Hạ trùm sân này để mở', ' off');
+    body.append(el('h3', '', 'Chiêu'));
+    for (const sk of SKILLS) line(skillOpen(sk) ? '✓' : 'khoá', sk.name, skillOpen(sk) ? sk.tell + ' Hồi ' + Math.round(skillCd(sk)) + ' giây.' : 'Mở khi đã hạ ' + sk.need + ' trùm (đang ' + A.kills + ').', skillOpen(sk) ? '' : ' off');
+    body.append(el('h3', '', 'Đồ ở sân này'));
+    for (const k of cd.pool) line('', GEAR[k].name, 'Để ' + ROLE_NAME[GEAR[k].role] + '. Cấp 1: ' + GEAR[k].tell(1) + '.');
+    body.append(el('h3', '', 'Trùm có thể'));
+    for (const k in MOVES) line('', MOVES[k].name, MOVES[k].tell.charAt(0).toUpperCase() + MOVES[k].tell.slice(1) + '.');
+  }
+  body.scrollTop = keep;
+}
+
+/* ---------- story cards: a chapter opening, a court won, what happened while away. One at a time, in order ---------- */
+const cardQ = [];
+function storyCard(card) {
+  if (S.sim) { if (card.then) card.then(); return; }
+  cardQ.push(card);
+  if (cardQ.length === 1) showCard();
+}
+function showCard() {
+  const cdx = cardQ[0];
+  if (!cdx) return;
+  S.paused = true; releaseAll();
+  $('stCap').textContent = cdx.cap || '';
+  $('stTitle').textContent = cdx.title || '';
+  const box = $('stBody');
+  box.textContent = '';
+  for (const l of cdx.lines || []) box.append(el('p', '', l));
+  $('bStory').textContent = cdx.btn || 'TIẾP';
+  uiShow('story');
+}
+function cardOk() {
+  const cdx = cardQ.shift();
+  uiHide(); S.paused = false;
+  if (cdx && cdx.then) cdx.then();
+  if (cardQ.length && !$('ovStory').classList.contains('on')) showCard();
+  if (S.dirty) saveBest();
 }
 /* ===================== UI: overlays, input, main loop, boot ===================== */
 const $ = (id) => document.getElementById(id);
@@ -3695,6 +5063,8 @@ function uiShow(kind) {
   if (kind === 'menu') renderMenu();
   else if (kind === 'prof') { id = 'ovProf'; renderProf(S.profTab || 'ach'); }
   else if (kind === 'set') { id = 'ovSet'; renderSet(); }
+  else if (kind === 'arena') { id = 'ovArena'; renderArena(); }
+  else if (kind === 'story') id = 'ovStory';
   else if (kind === 'up') { id = 'ovUp'; renderUp(); }
   else if (kind === 'pause') { id = 'ovPause'; renderPause(); }
   else if (kind === 'revive' || kind === 'over') { id = 'ovEnd'; renderEnd(kind); }
@@ -3724,6 +5094,9 @@ function renderMenu() {
   jb.setAttribute('aria-disabled', open ? 'false' : 'true');
   $('jLock').hidden = open;
   $('jSub').textContent = open ? 'bóng không rơi, tay gạt tự đánh' : 'mở khi bạn tới màn ' + JOY_AT + ' ở chế độ Chơi';
+  /* Đấu Trùm says where the player left off */
+  const ar = S.prof.arena;
+  $('bossSub').textContent = ar && (ar.kills > 0 || ar.court > 0) ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
 }
 /* a tap on the locked mode says what opens it, and how far the player has come */
 function joyLocked() {
@@ -3879,7 +5252,7 @@ function renderUp() {
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
 function renderSet() {
-  const on = songState().on !== false, inJoy = !S.demo && joy();
+  const on = songState().on !== false, inJoy = !S.demo && (joy() || arena());
   $('bSound').textContent = 'Âm thanh: ' + (Sfx.isMuted() ? 'TẮT' : 'BẬT');
   $('bSound').classList.toggle('on', !Sfx.isMuted());
   const st = Sfx.status();
@@ -3898,6 +5271,7 @@ function renderSet() {
 function renderPause() {
   const box = $('pBuild');
   box.textContent = '';
+  if (arena()) { box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp')); return; }
   box.append(el('p', 'sub', 'Màn ' + run.level + ' · tổng thu $' + fmt(run.total) + ' · Hạng ' + tierInfo().cur.n));
   const ids = Object.keys(run.up);
   if (ids.length) {
@@ -3966,6 +5340,7 @@ function goMenu() {
   if (S.prof) saveBest();
   S.demo = true; S.sim = false; S.bot = null; S.paused = false;
   releaseAll();
+  cardQ.length = 0;
   newRun('joy');
   uiShow('menu');
 }
@@ -4011,6 +5386,7 @@ function onDown(e) {
   const p = toL(e);
   if (hitRect(BTN_PAUSE, p, 5)) { setPaused(true); return; }
   if (hitRect(BTN_SND, p, 3)) { toggleMute(); return; }
+  if (arena() && arenaDown(e, p)) return;
   if (p.y >= HUD_H + FH) {
     const g = trayGeom();
     for (let i = 0; i < g.n; i++) {
@@ -4033,7 +5409,7 @@ function onDown(e) {
 }
 function onMove(e) {
   const q = ptrs.get(e.pointerId);
-  if (!q || q.kind !== 'tile' || !S.drag) return;
+  if (!q || (q.kind !== 'tile' && q.kind !== 'gear') || !S.drag) return;
   const p = toL(e);
   S.drag.x = p.x; S.drag.y = p.y;
   if (!S.drag.drag && Math.hypot(p.x - q.sx, p.y - q.sy) > 10) S.drag.drag = true;
@@ -4046,6 +5422,7 @@ function onUp(e, cancel) {
   const d = S.drag;
   S.drag = null;
   if (!d || cancel || S.screen !== 'play' || S.paused) return;
+  if (q.kind === 'gear') { arenaDrop(q.i, d, toL(e)); return; }
   if (!d.drag) { launchTile(q.i); return; }
   dropTile(q.i, toL(e));
 }
@@ -4084,10 +5461,21 @@ function onKey(e, down) {
     return;
   }
   if (!down || e.repeat) return;
-  if (k === 'p' || k === 'P' || k === 'Escape') { if (S.screen === 'play' && !S.demo) setPaused(!S.paused); return; }
+  if (k === 'p' || k === 'P' || k === 'Escape') {
+    if (!down) return;
+    /* a story card must be answered, not skipped: what follows it hangs on its button */
+    if ($('ovStory').classList.contains('on')) { cardOk(); return; }
+    if ($('ovArena').classList.contains('on')) { closeSheet(); return; }
+    if (S.screen === 'play' && !S.demo) setPaused(!S.paused);
+    return;
+  }
   if (!playing) return;
   if (k >= '1' && k <= '8') launchTile(+k - 1);
-  else if (k === 'b' || k === 'B') doBuy();
+  else if (k === 'b' || k === 'B') { if (arena()) arenaDraw(); else doBuy(); }
+  else if (arena() && (k === 'q' || k === 'Q')) useSkill('dunk');
+  else if (arena() && (k === 'w' || k === 'W')) useSkill('timeout');
+  else if (arena() && (k === 'e' || k === 'E')) useSkill('fast');
+  else if (arena() && (k === 'u' || k === 'U')) openSheet();
   else if (k === 'Enter') {
     let bi = -1;
     for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
@@ -4099,7 +5487,12 @@ function bindUi() {
   const lockOk = () => performance.now() > (S.uiLock || 0);
   $('bPlay').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('normal'); });
   $('bJoy').addEventListener('click', () => { Sfx.init(); if (!joyOpen()) { joyLocked(); return; } Sfx.ui(); startGame('joy'); });
-  $('bAuto').addEventListener('click', () => { run.m.auto = !run.m.auto; Sfx.ui(); renderSet(); });
+  $('bAuto').addEventListener('click', () => {
+    run.m.auto = !run.m.auto;
+    /* Đấu Trùm remembers the choice with the court */
+    if (arena()) { if (run.m.auto) delete AR().flags.manual; else AR().flags.manual = 1; S.dirty = true; }
+    Sfx.ui(); renderSet();
+  });
   $('bSetM').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.setFrom = 'menu'; uiShow('set'); });
   $('bSetP').addEventListener('click', () => { Sfx.ui(); S.setFrom = 'pause'; uiShow('set'); });
   $('bSetBack').addEventListener('click', () => { previewTok++; Sfx.ui(); uiShow(S.setFrom || 'menu'); });
@@ -4130,6 +5523,10 @@ function bindUi() {
   $('bTutReset').addEventListener('click', () => { S.prof.tut = {}; saveBest(); Sfx.step(); $('bTutReset').textContent = 'Đã bật lại, các chỉ dẫn sẽ hiện từ đầu'; });
   $('bHelpBack').addEventListener('click', () => { Sfx.ui(); uiShow(S.helpFrom || 'menu'); });
   $('bQuit').addEventListener('click', () => { Sfx.ui(); goMenu(); });
+  $('bBoss').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('boss'); });
+  $('bArBack').addEventListener('click', () => { Sfx.ui(); closeSheet(); });
+  for (const b of document.querySelectorAll('#ovArena .tab')) b.addEventListener('click', () => { Sfx.ui(); $('arBody').scrollTop = 0; renderArena(b.dataset.t); });
+  $('bStory').addEventListener('click', () => { Sfx.ui(); cardOk(); });
   $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else { Sfx.ui(); startGame(run.mode); } });
   $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else goMenu(); });
   cv.addEventListener('pointerdown', onDown);
@@ -4185,12 +5582,15 @@ function frame(ts) {
 /* ---------- keep a run across a republish of the page ---------- */
 function snapshot() {
   if (!run || S.demo || S.sim || S.screen === 'over') return {};
+  /* Đấu Trùm keeps itself in the save; all a reload needs to know is to go back there */
+  if (arena()) { if (S.prof) saveBest(); return { v: 1, run: { mode: 'boss', m: {}, tiles: [] }, screen: 'play' }; }
   try { return { v: 1, run: JSON.parse(JSON.stringify(run)), screen: S.screen }; } catch (e) { return {}; }
 }
 function restore(data) {
   try {
     if (!data || data.v !== 1 || !data.run || !data.run.m || !Array.isArray(data.run.tiles)) return false;
     S.demo = false; S.sim = false; S.bot = null; S.paused = false;
+    if (data.run.mode === 'boss') { uiHide(); newRun('boss'); return true; }
     /* fill in anything a snapshot from an older version of the page does not have yet */
     const mode = data.run.mode === 'normal' ? 'normal' : 'joy';
     const blank = blankRun(mode);
@@ -4291,7 +5691,7 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossHit, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
   }
   requestAnimationFrame(frame);
 }

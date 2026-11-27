@@ -108,6 +108,8 @@ function uiShow(kind) {
   if (kind === 'menu') renderMenu();
   else if (kind === 'prof') { id = 'ovProf'; renderProf(S.profTab || 'ach'); }
   else if (kind === 'set') { id = 'ovSet'; renderSet(); }
+  else if (kind === 'arena') { id = 'ovArena'; renderArena(); }
+  else if (kind === 'story') id = 'ovStory';
   else if (kind === 'up') { id = 'ovUp'; renderUp(); }
   else if (kind === 'pause') { id = 'ovPause'; renderPause(); }
   else if (kind === 'revive' || kind === 'over') { id = 'ovEnd'; renderEnd(kind); }
@@ -137,6 +139,9 @@ function renderMenu() {
   jb.setAttribute('aria-disabled', open ? 'false' : 'true');
   $('jLock').hidden = open;
   $('jSub').textContent = open ? 'bóng không rơi, tay gạt tự đánh' : 'mở khi bạn tới màn ' + JOY_AT + ' ở chế độ Chơi';
+  /* Đấu Trùm says where the player left off */
+  const ar = S.prof.arena;
+  $('bossSub').textContent = ar && (ar.kills > 0 || ar.court > 0) ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
 }
 /* a tap on the locked mode says what opens it, and how far the player has come */
 function joyLocked() {
@@ -292,7 +297,7 @@ function renderUp() {
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
 function renderSet() {
-  const on = songState().on !== false, inJoy = !S.demo && joy();
+  const on = songState().on !== false, inJoy = !S.demo && (joy() || arena());
   $('bSound').textContent = 'Âm thanh: ' + (Sfx.isMuted() ? 'TẮT' : 'BẬT');
   $('bSound').classList.toggle('on', !Sfx.isMuted());
   const st = Sfx.status();
@@ -311,6 +316,7 @@ function renderSet() {
 function renderPause() {
   const box = $('pBuild');
   box.textContent = '';
+  if (arena()) { box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp')); return; }
   box.append(el('p', 'sub', 'Màn ' + run.level + ' · tổng thu $' + fmt(run.total) + ' · Hạng ' + tierInfo().cur.n));
   const ids = Object.keys(run.up);
   if (ids.length) {
@@ -379,6 +385,7 @@ function goMenu() {
   if (S.prof) saveBest();
   S.demo = true; S.sim = false; S.bot = null; S.paused = false;
   releaseAll();
+  cardQ.length = 0;
   newRun('joy');
   uiShow('menu');
 }
@@ -424,6 +431,7 @@ function onDown(e) {
   const p = toL(e);
   if (hitRect(BTN_PAUSE, p, 5)) { setPaused(true); return; }
   if (hitRect(BTN_SND, p, 3)) { toggleMute(); return; }
+  if (arena() && arenaDown(e, p)) return;
   if (p.y >= HUD_H + FH) {
     const g = trayGeom();
     for (let i = 0; i < g.n; i++) {
@@ -446,7 +454,7 @@ function onDown(e) {
 }
 function onMove(e) {
   const q = ptrs.get(e.pointerId);
-  if (!q || q.kind !== 'tile' || !S.drag) return;
+  if (!q || (q.kind !== 'tile' && q.kind !== 'gear') || !S.drag) return;
   const p = toL(e);
   S.drag.x = p.x; S.drag.y = p.y;
   if (!S.drag.drag && Math.hypot(p.x - q.sx, p.y - q.sy) > 10) S.drag.drag = true;
@@ -459,6 +467,7 @@ function onUp(e, cancel) {
   const d = S.drag;
   S.drag = null;
   if (!d || cancel || S.screen !== 'play' || S.paused) return;
+  if (q.kind === 'gear') { arenaDrop(q.i, d, toL(e)); return; }
   if (!d.drag) { launchTile(q.i); return; }
   dropTile(q.i, toL(e));
 }
@@ -497,10 +506,21 @@ function onKey(e, down) {
     return;
   }
   if (!down || e.repeat) return;
-  if (k === 'p' || k === 'P' || k === 'Escape') { if (S.screen === 'play' && !S.demo) setPaused(!S.paused); return; }
+  if (k === 'p' || k === 'P' || k === 'Escape') {
+    if (!down) return;
+    /* a story card must be answered, not skipped: what follows it hangs on its button */
+    if ($('ovStory').classList.contains('on')) { cardOk(); return; }
+    if ($('ovArena').classList.contains('on')) { closeSheet(); return; }
+    if (S.screen === 'play' && !S.demo) setPaused(!S.paused);
+    return;
+  }
   if (!playing) return;
   if (k >= '1' && k <= '8') launchTile(+k - 1);
-  else if (k === 'b' || k === 'B') doBuy();
+  else if (k === 'b' || k === 'B') { if (arena()) arenaDraw(); else doBuy(); }
+  else if (arena() && (k === 'q' || k === 'Q')) useSkill('dunk');
+  else if (arena() && (k === 'w' || k === 'W')) useSkill('timeout');
+  else if (arena() && (k === 'e' || k === 'E')) useSkill('fast');
+  else if (arena() && (k === 'u' || k === 'U')) openSheet();
   else if (k === 'Enter') {
     let bi = -1;
     for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
@@ -512,7 +532,12 @@ function bindUi() {
   const lockOk = () => performance.now() > (S.uiLock || 0);
   $('bPlay').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('normal'); });
   $('bJoy').addEventListener('click', () => { Sfx.init(); if (!joyOpen()) { joyLocked(); return; } Sfx.ui(); startGame('joy'); });
-  $('bAuto').addEventListener('click', () => { run.m.auto = !run.m.auto; Sfx.ui(); renderSet(); });
+  $('bAuto').addEventListener('click', () => {
+    run.m.auto = !run.m.auto;
+    /* Đấu Trùm remembers the choice with the court */
+    if (arena()) { if (run.m.auto) delete AR().flags.manual; else AR().flags.manual = 1; S.dirty = true; }
+    Sfx.ui(); renderSet();
+  });
   $('bSetM').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.setFrom = 'menu'; uiShow('set'); });
   $('bSetP').addEventListener('click', () => { Sfx.ui(); S.setFrom = 'pause'; uiShow('set'); });
   $('bSetBack').addEventListener('click', () => { previewTok++; Sfx.ui(); uiShow(S.setFrom || 'menu'); });
@@ -543,6 +568,10 @@ function bindUi() {
   $('bTutReset').addEventListener('click', () => { S.prof.tut = {}; saveBest(); Sfx.step(); $('bTutReset').textContent = 'Đã bật lại, các chỉ dẫn sẽ hiện từ đầu'; });
   $('bHelpBack').addEventListener('click', () => { Sfx.ui(); uiShow(S.helpFrom || 'menu'); });
   $('bQuit').addEventListener('click', () => { Sfx.ui(); goMenu(); });
+  $('bBoss').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('boss'); });
+  $('bArBack').addEventListener('click', () => { Sfx.ui(); closeSheet(); });
+  for (const b of document.querySelectorAll('#ovArena .tab')) b.addEventListener('click', () => { Sfx.ui(); $('arBody').scrollTop = 0; renderArena(b.dataset.t); });
+  $('bStory').addEventListener('click', () => { Sfx.ui(); cardOk(); });
   $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else { Sfx.ui(); startGame(run.mode); } });
   $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else goMenu(); });
   cv.addEventListener('pointerdown', onDown);
@@ -598,12 +627,15 @@ function frame(ts) {
 /* ---------- keep a run across a republish of the page ---------- */
 function snapshot() {
   if (!run || S.demo || S.sim || S.screen === 'over') return {};
+  /* Đấu Trùm keeps itself in the save; all a reload needs to know is to go back there */
+  if (arena()) { if (S.prof) saveBest(); return { v: 1, run: { mode: 'boss', m: {}, tiles: [] }, screen: 'play' }; }
   try { return { v: 1, run: JSON.parse(JSON.stringify(run)), screen: S.screen }; } catch (e) { return {}; }
 }
 function restore(data) {
   try {
     if (!data || data.v !== 1 || !data.run || !data.run.m || !Array.isArray(data.run.tiles)) return false;
     S.demo = false; S.sim = false; S.bot = null; S.paused = false;
+    if (data.run.mode === 'boss') { uiHide(); newRun('boss'); return true; }
     /* fill in anything a snapshot from an older version of the page does not have yet */
     const mode = data.run.mode === 'normal' ? 'normal' : 'joy';
     const blank = blankRun(mode);
@@ -704,7 +736,7 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossHit, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
   }
   requestAnimationFrame(frame);
 }
