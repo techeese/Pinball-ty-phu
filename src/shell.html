@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pinball Tỷ Phú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bungee&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Bàn pinball: chạm trái hoặc phải để gạt, chạm vào số ở khay để thả bóng"></canvas>
+  <div id="toasts" aria-live="polite"></div>
+
+  <section class="ov on" id="ovMenu">
+    <h1 class="logo"><span class="l1">PINBALL</span><span class="l2">TỶ PHÚ</span></h1>
+    <p class="tag">Nảy bóng, gộp số, úp rổ lấy tiền</p>
+    <button class="btn" id="bPlay" type="button">CHƠI<small>thử thách tính giờ, tự tay gạt</small></button>
+    <button class="btn joy" id="bJoy" type="button"><span class="lk" id="jLock" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="19" height="19"><path d="M7.2 10.5V7.6a4.8 4.8 0 0 1 9.6 0v2.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10.2" width="15" height="11" rx="2.6" fill="currentColor"/></svg></span>SẢNG KHOÁI<small id="jSub">bóng không rơi, tay gạt tự đánh</small></button>
+    <ol class="how panel" id="mHow">
+      <li><span>Chạm vào một <b>số</b> ở khay để thả bóng</span></li>
+      <li><span>Chạm <b>trái</b> hoặc <b>phải</b> màn hình để gạt</span></li>
+      <li><span>Bóng chạm bumper thì <b>số trên bóng tăng</b></span></li>
+      <li><span>Vào rổ thì <b>nhận tiền bằng số trên bóng</b></span></li>
+      <li><span>Đủ <b>chỉ tiêu trước khi hết giờ</b> là qua màn</span></li>
+    </ol>
+    <button class="prof panel" id="bProf" type="button" aria-label="Mở hồ sơ: hạng, thành tích và kỷ lục">
+      <span class="emb" id="mEmb"></span>
+      <span class="pt">
+        <b id="mTier"></b>
+        <span class="bar"><i id="mBar"></i></span>
+        <span class="ln" id="mStars"></span>
+        <span class="ln" id="mBest"></span>
+      </span>
+    </button>
+    <div class="links">
+      <button class="link" id="bRules" type="button">Luật chơi và hướng dẫn</button>
+      <button class="link" id="bSetM" type="button">Cài đặt</button>
+    </div>
+  </section>
+
+  <section class="ov" id="ovUp">
+    <h2 class="ttl" id="upT1">QUA MÀN</h2>
+    <p class="sub" id="upT2"></p>
+    <div class="cards" id="cards"></div>
+    <button class="btn alt sm" id="bReroll" type="button">Đổi 3 thẻ khác</button>
+  </section>
+
+  <section class="ov" id="ovPause">
+    <h2 class="ttl">TẠM DỪNG</h2>
+    <div class="build" id="pBuild"></div>
+    <button class="btn" id="bResume" type="button">CHƠI TIẾP</button>
+    <button class="btn alt sm" id="bSetP" type="button">Cài đặt</button>
+    <button class="btn alt sm" id="bHelp" type="button">Luật chơi</button>
+    <button class="btn alt sm" id="bProfP" type="button">Thành tích, kỷ lục, bài hát</button>
+    <button class="btn alt sm" id="bQuit" type="button">Về menu</button>
+  </section>
+
+  <section class="ov" id="ovEnd">
+    <h2 class="ttl" id="eT1">HẾT BÓNG</h2>
+    <p class="sub" id="eT2"></p>
+    <dl class="stats panel" id="eStats"></dl>
+    <p class="note" id="eNew"></p>
+    <button class="btn" id="eMain" type="button">CHƠI LẠI</button>
+    <button class="btn alt sm" id="eAlt" type="button">Về menu</button>
+    <button class="link" id="eProf" type="button">Xem thành tích, kỷ lục, bài hát</button>
+  </section>
+
+  <section class="ov" id="ovSet">
+    <h2 class="ttl">CÀI ĐẶT</h2>
+    <button class="btn alt sm" id="bSound" type="button">Âm thanh</button>
+    <button class="link" id="bSndTest" type="button">Phát thử tiếng</button>
+    <p class="note" id="pSnd"></p>
+    <button class="btn alt sm" id="bSong" type="button">Bài hát theo cú nảy</button>
+    <p class="note" id="pSong"></p>
+    <button class="btn alt sm" id="bAuto" type="button" hidden>Tay gạt tự động</button>
+    <button class="btn alt sm" id="bTut" type="button">Bật lại chỉ dẫn lúc chơi</button>
+    <button class="btn sm" id="bSetBack" type="button">XONG</button>
+  </section>
+
+  <section class="ov" id="ovProf">
+    <h2 class="ttl">HỒ SƠ</h2>
+    <div class="tierbox" id="pfTier"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tabAch" data-t="ach" type="button" role="tab">Thành tích</button>
+      <button class="tab" id="tabHs" data-t="hs" type="button" role="tab">Kỷ lục</button>
+      <button class="tab" id="tabSt" data-t="st" type="button" role="tab">Thống kê</button>
+      <button class="tab" id="tabSong" data-t="song" type="button" role="tab">Bài hát</button>
+    </div>
+    <div class="panel pf" id="pfBody"></div>
+    <button class="btn sm" id="bProfBack" type="button">ĐÓNG</button>
+  </section>
+
+  <section class="ov" id="ovHelp">
+    <h2 class="ttl">LUẬT CHƠI</h2>
+    <div class="help panel">
+      <h3>Khay bóng: mua, gộp, bán</h3>
+      <ul class="demo" id="helpTray"></ul>
+      <p>Lúc chơi, game sẽ chỉ tay vào chỗ cần bấm hoặc kéo cho tới khi bạn quen. <button class="inl" id="bTutReset" type="button">Xem lại các chỉ dẫn đó</button></p>
+      <h3>Quả bóng đội vương miện</h3>
+      <p>Quả đang đáng tiền nhất đội vương miện. Trên thanh chỉ tiêu, phần màu nhạt là số tiền nó sẽ thêm nếu vào rổ ngay lúc này.</p>
+      <p>Khi phần nhạt chạm cuối thanh, quả đó và rổ sáng lên: vào rổ là qua màn. Đó là cú chốt.</p>
+      <h3>Qua màn</h3>
+      <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
+      <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
+      <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <h3>Chế độ Sảng khoái</h3>
+      <p>Chế độ này mở khi bạn tới <b>màn <span id="hJoyAt">5</span></b> ở chế độ Chơi.</p>
+      <p>Bóng không rơi: đệm lò xo dưới tay gạt và hai bàn đạp trên dốc luôn hất bóng lên lại. Bóng tự thả, tay gạt tự đánh, không tính giờ, không thua.</p>
+      <p>Mỗi cú chạm cộng thêm một phần của chính quả bóng, nên bóng càng lớn thì càng lớn nhanh, suốt cả màn. Hai bóng chạm nhau thì cả hai được cộng theo quả lớn hơn, nên bóng mới mua sẽ sớm đuổi kịp.</p>
+      <p>Chạm vào sân để đẩy những quả bóng ở gần. Nút vàng thêm bóng; khi khay đầy, hai số giống nhau tự gộp để nhường chỗ. Tiền tính lại từ đầu ở mỗi màn, và mỗi vạch trên thanh chỉ tiêu là một lần gấp 10.</p>
+      <p>Sân có thêm cối xay, thanh nảy, cổng dịch chuyển và bàn đạp trên tường; bàn đạp màu cam sẽ ném bóng về phía rổ khi đường bay trống.</p>
+      <h3>Tăng số, lấy tiền</h3>
+      <p>Bumper vàng cộng vào bóng. Bumper xanh nhân số lên rồi nghỉ 3 giây.</p>
+      <p>Vào rổ: nhận tiền bằng số trên bóng, rồi bóng lớn thêm 20% và chơi tiếp. Trúng bảng rổ thì bóng rơi thẳng vào rổ.</p>
+      <p>Bóng rơi xuống hố sẽ về khay sau vài giây với số ban đầu. Lưới xanh dưới tay gạt cứu 1 quả rồi phải hồi.</p>
+      <p>Đầy thanh hồng là Fever: mọi thứ nhân đôi trong 7 giây.</p>
+      <h3>Khay bóng</h3>
+      <p>Mỗi số là một quả bóng, thả được 3 quả cùng lúc. Ô của quả đang trên sân hiện số hiện tại của nó.</p>
+      <p>Nên gộp khi khay đầy, hoặc khi có nhiều số hơn số bóng thả được cùng lúc: ít bóng hơn nhưng quả nào cũng lớn.</p>
+      <p>Lên màn, mọi số trong khay và mọi bumper nhân đôi.</p>
+      <h3>Bài hát</h3>
+      <p>Mỗi cú nảy ghi điểm (bumper, chốt, thanh nảy, bàn đạp, bóng chạm bóng) phát nốt tiếp theo của bài đang chọn, nên bạn nảy càng đều thì bài càng ra bài. Chọn bài ở Hồ sơ, mục Bài hát.</p>
+      <p>Bài mới mở theo số cú nảy ghi điểm ở chế độ Chơi; cú nảy ở Sảng khoái không được tính. Vài bài cuối cần tới hàng triệu cú nảy.</p>
+      <p>Không thích thì tắt ở Cài đặt: cú nảy sẽ kêu như trước, cao dần theo combo.</p>
+      <h3>Thành tích và hạng</h3>
+      <p>Mỗi thành tích cho 1 đến 3 sao. Đủ sao thì lên hạng, từ Tập sự tới Huyền thoại. Xem ở mục Hồ sơ ngoài menu.</p>
+      <h3>Bóng đặc biệt</h3>
+      <ul id="helpBalls"></ul>
+      <h3>Bàn phím</h3>
+      <p>← → hoặc A D để gạt, phím cách gạt cả hai. Phím 1 đến 8 thả bóng, B mua số, P tạm dừng.</p>
+    </div>
+    <button class="btn sm" id="bHelpBack" type="button">ĐÃ HIỂU</button>
+  </section>
+</div>
+<script>
+(() => {
+'use strict';
+/*__JS__*/
+})();
+</script>
+</body>
+</html>

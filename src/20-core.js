@@ -1,0 +1,753 @@
+/* ===================== core: constants, state, economy, run flow ===================== */
+const LW = 420, HUD_H = 58, FH = 648, TRAY_H = 84, LH = HUD_H + FH + TRAY_H;
+const FW = LW, STEP = 1 / 240, G0 = 900, BALL_R = 14, VMAX = 1250, MAXB = 16;
+const WL = 12, WR = FW - 12, WT = 12, ARC = 64;
+const FL = { y: 576, lx: 118, rx: FW - 118, len: 76, r0: 9, r1: 6, rest: (26 * Math.PI) / 180, up: (26 * Math.PI) / 180, wUp: 15.5, wDn: 9 };
+const NET_Y = 628, MUL_CD = 3, COOL_T = 2.5;
+/* Everything doubles each level (INFL) so the numbers keep climbing. On top of that a level is D times harder
+   than the last: a bump right after the gentle opening levels, then a slow creep, so a run always meets its wall. */
+const ECON = { T1: 12, INFL: 2, D: 1.1, creep: 0.03, bump: 0.45, bumpK: 0.78, costK: 0.2, costR: 1.4, timeBonus: 0.3, time: 60,
+  /* the no-lose "joy" mode has its own, much taller targets: balls never fall there, so a level is one long climb */
+  jT1: 5000, jD: 2.2, jCreep: 0,
+  /* there every touch also grows a ball by a share of itself (jPct per unit of the usual "+"), and two balls knocking
+     together each gain jClash of the bigger one. Money then grows like the balls do, so prices are a ladder of jRungs
+     steps from jC0 units up to jTop of the target: one more purchase comes within reach every few seconds all level long */
+  jPct: 0.04, jClash: 0.05, jC0: 10, jTop: 0.3, jRungs: 7 };
+const INK = '#10154a', PAPER = '#fff8ea', SUN = '#ffc928', PUNCH = '#ff3e7f', MINT = '#3ee6c1', CORAL = '#ff6a3d';
+const COURT = '#2b44e0', COURT_D = '#2238c6', COURT_L = '#3d58f2';
+const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BALL_NAME = { norm: 'Bóng thường', fire: 'Bóng Lửa', gold: 'Bóng Vàng', ghost: 'Bóng Ma', zap: 'Bóng Sét', bomb: 'Bóng Bom', twin: 'Bóng Đôi', mag: 'Bóng Nam Châm' };
+const SAVE_KEY = 'pinball-ty-phu-v1';
+
+const S = {
+  screen: 'play', demo: true, sim: false, bot: null, fxOn: true, paused: false,
+  rt: 0, ts: 1, slowT: 0, shake: 0, shx: 0, shy: 0, flash: 0, flashCol: '#fff',
+  moneyShown: 0, moneyBump: 0, progShown: 0, buyShake: 0, clockBump: 0,
+  clearT: 0, clearStage: 0, bonusT: 0, endT: 0, idleT: 0,
+  hint: null, banner: null, offer: null, rerollN: 0, drag: null, uiLock: 0, helpFrom: 'menu', joyFree: false, lockT: 0,
+  best: { level: 0, total: 0, joy: 0 }, autoT: 0, nudgeT: -9,
+  prof: null, dirty: false, saveT: 0, coach: null, hintLock: 0, prevShown: 0, fdt: 0, melT: -9, melPos: 0,
+};
+let run = null, lvl = null, ballSeq = 1;
+const balls = [], pend = [];
+const flips = [mkFlip(1), mkFlip(-1)];
+function mkFlip(side) {
+  return { side, px: side > 0 ? FL.lx : FL.rx, py: FL.y, len: FL.len, a: FL.rest, w: 0, press: 0, auto: 0, down: false, botCd: 0, botDelay: 0 };
+}
+
+const unit = (L) => Math.pow(ECON.INFL, L - 1);
+function nice(n) {
+  if (n < 100) return Math.max(5, Math.round(n / 5) * 5);
+  const e = Math.pow(10, Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / e) * e;
+}
+function targetFor(L) {
+  if (joy()) {
+    let j = ECON.jT1;
+    for (let i = 2; i <= L; i++) j *= ECON.INFL * (ECON.jD + ECON.jCreep * (i - 2));
+    return nice(j);
+  }
+  let t = ECON.T1;
+  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + ECON.creep * (i - 2));
+  return nice(t);
+}
+function addBase() { return unit(run.level) * run.m.add; }
+/* which note a hit plays. Normally it climbs with the combo; in joy the combo never breaks, so there the hits run up a
+   little five-note figure that sits higher the further the balls have grown this level */
+function hitTone() { return joy() ? (run.hitN % 5) + Math.min(16, lvl.maxTier * 2) : run.combo; }
+function comboK() { return 1 + run.m.comboAdd * Math.min(run.combo, joy() ? 15 : 40); }
+function feverK() { return run.feverT > 0 ? run.m.feverMul : 1; }
+function gravity() { return run.m.lowG ? G0 * 0.8 : G0; }
+/* two modes: 'normal' is the timed challenge, 'joy' cannot be lost (balls never fall, flippers play themselves) */
+const joy = () => !!run && run.mode === 'joy';
+/* The mode that plays itself is the reward for learning the real one: it opens once the timed mode has been taken to level JOY_AT.
+   Whoever played it before there was a lock keeps it (a joy record can only exist if it was open). joyFree is for tests only. */
+const JOY_AT = 5;
+function joyOpen() { return !!S.joyFree || S.best.joy >= 1 || bestOf('normal') >= JOY_AT; }
+/* level 1 is a practice level with no clock */
+function timed() { return run.mode === 'normal' && !S.demo && run.level > 1; }
+/* balls the player launched that are still up (clones made on the table do not count against the limit) */
+function inPlay() {
+  let n = pend.length;
+  for (const b of balls) if (!b.clone && !b.dead) n++;
+  return n;
+}
+
+function loadBest() {
+  S.prof = blankProf();
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (d) {
+      S.best.level = d.level | 0; S.best.total = +d.total || 0; S.best.joy = d.joy | 0; if (d.muted) Sfx.setMuted(true);
+      const p = d.prof;
+      if (p && typeof p === 'object') {
+        const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+        const rows = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && x.l > 0).slice(0, HS_MAX) : []);
+        S.prof.ach = obj(p.ach); S.prof.st = obj(p.st); S.prof.tut = obj(p.tut);
+        /* earlier saves counted notes inside the song record and used tune -1 for "no tune" */
+        const sg = obj(p.song);
+        S.prof.song = { cur: sg.cur > 0 ? sg.cur | 0 : 0, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
+        if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
+        S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
+      } else {
+        /* a save from before there was a table: keep its records, marked as old */
+        if (S.best.level > 1) S.prof.hs.normal.push({ id: 1, l: S.best.level, t: S.best.total, n: 0, d: 0, old: 1 });
+        if (S.best.joy > 1) S.prof.hs.joy.push({ id: 2, l: S.best.joy, t: 0, n: 0, d: 0, old: 1 });
+      }
+    }
+  } catch (e) { /* storage is optional */ }
+}
+function saveBest() {
+  S.dirty = false;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ level: S.best.level, total: S.best.total, joy: S.best.joy, muted: Sfx.isMuted(), prof: S.prof })); } catch (e) { /* optional */ }
+}
+
+/* ---------- run ---------- */
+function blankRun(mode) {
+  return {
+    mode, level: 0, money: 0, total: 0, earned: 0, target: 1, buys: 0, slots: 6,
+    tiles: [null, null, null, null, null, null, null, null], nid: 1,
+    revives: mode === 'normal' ? 1 : 0, timeLeft: 60, timeMax: 60, clockOn: false, lastSec: -1,
+    combo: 0, comboT: 0, maxCombo: 0, bestDunk: 0, dunks: 0,
+    fever: 0, feverT: 0, feverNeed: mode === 'joy' ? 110 : 60, fevers: 0,
+    up: {}, upList: [],
+    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode === 'joy', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
+    tut: {}, time: 0, launches: 0, drains: 0, mile: 0, hitN: 0, ageSum: 0, nudges: 0,
+  };
+}
+function newRun(mode) {
+  run = blankRun(mode);
+  balls.length = 0; pend.length = 0;
+  if (live()) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); bump('runs'); S.melPos = 0; }
+  addTile(1); addTile(1); addTile(1);
+  S.moneyShown = 0; S.progShown = 0; S.prevShown = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
+  clearFx();
+  startLevel(1);
+}
+
+function startLevel(L) {
+  const first = run.level === 0;
+  run.level = L; run.earned = 0; run.buys = 0;
+  Sfx.setDense(joy());
+  /* joy: money is counted per level (what is left over can only be spent on swapping cards), so buying has a rhythm again */
+  if (joy() && !first) { run.money = 0; S.moneyShown = 0; }
+  run.target = S.demo ? Infinity : targetFor(L);
+  run.timeMax = ECON.time + run.m.timeAdd; run.timeLeft = run.timeMax; run.clockOn = false; run.lastSec = -1;
+  run.combo = 0; run.comboT = 0;
+  if (!first) for (const t of run.tiles) if (t) { t.v *= ECON.INFL; t.st = 'ready'; t.cool = 0; t.pop = 1; }
+  for (let i = 0; i < run.m.free; i++) addTile(buyVal());
+  balls.length = 0; pend.length = 0;
+  for (const f of flips) { f.press = 0; f.auto = 0; }
+  buildLevel(L);
+  lvl.t0 = run.time;
+  S.screen = 'play'; S.paused = false; S.ts = 1; S.slowT = 0; S.idleT = 0; S.progShown = 0; S.prevShown = 0; S.autoT = 0;
+  if (!S.demo) {
+    if (!S.sim) {
+      if (joy()) { if (L > S.best.joy) { S.best.joy = L; saveBest(); } }
+      else if (L > S.best.level) {
+        const was = joyOpen();
+        S.best.level = L; saveBest();
+        if (!was && joyOpen()) toast('open', 'Chế độ Sảng khoái', 'Có ở menu chính: bóng không rơi, tay gạt tự đánh');
+      }
+    }
+    banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
+    onLevel(L);
+  }
+}
+
+/* ---------- tray ---------- */
+function freeSlot() { for (let i = 0; i < run.slots; i++) if (!run.tiles[i]) return i; return -1; }
+function addTile(v, type) {
+  const i = freeSlot();
+  if (i < 0) return null;
+  const t = { id: run.nid++, v, type: type || 'norm', st: 'ready', cool: 0, coolMax: 1, pop: 1, shk: 0 };
+  run.tiles[i] = t;
+  return t;
+}
+function tileById(id) { for (const t of run.tiles) if (t && t.id === id) return t; return null; }
+function hasPair() {
+  for (let i = 0; i < run.slots; i++) for (let j = i + 1; j < run.slots; j++) if (canMerge(run.tiles[i], run.tiles[j])) return [i, j];
+  return null;
+}
+function buyVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
+function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : run.target * ECON.costK) * run.m.cost)); }
+function joyRatio() { return Math.pow(Math.max(8, (run.target * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
+function buyCost() { return Math.max(1, Math.ceil(buyBase() * Math.pow(joy() ? joyRatio() : ECON.costR, run.buys))); }
+/* 0 cannot · 1 into a free slot · 2 tray full, the new number fuses straight into an equal one
+   · 3 (joy only) tray full, two equal numbers already there are merged to make room */
+function buyMode() {
+  if (freeSlot() >= 0) return 1;
+  const v = buyVal(), jm = joy();
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v === v && (t.st === 'ready' || jm)) return 2; }
+  return !jm ? 0 : pairAny() ? 3 : 4;
+}
+/* the two smallest equal numbers in the tray, whatever they are doing. Two special balls are never a pair here:
+   folding them would cost the player one of the balls a card gave them, and nobody asked */
+function pairAny() {
+  let best = null;
+  for (let i = 0; i < run.slots; i++) for (let j = i + 1; j < run.slots; j++) {
+    const a = run.tiles[i], b = run.tiles[j];
+    if (a && b && a.v === b.v && (a.type === 'norm' || b.type === 'norm') && (!best || a.v < run.tiles[best[0]].v)) best = [i, j];
+  }
+  return best;
+}
+function smallestTile() {
+  let bi = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && (bi < 0 || t.v < run.tiles[bi].v)) bi = i; }
+  return bi;
+}
+/* add a number to a tile and to the ball that carries it */
+function pourInto(i, v) {
+  const t = run.tiles[i];
+  if (!t) return;
+  t.v += v; t.pop = 1; trayBurst(i);
+  const b = ballOf(t);
+  if (b) { b.v += v; b.base += v; b.pop = 1; popup(b.x, b.y - 22, '+' + fmt(v), SUN, 14, 0.8); ring(b.x, b.y, 6, 34, 0.3, SUN, 3); }
+}
+function ballOf(t) { for (const b of balls) if (!b.dead && !b.clone && b.tile === t.id) return b; return null; }
+function canBuy() { return run.money >= buyCost() && buyMode() > 0; }
+function doBuy() {
+  const mode = buyMode(), cost = buyCost();
+  if (!mode || run.money < cost || S.screen !== 'play') {
+    Sfx.deny(); S.buyShake = 1;
+    if (!mode && S.screen === 'play') setHint(hasPair() ? 'Khay đầy: kéo hai số giống nhau vào nhau để gộp' : 'Khay đầy: kéo một số vào nút mua để bán, rồi mua số mới', 2.4, balls.length > 0);
+    return false;
+  }
+  run.money -= cost; run.buys++; run.tut.bought = true;
+  bump('buys');
+  if (live() && !(S.prof.tut.buy > 0)) say(joy() ? 'Bóng mới tự vào sân. Càng nhiều bóng, số tăng càng nhanh' : 'Số mới đã vào khay. Mỗi số là một quả bóng: chạm để thả', 3.2, balls.length > 0);
+  learnt('buy');
+  const v = buyVal(), jm = joy();
+  if (mode === 1) addTile(v);
+  else if (mode === 2) {
+    for (let i = 0; i < run.slots; i++) {
+      const t = run.tiles[i];
+      if (!t || t.v !== v || !(t.st === 'ready' || jm)) continue;
+      if (jm) pourInto(i, v); else { t.v *= 2; t.pop = 1; trayBurst(i); }
+      break;
+    }
+  } else if (mode === 3) {
+    /* fold the second of the pair into the first: on the table the two balls become one that carries both numbers */
+    const pr = pairAny();
+    /* keep the one that is already out on the table */
+    if (!ballOf(run.tiles[pr[0]]) && ballOf(run.tiles[pr[1]])) pr.reverse();
+    const keep = run.tiles[pr[0]], gone = run.tiles[pr[1]];
+    const bk = ballOf(keep), bg = ballOf(gone);
+    keep.v *= 2; keep.pop = 1; if (keep.type === 'norm') keep.type = gone.type;
+    if (bk && bg) {
+      bolt(bg.x, bg.y, bk.x, bk.y); ring(bk.x, bk.y, 8, 46, 0.35, SUN, 4);
+      bk.v += bg.v; bk.base += bg.base; bk.type = keep.type; bk.pop = 1; bg.dead = true;
+    } else {
+      if (bg) bg.dead = true;
+      if (bk) { bk.v += gone.v; bk.base += gone.v; bk.pop = 1; }
+    }
+    for (let i = pend.length - 1; i >= 0; i--) if (pend[i].tile === gone) pend.splice(i, 1);
+    run.tiles[pr[1]] = null; trayBurst(pr[0]); Sfx.merge(3);
+    addTile(v);
+    bump('merges');
+    if (keep.v >= v * 32) award('tile32');
+    if (live() && !S.prof.tut.fold) { learnt('fold'); say('Khay đầy: hai số giống nhau tự gộp lại, bóng mới vào sân', 3.2, true); }
+  } else pourInto(smallestTile(), v);
+  Sfx.buy();
+  return true;
+}
+function canMerge(a, b) { return !!a && !!b && a !== b && a.v === b.v && a.st === 'ready' && b.st === 'ready'; }
+function doMerge(i, j) {
+  const a = run.tiles[i], b = run.tiles[j];
+  if (!canMerge(a, b)) return false;
+  b.v *= 2; if (b.type === 'norm') b.type = a.type;
+  b.pop = 1; run.tiles[i] = null; run.tut.merged = true;
+  bump('merges');
+  if (b.v >= buyVal() * 32) award('tile32');
+  if (live() && !(S.prof.tut.merge > 0)) say('Gộp xong: quả ' + fmtS(b.v) + ' xuất phát lớn hơn, vào rổ được nhiều tiền hơn', 3.6, balls.length > 0);
+  learnt('merge');
+  trayBurst(j);
+  Sfx.merge(Math.round(Math.log2(b.v / unit(run.level))) + 1);
+  return true;
+}
+function sellValue(t) { return Math.max(1, Math.floor(buyBase() * 0.25 * clamp(t.v / buyVal(), 0.25, 8))); }
+function doSell(i) {
+  const t = run.tiles[i];
+  if (!t || t.st === 'play' || S.screen !== 'play') return false;
+  run.money += sellValue(t); run.tiles[i] = null;
+  learnt('sell');
+  Sfx.buy();
+  return true;
+}
+function trayBurst(i) {
+  if (!S.fxOn) return;
+  const r = slotRect(i, trayGeom());
+  spark(r.x + r.w / 2, r.y + r.h / 2 - HUD_H, SUN, 12, 240, 0.45);
+  ring(r.x + r.w / 2, r.y + r.h / 2 - HUD_H, 8, 40, 0.3, PAPER, 4);
+}
+
+/* ---------- balls ---------- */
+function newBall(tile, v, type) {
+  const ty = tile ? tile.type : type || 'norm';
+  return {
+    id: ballSeq++, x: 0, y: 0, vx: 0, vy: 0, r: BALL_R, v: tile ? tile.v : v, type: ty, tile: tile ? tile.id : 0, clone: !tile,
+    rot: 0, pop: 0, age: 0, hits: 0, launch: true, noFlip: true, saveT: 3.2, ghost: ty === 'ghost', dunkCd: 0, dunks: 0, bombN: 0,
+    trail: [], flight: 0, cannon: 0, held: null, stuckT: 0, ax: 0, ay: 0, dead: false,
+    base: tile ? tile.v : v, tier: 0, clashCd: 0, portCd: 0, life: 0,
+  };
+}
+function shoot(b) {
+  b.x = FW / 2 + rnd(-5, 5); b.y = FH - 4; b.vx = rnd(-110, 110); b.vy = -rnd(1070, 1110);
+  b.launch = true; b.noFlip = true; b.trail.length = 0;
+}
+function launchTile(i) {
+  const t = run.tiles[i];
+  if (!t || S.screen !== 'play') return false;
+  if (t.st !== 'ready') { t.shk = 1; Sfx.deny(); return false; }
+  if ((!joy() && inPlay() >= run.m.maxBalls) || balls.length + pend.length >= MAXB) {
+    t.shk = 1; Sfx.deny();
+    if (!joy()) setHint('Tối đa ' + run.m.maxBalls + ' bóng cùng lúc', 1.4, true);
+    return false;
+  }
+  t.st = 'play'; run.launches++; run.tut.launched = true; S.idleT = 0; run.clockOn = true;
+  if (inPlay() >= 1) run.tut.multi = true;
+  const r = slotRect(i, trayGeom());
+  pend.push({ tile: t, t: 0, dur: 0.16, x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  Sfx.launch();
+  return true;
+}
+function spawnBall(t) {
+  const b = newBall(t);
+  shoot(b); balls.push(b);
+  spark(b.x, FH - 12, PAPER, 8, 260, 0.35);
+  if (t.type !== 'norm') popup(FW / 2, FH - 76, BALL_NAME[t.type].toUpperCase(), SKIN[t.type].f, 15, 1.1);
+  if (t.type === 'twin') {
+    const c = newBall(null, b.v, 'twin');
+    shoot(c); c.vx = -b.vx; c.saveT = 0; c.base = b.base; balls.push(c);
+  }
+  return b;
+}
+
+function gainAdd(b, amt, x, y, small, quiet, mul) {
+  const k = comboK() * feverK();
+  /* joy: balls live for the whole level, so a flat "+1" would soon be invisible; every touch is worth a share of the ball
+     too. The share grows with the square root of everything that strengthens a "+", so stacking cards speeds a ball up
+     without making a level last only seconds */
+  const share = joy() ? b.v * ECON.jPct * Math.sqrt((amt / unit(run.level)) * k) : 0;
+  amt = Math.ceil((amt * k + share) * (mul || 1) - 1e-9);
+  b.v += amt; b.pop = 1;
+  if (!quiet) popup(x, y, '+' + fmt(amt), small ? PAPER : SUN, small ? 11 : 14, 0.7);
+  return amt;
+}
+/* a ball that has grown 10, 100, 1000... times past its starting number gets a bigger, hotter look */
+function tierUp(b, tr) {
+  b.tier = tr;
+  if (b.launch || S.screen !== 'play') return;
+  const k = Math.min(tr, 6);
+  ring(b.x, b.y, 10, 44 + k * 6, 0.4, tr >= 3 ? PUNCH : SUN, 4);
+  /* only the first ball to get this far in the level is announced, or the table would be all announcements */
+  if (tr <= lvl.maxTier) return;
+  lvl.maxTier = tr;
+  popup(b.x, b.y - 30, 'GẤP ' + fmt(Math.pow(10, tr)), tr >= 3 ? PUNCH : SUN, 15 + Math.min(tr, 4) * 2, 1.1, 1);
+  if (tr >= 3) award('x1k');
+  if (tr >= 6) award('x1m');
+  if (tr >= 9) award('x1b');
+  spark(b.x, b.y, SUN, 8 + k * 3, 300, 0.5);
+  Sfx.tier(tr);
+}
+function gainMul(b, m, x, y) {
+  b.v = Math.ceil(b.v * m - 1e-9); b.pop = 1;
+  popup(x, y, '×' + trimNum(m), MINT, 16, 0.85);
+}
+function comboHit(w) {
+  run.combo++; run.comboT = 1.6;
+  if (run.combo > run.maxCombo) {
+    run.maxCombo = run.combo;
+    if (!joy()) { if (run.combo === 30) award('combo30'); else if (run.combo === 80) award('combo80'); }
+  }
+  if (run.feverT <= 0 && !S.demo && S.screen === 'play') {
+    run.fever += w;
+    if (run.fever >= run.feverNeed) startFever();
+  }
+}
+function startFever() {
+  run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
+  bump('fevers');
+  run.feverNeed = joy() ? Math.min(320, run.feverNeed + 25) : Math.min(150, run.feverNeed + 12);
+  banner('FEVER ×' + run.m.feverMul, 'Bumper và rổ nhân ' + run.m.feverMul + ' trong ' + run.m.feverDur + ' giây', 1.5);
+  flash(PUNCH, 0.45); Sfx.fever();
+}
+
+const MILES = [[1e3, 'NGHÌN ĐÔ ĐẦU TIÊN'], [1e6, 'TRIỆU PHÚ'], [1e9, 'TỶ PHÚ']];
+function bank(amount, x, y) {
+  amount = Math.floor(amount);
+  if (!(amount > 0)) return 0;
+  run.money += amount; run.total += amount;
+  coinsFx(x, y, amount);
+  if (!S.demo) {
+    while (run.mile < MILES.length && run.total >= MILES[run.mile][0]) {
+      banner(MILES[run.mile][1], 'Tổng thu nhập vượt $' + fmt(MILES[run.mile][0]), 2.2);
+      confetti(60); Sfx.clear(); run.mile++;
+    }
+    onMoney();
+  }
+  if (S.screen === 'play') {
+    run.earned += amount;
+    if (run.earned >= run.target) levelClear();
+  }
+  return amount;
+}
+
+function doDunk(b, h) {
+  b.dunkCd = 0.45; b.dunks++; run.dunks++; run.tut.dunked = true;
+  if (b.fed > 0 && lvl.t - b.fed < 1.6) run.fedDunks = (run.fedDunks || 0) + 1;
+  b.fed = 0;
+  let pay = b.v * run.m.hoopMul * feverK();
+  let tag = '';
+  if (b.type === 'gold') { pay *= 2; tag = 'VÀNG ×2'; }
+  if (b.cannon > 0) { pay *= 1.5; b.cannon = 0; tag = 'ĐẠI BÁC ×1.5'; }
+  pay = Math.floor(pay);
+  /* the cú chốt: the crowned ball going in when its number covered everything the level still needed */
+  const clutch = S.screen === 'play' && lvl.clutchT > 0.3 && b.id === lvl.lead && pay >= run.target - run.earned;
+  bump('dunks'); peak('maxDunk', pay);
+  if (tag.charAt(0) === 'Đ') bump('cannons');
+  if (!joy()) {
+    if (b.dunks >= 10) award('rally10');
+    if (run.level >= 5 && pay >= run.target * 0.5) award('bigdunk');
+  }
+  b.vx *= 0.3; b.vy = clamp(b.vy * 0.4, 90, 260);
+  h.stv = 10; h.flash = 1;
+  const x = h.bx + h.dir * h.w * 0.5, y = h.y;
+  const frac = Math.min(1, pay / run.target);
+  if (pay > run.bestDunk) run.bestDunk = pay;
+  popup(x + h.dir * 14, y - 30, '+$' + fmt(pay), SUN, 18 + 14 * Math.min(1, frac * 4), 1.25, 1);
+  if (tag) popup(x + h.dir * 14, y - 56, tag, PAPER, 12, 1.1);
+  if (clutch) { popup(x + h.dir * 14, y - 84, 'CÚ CHỐT!', PUNCH, 24, 1.6, 1); bump('clutch'); run.clutches = (run.clutches || 0) + 1; }
+  ring(x, y + 8, 10, 46 + 30 * frac, 0.35, PAPER, 5);
+  spark(x, y + 10, SUN, 10 + Math.round(10 * frac), 320, 0.55);
+  shake(3 + 7 * Math.min(1, frac * 3));
+  Sfx.dunk(frac > 0.15);
+  if (frac > 0.2) slowmo(0.3, 0.28);
+  comboHit(4);
+  /* every basket also makes the ball itself bigger, so a long rally snowballs */
+  b.v = Math.ceil(b.v * (1 + run.m.dunkGrow) - 1e-9); b.pop = 1;
+  bank(pay, x, y);
+}
+
+function drainBall(b) {
+  if (b.dead) return;
+  if (joy()) { shoot(b); return; }
+  if (b.ghost) {
+    b.ghost = false; b.x = rnd(150, 270); b.y = 64; b.vx = rnd(-60, 60); b.vy = 40;
+    b.launch = false; b.noFlip = false; b.trail.length = 0;
+    ring(b.x, b.y, 8, 50, 0.4, PAPER, 4); popup(b.x, b.y + 36, 'HỒI SINH', PAPER, 15, 1); Sfx.save();
+    return;
+  }
+  if (b.saveT > 0 && !b.clone) {
+    b.saveT = 0; shoot(b);
+    popup(FW / 2, FH - 64, 'CỨU BÓNG', MINT, 16, 1); Sfx.save();
+    return;
+  }
+  b.dead = true; run.drains++; run.ageSum += b.age;
+  shake(4); Sfx.drain();
+  spark(clamp(b.x, FL.lx, FL.rx), FH - 8, SKIN[b.type].f, 10, 260, 0.5);
+  if (run.m.insure > 0) {
+    const pay = Math.floor(b.v * run.m.insure);
+    if (pay > 0) { popup(FW / 2, FH - 52, 'BẢO HIỂM +$' + fmt(pay), MINT, 14, 1.1); bank(pay, FW / 2, FH - 40); }
+  }
+  const t = b.clone ? null : tileById(b.tile);
+  if (t && t.st === 'play') { t.st = 'cool'; t.coolMax = COOL_T * run.m.coolK; t.cool = t.coolMax; t.shk = 1; }
+}
+
+/* ---------- level end, time up, upgrade ---------- */
+function levelClear() {
+  S.screen = 'clear'; S.clearT = 0; S.clearStage = 0;
+  lvl.clearTime = timed() ? run.timeMax - run.timeLeft : run.time - lvl.t0;
+  lvl.clutchT = 0; S.coach = null;
+  bump('clears'); peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo);
+  if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
+  slowmo(0.3, 0.6); flash(PAPER, 0.5); shake(8);
+  banner('QUA MÀN ' + run.level, joy() ? 'Bóng lớn nhất màn này: ' + fmt(lvl.maxV) : 'Đạt chỉ tiêu $' + fmt(run.target), 2.6);
+  confetti(70); Sfx.clear();
+}
+/* pay out every ball still on the table at k times its number, then clear the table */
+function cashOut(k) {
+  for (const b of balls) {
+    if (b.dead) continue;
+    if (b.held) { b.held.hold = null; b.held = null; }
+    const pay = Math.floor(b.v * k);
+    popup(b.x, b.y - 18, '+$' + fmt(pay), SUN, 15, 1);
+    spark(b.x, b.y, SKIN[b.type].f, 10, 300, 0.5); ring(b.x, b.y, 6, 40, 0.3, PAPER, 3);
+    b.dead = true;
+    bank(pay, b.x, b.y);
+  }
+  balls.length = 0; pend.length = 0;
+  for (const t of run.tiles) if (t && t.st !== 'ready') { t.st = 'ready'; t.cool = 0; }
+}
+function updateClear(rdt) {
+  S.clearT += rdt;
+  if (S.clearStage === 0 && S.clearT > 0.6) {
+    S.clearStage = 1; S.ts = 1; S.slowT = 0; S.bonusT = 0.35;
+    cashOut(1);
+  } else if (S.clearStage === 1) {
+    S.bonusT -= rdt;
+    if (S.bonusT <= 0) {
+      if (timed() && run.timeLeft > 0.5) {
+        const pay = Math.max(1, Math.floor(run.target * ECON.timeBonus * (run.timeLeft / run.timeMax) * run.m.bonus));
+        popup(FW / 2, 318, 'CÒN ' + Math.ceil(run.timeLeft) + ' GIÂY +$' + fmt(pay), SUN, 19, 1.5, 1);
+        bank(pay, FW / 2, -30); Sfx.bonus();
+      }
+      S.clearStage = 2; S.endT = 1.1;
+    }
+  } else if (S.clearStage === 2) {
+    S.endT -= rdt;
+    if (S.endT <= 0) { S.clearStage = 3; openUpgrade(); }
+  }
+}
+/* the buzzer: balls still up pay half their number, and that last payout can still clear the level */
+function timeUp() {
+  run.timeLeft = 0; run.clockOn = false;
+  Sfx.buzzer(); shake(6); flash(PUNCH, 0.35);
+  cashOut(0.5);
+  if (S.screen === 'clear') { banner('BUZZER BEATER', 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); return; }
+  failLevel();
+}
+function openUpgrade() {
+  S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3);
+  if (run.total > S.best.total && !S.sim && !joy()) S.best.total = run.total;
+  if (live()) { hsUpsert(); saveBest(); }
+  uiShow('up');
+}
+function chooseUpgrade(i) {
+  const u = S.offer && S.offer[i];
+  if (!u || S.screen !== 'upgrade') return;
+  applyUp(u); Sfx.card();
+  onCard();
+  S.offer = null; uiHide();
+  startLevel(run.level + 1);
+}
+function rerollCost() { return Math.ceil(targetFor(run.level + 1) * 0.06 * Math.pow(2, S.rerollN)); }
+function doReroll() {
+  const c = rerollCost();
+  if (run.money < c || S.screen !== 'upgrade') { Sfx.deny(); return false; }
+  run.money -= c; S.rerollN++; S.offer = rollOffer(3);
+  Sfx.ui(); uiShow('up');
+  return true;
+}
+function failLevel() {
+  Sfx.fail();
+  if (run.revives > 0) { S.screen = 'revive'; uiShow('revive'); } else gameOver();
+}
+function doRevive() {
+  if (S.screen !== 'revive' || run.revives <= 0) return;
+  run.revives--; run.usedRevive = true;
+  run.timeLeft = 30; run.clockOn = false; run.lastSec = -1;
+  S.screen = 'play'; uiHide();
+  banner('HIỆP PHỤ', 'Thêm 30 giây cho màn này', 1.8); Sfx.save();
+}
+function gameOver() {
+  S.screen = 'over'; S.coach = null;
+  if (!S.sim) { if (run.total > S.best.total) S.best.total = run.total; peak('maxBall', lvl.maxV); peak('maxCombo', run.maxCombo); run.rank = hsUpsert(); saveBest(); }
+  uiShow('over');
+}
+
+/* ---------- the ball to watch ---------- */
+/* what a ball would pay if it went in right now */
+function payOf(b) { return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1)); }
+/* Finds the ball whose next basket is worth the most. The target bar shows that amount as a pale stretch ahead of what is
+   banked, and when it reaches the end of the bar the level hangs on one shot: ball and hoops light up (the cú chốt) */
+function scanLead(dt) {
+  let lead = null, pay = 0;
+  for (let i = 0; i < balls.length; i++) {
+    const b = balls[i];
+    if (b.dead) continue;
+    const p = payOf(b);
+    if (p > pay) { pay = p; lead = b; }
+  }
+  lvl.lead = lead ? lead.id : 0; lvl.leadPay = pay;
+  const need = run.target - run.earned;
+  if (lead && S.screen === 'play' && !S.demo && need > 0 && pay >= need) {
+    if (lvl.clutchT <= 0 && !lvl.clutchSaid && !lead.launch) {
+      lvl.clutchSaid = true;
+      popup(lead.x, lead.y - 34, 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
+      ring(lead.x, lead.y, 10, 70, 0.5, SUN, 5);
+      Sfx.clutch();
+      if (live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
+    }
+    lvl.clutchT += dt;
+  } else lvl.clutchT = 0;
+}
+
+/* ---------- per-frame game update ---------- */
+const AUTO_SK = { react: 0.93, delay: 0.03 }, DEMO_SK = { react: 1, delay: 0.02 };
+function updateGame(dt, rdt) {
+  for (let i = pend.length - 1; i >= 0; i--) {
+    const p = pend[i];
+    p.t += dt;
+    if (p.t >= p.dur) { pend.splice(i, 1); spawnBall(p.tile); }
+  }
+  for (const t of run.tiles) {
+    if (!t) continue;
+    if (t.pop > 0) t.pop = Math.max(0, t.pop - rdt * 3.5);
+    if (t.shk > 0) t.shk = Math.max(0, t.shk - rdt * 3.5);
+    if (t.st === 'cool') { t.cool -= dt; if (t.cool <= 0) { t.st = 'ready'; t.pop = 1; } }
+  }
+  if (run.comboT > 0) { run.comboT -= dt; if (run.comboT <= 0) run.combo = 0; }
+  if (run.feverT > 0) { run.feverT -= dt; if (run.feverT <= 0) { run.feverT = 0; run.fever = 0; } }
+  if (lvl.netCd > 0) lvl.netCd -= dt;
+
+  for (const b of balls) {
+    if (b.pop > 0) b.pop = Math.max(0, b.pop - rdt * 5);
+    if (S.fxOn) {
+      b.trail.push(b.x, b.y);
+      if (b.trail.length > 18) b.trail.splice(0, 2);
+      ballFx(b, rdt);
+    }
+    if (b.v > lvl.maxV) lvl.maxV = b.v;
+    if (joy() && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
+    if (b.held) continue;
+    if (Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) > 8) { b.ax = b.x; b.ay = b.y; b.stuckT = 0; }
+    else {
+      b.stuckT += dt;
+      const cradle = b.y > FL.y - 80 && (flips[0].down || flips[1].down);
+      if (b.stuckT > (cradle ? 6 : 1.8)) { b.vx += rnd(-240, 240); b.vy -= rnd(280, 440); b.stuckT = 0; run.nudges++; }
+    }
+  }
+
+  scanLead(dt);
+  if (live()) {
+    S.prof.st.time = (S.prof.st.time || 0) + dt;
+    if (joy() && balls.length >= 8) award('crowd');
+  }
+  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? AUTO_SK : null);
+  if (sk) botThink(dt, sk);
+  if (joy()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (S.demo && run.time > 50) newRun(run.mode);
+  if (S.screen === 'clear') updateClear(rdt);
+  else if (S.screen === 'play' && run.clockOn && timed()) {
+    run.timeLeft -= dt;
+    const sec = Math.ceil(run.timeLeft);
+    if (sec !== run.lastSec) {
+      run.lastSec = sec;
+      if (sec <= 10 && sec > 0) { Sfx.tock(sec); S.clockBump = 1; }
+    }
+    if (run.timeLeft <= 0) timeUp();
+  }
+  tutorial(rdt);
+}
+
+function botThink(dt, sk) {
+  const c = Math.cos(FL.rest), s = Math.sin(FL.rest);
+  for (const f of flips) {
+    if (f.auto > 0) { f.auto -= dt; continue; }
+    if (f.botCd > 0) { f.botCd -= dt; continue; }
+    if (f.botDelay > 0) {
+      f.botDelay -= dt;
+      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = 0.2; }
+      continue;
+    }
+    const dx = f.side * c * f.len, dy = s * f.len;
+    let want = false;
+    for (const b of balls) {
+      if (b.launch || b.noFlip || b.held) continue;
+      const t = ((b.x - f.px) * dx + (b.y - f.py) * dy) / (f.len * f.len);
+      if (t < 0.14 || t > 1.04) continue;
+      const cx = f.px + dx * t, cy = f.py + dy * t;
+      if (b.y < cy && Math.hypot(b.x - cx, b.y - cy) < b.r + 15 && b.vy > -140) { want = true; break; }
+    }
+    if (want) {
+      if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else f.botCd = 0.4;
+    }
+  }
+}
+/* joy mode: every number in the tray goes onto the table by itself */
+function autoLaunch(dt) {
+  if (S.screen !== 'play') { S.autoT = 0; return; }
+  S.autoT += dt;
+  if (S.autoT < 0.38) return;
+  let bi = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
+  if (bi >= 0 && launchTile(bi)) S.autoT = 0;
+}
+/* joy mode: a tap on the table knocks the balls near it away, a little upward */
+function nudgeAt(x, y) {
+  if (S.rt - S.nudgeT < 0.16) return;
+  S.nudgeT = S.rt;
+  let any = false;
+  for (const b of balls) {
+    if (b.launch || b.held || b.flight > 0) continue;
+    const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
+    if (d > 120) continue;
+    const k = 1 - d / 120, nx = d > 1 ? dx / d : 0, ny = d > 1 ? dy / d : -1;
+    b.vx += nx * 380 * k; b.vy += ny * 380 * k - 170 * k; b.stuckT = 0;
+    any = true;
+  }
+  ring(x, y, 6, any ? 76 : 40, 0.3, PAPER, 3);
+  if (any) { spark(x, y, PAPER, 6, 220, 0.3); Sfx.tap(); run.tut.nudged = true; }
+}
+function demoThink(dt) {
+  if (balls.length + pend.length < 2) {
+    S.idleT += dt;
+    if (S.idleT > 0.8) {
+      S.idleT = 0;
+      for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready') { launchTile(i); break; } }
+    }
+  }
+}
+
+/* something the player has now done for real: the lesson for it can stop */
+function learnt(k) { if (live()) { S.prof.tut[k] = (S.prof.tut[k] || 0) + 1; S.dirty = true; } }
+/* a line that explains what just happened: it stays up for its whole time, whatever the coach would say next */
+function say(text, dur, top) {
+  if (!live()) return;
+  S.hint = { text, t: 0, hold: dur, top: !!top };
+  S.hintLock = S.rt + dur;
+}
+function setHint(text, hold, top) {
+  if (S.hint && S.hint.text === text) { S.hint.hold = Math.max(S.hint.hold, hold || 0.25); return; }
+  S.hint = { text, t: 0, hold: hold || 0.25, top: !!top };
+}
+/* ---------- the coach: one lesson at a time, pointed at where the finger should go ----------
+   A lesson is taught until the player has done the thing a couple of times (kept in the profile, so it is not repeated
+   every run). S.coach tells the renderer what to point at; the line of text goes above the table while balls are up,
+   so it never hides the flippers */
+function coach(kind, text, i, j, always) {
+  /* a lesson the player is ignoring goes quiet after a while and tries again next level */
+  const used = (lvl.cT[kind] = (lvl.cT[kind] || 0) + S.fdt);
+  if (!always && used > 16) return;
+  S.coach = { kind, i, j };
+  setHint(text, 0.25, balls.length + pend.length > 0);
+}
+function tutorial(rdt) {
+  S.coach = null; S.fdt = rdt;
+  if (S.demo || S.sim || S.screen !== 'play') return;
+  const tu = run.tut, pt = S.prof.tut, idle = balls.length === 0 && pend.length === 0;
+  if (idle) S.idleT += rdt; else S.idleT = 0;
+  if (S.rt < S.hintLock || (S.drag && S.drag.drag)) return;
+  if (joy()) {
+    if (!(pt.buy >= 2) && canBuy()) coach('buy', 'Đủ tiền rồi: bấm nút vàng để thêm bóng vào sân');
+    else if (run.level === 1 && !tu.nudged && run.time > 2 && run.time < 20) setHint('Bóng tự chơi. Chạm vào sân để đẩy bóng ở gần', 0.25, true);
+    return;
+  }
+  let first = -1, small = -1, count = 0;
+  for (let i = 0; i < run.slots; i++) {
+    const t = run.tiles[i];
+    if (!t) continue;
+    count++;
+    if (t.st !== 'ready') continue;
+    if (first < 0) first = i;
+    if (small < 0 || t.v < run.tiles[small].v) small = i;
+  }
+  if (run.level === 1 && !tu.launched) { if (first >= 0) coach('tap', 'Chạm vào một số để thả bóng', first, 0, true); return; }
+  if (run.level === 1 && !tu.flipped && !idle) { setHint('Chạm TRÁI hoặc PHẢI màn hình để gạt', 0.25, true); return; }
+  if (!(pt.buy >= 2) && canBuy()) { coach('buy', 'Đủ tiền rồi: bấm nút vàng để mua thêm 1 bóng'); return; }
+  /* merging: whenever the tray is full, and in a quiet moment once there are more numbers than can be up at once */
+  const full = freeSlot() < 0, pair = hasPair();
+  if (pair && !(pt.merge >= 2) && (full || (idle && count > run.m.maxBalls))) {
+    coach('merge', (full ? 'Khay đầy: kéo' : 'Kéo') + ' số này vào số giống nó để gộp thành ' + fmtS(run.tiles[pair[0]].v * 2), pair[0], pair[1]);
+    return;
+  }
+  if (full && !pair && small >= 0 && !(pt.sell >= 1) && buyMode() === 0 && run.money >= buyCost()) {
+    coach('sell', 'Khay đầy mà không có hai số giống nhau: kéo số nhỏ vào nút mua để bán', small);
+    return;
+  }
+  if (!run.clockOn && idle && timed() && run.level <= 2 && S.idleT > 1.5) { setHint('Đồng hồ chỉ chạy khi bạn thả quả đầu tiên'); return; }
+  if (run.level === 1 && !tu.dunked && !idle && run.time > 14) { setHint('Gạt bóng lên rổ: vào rổ là nhận tiền bằng số trên bóng', 0.25, true); return; }
+  if (run.level <= 3 && !tu.multi && first >= 0 && balls.length === 1 && balls[0].age > 4) { coach('tap', 'Thả thêm đi: được ' + run.m.maxBalls + ' quả cùng lúc', first); return; }
+  if (idle && first >= 0 && S.idleT > 2.5) coach('tap', 'Chạm vào một số để thả bóng', first, 0, true);
+}

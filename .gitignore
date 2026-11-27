@@ -1,0 +1,6 @@
+dist/
+index.html.bak
+node_modules/
+test/out*/
+test/fonts/
+.DS_Store

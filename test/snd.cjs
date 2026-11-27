@@ -1,0 +1,36 @@
+/* The song switch in settings answers by ear: count the sounds each state plays, from the menu (table behind is a demo) and from pause. */
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+  const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto('file://' + path.resolve(__dirname, '../dist/index.html') + '#dev');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload(); await page.waitForTimeout(500);
+  const played = () => page.evaluate(() => __pb.Sfx.stats().played);
+  await page.click('#bSetM'); await page.waitForTimeout(600);
+  let p0 = await played();
+  await page.click('#bSong'); await page.waitForTimeout(1300);
+  let p1 = await played();
+  console.log('menu: switching OFF played', p1 - p0, 'sounds (expect 5 plain bounces);', await page.evaluate(() => [__pb.songState().on, document.getElementById('bSong').textContent]));
+  await page.click('#bSong'); await page.waitForTimeout(1800);
+  let p2 = await played();
+  console.log('menu: switching ON played', p2 - p1, 'sounds (expect 7 notes);', await page.evaluate(() => [__pb.songState().on, document.getElementById('pSong').textContent]));
+  await page.click('#bSong'); await page.waitForTimeout(250);
+  await page.click('#bSetBack'); await page.waitForTimeout(1200);
+  let p3 = await played();
+  console.log('leaving in the middle of a demo stops it: after leaving', p3 - p2, 'sounds (expect 2-3: part of the demo and the button click)');
+  await page.click('#bPlay'); await page.waitForTimeout(400);
+  await page.evaluate(() => { __pb.setPaused(true); });
+  await page.waitForTimeout(450);
+  await page.click('#bSetP'); await page.waitForTimeout(600);
+  p0 = await played();
+  await page.click('#bSong'); await page.waitForTimeout(1800);
+  p1 = await played();
+  console.log('pause: switching ON played', p1 - p0, 'sounds;', await page.evaluate(() => __pb.songState().on));
+  console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no page errors');
+  await browser.close();
+})().catch((e) => { console.error('FAILED', String(e).slice(0, 600)); process.exit(1); });
