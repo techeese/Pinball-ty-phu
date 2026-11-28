@@ -589,6 +589,10 @@ function scanLead(dt) {
 
 /* ---------- per-frame game update ---------- */
 const AUTO_SK = { react: 0.93, delay: 0.03 }, DEMO_SK = { react: 1, delay: 0.02 };
+/* Đấu Trùm: a lost ball costs everything it had grown to, so its automatic flippers are not allowed the off moments the
+   others have. They react every time, are ready again at once for the next ball, wait for a rolling ball to reach the
+   strong part of the flipper, and swing both tips at a ball that comes straight down the middle */
+const ARENA_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 };
 function updateGame(dt, rdt) {
   for (let i = pend.length - 1; i >= 0; i--) {
     const p = pend[i];
@@ -628,7 +632,7 @@ function updateGame(dt, rdt) {
     S.prof.st.time = (S.prof.st.time || 0) + dt;
     if (joy() && balls.length >= 8) award('crowd');
   }
-  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? AUTO_SK : null);
+  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? (arena() ? ARENA_SK : AUTO_SK) : null);
   if (sk) botThink(dt, sk);
   if (joy() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);
@@ -653,7 +657,7 @@ function botThink(dt, sk) {
     if (f.botCd > 0) { f.botCd -= dt; continue; }
     if (f.botDelay > 0) {
       f.botDelay -= dt;
-      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = 0.2; }
+      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; }
       continue;
     }
     const dx = f.side * c * f.len, dy = s * f.len;
@@ -663,11 +667,28 @@ function botThink(dt, sk) {
       const t = ((b.x - f.px) * dx + (b.y - f.py) * dy) / (f.len * f.len);
       if (t < 0.14 || t > 1.04) continue;
       const cx = f.px + dx * t, cy = f.py + dy * t;
-      if (b.y < cy && Math.hypot(b.x - cx, b.y - cy) < b.r + 15 && b.vy > -140) { want = true; break; }
+      if (!(b.y < cy && Math.hypot(b.x - cx, b.y - cy) < b.r + 15 && b.vy > -140)) continue;
+      /* a ball that is only rolling down the flipper is left to roll until it is far enough out to be thrown hard */
+      if (sk.roll && t < sk.roll && b.vx * b.vx + b.vy * b.vy < 190 * 190 && (b.vx * dx + b.vy * dy) > 0) continue;
+      want = true; break;
     }
     if (want) {
       if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else f.botCd = 0.4;
     }
+  }
+  if (sk.mid) botMiddle();
+}
+/* a ball falling between the two flippers is out of reach while they rest; swung together, the tips close the gap for
+   an instant. The swing is started so that they are level just as the ball comes past */
+function botMiddle() {
+  const T = FL.rest / FL.wUp, half = (FL.rx - FL.lx) / 2 - FL.len * Math.cos(FL.rest) + 4;
+  if (flips[0].auto > 0 || flips[1].auto > 0 || flips[0].down || flips[1].down) return;
+  for (const b of balls) {
+    if (b.launch || b.noFlip || b.held || b.vy < 80 || Math.abs(b.x - FW / 2) > half) continue;
+    const y = b.y + b.vy * T;
+    if (y < FL.y - 8 || b.y > FL.y + 12) continue;
+    for (const f of flips) { f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0; }
+    return;
   }
 }
 /* joy mode: every number in the tray goes onto the table by itself */

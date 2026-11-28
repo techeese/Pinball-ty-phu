@@ -75,11 +75,14 @@ const ATREE = [
 const AE = {
   /* A boss's health is hp0 * k^i (in the court's money, see `u`), the court's own boss hpLast times that. k is hpK on the
      first court and hpKc times bigger on each one after, which is what makes a later court longer */
-  hp0: 15, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
+  hp0: 37.5, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
   /* `u` is the size of the court's money: health, pocket money and every price above are counted in it. A ball starts at
      base0, so u sets how many touches a boss takes */
   u: 40, uC: 1.25, base0: 10,                         /* every court's money is uC times the size of the one before */
-  pay: 1, bounty: 0.3,                                /* money for each point of damage; beating a boss pays this share of his health on top */
+  /* money for each point of damage; beating a boss pays this share of his health on top (in money, so times pay as well).
+     hp0 and pay move together: when balls stopped being lost so often, bosses got 2.5 times the health and each point of
+     it 0.4 of the money, so a boss is worth what he was */
+  pay: 0.4, bounty: 0.3,
   draw0: 24, drawR: 1.3,                              /* the price ladder of drawing gear */
   baseR: 1.5,                                         /* what one "Bơm căng" does to the ball's own number */
   awayK: 0.5, awayH: 2, cupH: 1,                      /* time away: half the measured rate, for up to awayH hours; a finished court sends cupH trophies an hour */

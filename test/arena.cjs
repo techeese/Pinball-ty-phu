@@ -29,7 +29,7 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('the first visit opens with the court\'s story card and the game waits behind it', c0[0] && c0[1] === 'SÂN 1' && /xóm Đình/.test(c0[2]) && c0[3] >= 4 && c0[4] === true, c0);
   await page.click('#bStory'); await page.waitForTimeout(400);
   const s0 = await st(() => { const A = __pb.AR(), o = __pb.lvl.boss; return [__pb.run.mode, __pb.S.paused, !!document.querySelector('.ov.on'), __pb.run.tiles.filter(Boolean).length, __pb.run.money, __pb.slotsOpen(), __pb.drawCost(), o.def.name, o.hpMax, A.court, A.c.boss, __pb.run.m.auto]; });
-  check('it starts with one ball, pocket money for two pieces, four open slots and the first boss', JSON.stringify(s0) === JSON.stringify(['boss', false, false, 1, 2400, 4, 960, 'Cột Rổ Lung Lay', 600, 0, 0, true]), s0);
+  check('it starts with one ball, pocket money for two pieces, four open slots and the first boss', JSON.stringify(s0) === JSON.stringify(['boss', false, false, 1, 2400, 4, 960, 'Cột Rổ Lung Lay', 1500, 0, 0, true]), s0);
   await page.waitForTimeout(2600);
   check('the ball launches itself and flippers play themselves', await st(() => __pb.balls.length === 1 && __pb.run.tiles[0].st === 'play'));
 
@@ -84,8 +84,9 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   /* chance is taken out for these: `lucky` makes every blow a critical one, otherwise none is */
   await st(() => { window.__rnd = Math.random; window.__luck = 0.6; Math.random = () => window.__luck; const o = __pb.lvl.boss; window.__hp = o.hpMax; o.hpMax = o.hp = 1e6; __pb.run.target = 1e6; __pb.run.earned = 0; o.moveT = 999; });
   const mkBall = (id, v, x, y) => ({ id, x, y, vx: 0, vy: 0, r: 14, v, type: 'norm', tile: 0, clone: true, rot: 0, pop: 0, age: 1, hits: 0, launch: false, noFlip: false, saveT: 0, ghost: false, dunkCd: 0, dunks: 0, bombN: 0, trail: [], flight: 0, cannon: 0, held: null, stuckT: 0, ax: 0, ay: 0, dead: false, base: 10, tier: 0, clashCd: 0, portCd: 0, life: 0 });
-  const hit = await st(() => { const P = __pb, o = P.lvl.boss, L = P.lvl; o.st = 'idle'; L.streak = 0; const hp0 = o.hp, m0 = P.run.money; P.bossHurt(o, 7, { nx: 0, ny: -1 }); return [hp0 - o.hp, P.run.money - m0, P.run.earned === o.hpMax - o.hp, P.AR().c.hp === o.hp, L.streak, L.streakT]; });
-  check('a blow takes the number behind it off the boss, pays that much, and starts a streak', JSON.stringify(hit) === JSON.stringify([7, 7, true, true, 1, 2.5]), hit);
+  const hit = await st(() => { const P = __pb, o = P.lvl.boss, L = P.lvl; o.st = 'idle'; L.streak = 0; L.payFrac = 0; const hp0 = o.hp, m0 = P.run.money; P.bossHurt(o, 7, { nx: 0, ny: -1 }); const m1 = P.run.money - m0; P.bossHurt(o, 7, { nx: 0, ny: -1 }); return [hp0 - o.hp, m1, P.run.money - m0, P.run.earned === o.hpMax - o.hp, P.AR().c.hp === o.hp, L.streak, L.streakT, P.AE.pay]; });
+  /* 7 points are 2.8 coins: 2 are paid and the rest waits for the next blow (2.8 + 2.8 = 5.6, so 5 by then) */
+  check('a blow takes the number behind it off the boss, pays two fifths of it in money (the odd bit is carried over), and starts a streak', JSON.stringify(hit) === JSON.stringify([14, 2, 5, true, true, 2, 2.5, 0.4]), hit);
   /* a real ball laid against him: it is held there, lands three blows in a row, each a little harder as the streak grows, and is then knocked away */
   const fr0 = await st((b) => { const P = __pb, o = P.lvl.boss, L = P.lvl; L.streak = 0; b.x = o.x; b.y = o.y - o.r - b.r + 1; P.balls.push(b); const hp0 = o.hp; P.bossTouch(o, b); return [hp0 - o.hp, b.held === o, !!b.fl, b.fl && b.fl.n, P.flurryN(), hp0]; }, mkBall(9001, 100, 0, 0));
   check('a ball that touches him is held against him and its first blow lands at once', fr0[0] === 102 && fr0[1] && fr0[2] && fr0[3] === 2 && fr0[4] === 3, fr0);
@@ -110,11 +111,11 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   const cut = await st(() => { const P = __pb, o = P.lvl.boss; o.st = 'tele'; o.stT = 9; o.cut = 0; o.next = 'heal'; const need = P.cutNeed(o), out = [need]; for (let i = 0; i < need - 1; i++) P.bossHurt(o, 1, { nx: 0, ny: 1 }); out.push(o.st); P.bossHurt(o, 1, { nx: 0, ny: 1 }); out.push(o.st, o.cuts, o.stun > 0, P.cutNeed(o)); o.stun = 0; o.cuts = 0; return out; });
   check('four blows during his wind-up spoil the move, and the next one takes one more', JSON.stringify(cut) === JSON.stringify([4, 'tele', 'idle', 1, true, 5]), cut);
   /* the finger: a tap on the boss is a blow of its own */
-  await st(() => { const P = __pb; P.lvl.streak = 0; P.lvl.tapT = -9; P.balls.length = 0; });
+  await st(() => { const P = __pb; P.lvl.streak = 0; P.lvl.tapT = -9; P.balls.length = 0; P.lvl.payFrac = 0.5; });
   const bx = await st(() => [__pb.lvl.boss.x, __pb.lvl.boss.y, __pb.lvl.boss.hp, __pb.run.money, __pb.lvl.taps]);
   await tap(bx[0] + 5, bx[1] + HUD + 6);
   const tp = await st(() => [__pb.lvl.boss.hp, __pb.run.money, __pb.lvl.taps, __pb.tapV(), __pb.flips[0].press + __pb.flips[1].press, __pb.AR().flags.tapped, __pb.lvl.streak]);
-  check('a tap on the boss is a blow worth a fifth of the biggest ball, and no flipper moves', bx[2] - tp[0] === 2 && tp[1] - bx[3] === 2 && tp[2] - bx[4] === 1 && tp[3] === 2 && tp[4] === 0 && tp[5] === 1 && tp[6] === 1, [bx, tp]);
+  check('a tap on the boss is a blow worth a fifth of the biggest ball, and no flipper moves', bx[2] - tp[0] === 2 && tp[1] - bx[3] === 1 && tp[2] - bx[4] === 1 && tp[3] === 2 && tp[4] === 0 && tp[5] === 1 && tp[6] === 1, [bx, tp]);
   const tp2 = await st(() => { const P = __pb, o = P.lvl.boss, n0 = P.lvl.taps; P.lvl.tapT = -9; const a = P.bossTap(o.x, o.y), b = P.bossTap(o.x, o.y), c = P.bossTap(o.x + 3, o.y); return [a, b, c, P.lvl.taps - n0]; });
   check('taps closer together than a tenth of a second are one tap', JSON.stringify(tp2) === JSON.stringify([true, true, true, 1]), tp2);
   const edge = await st(() => { const P = __pb, o = P.lvl.boss; P.lvl.tapT = -9; return [o.x + o.r + 30, o.y]; });
@@ -167,11 +168,11 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
     return out;
   });
   check('each kind of gear does its own thing to a ball', JSON.stringify(gh) === JSON.stringify({ cone: 40, fan: 60, board: [15, 15, 15], shoe: [20, true, true, true, 20], bottle: [4, 12, 0], pig: [250, true, 50], feed: ['cannon', true, '×1.9'] }), gh);
-  const kill = await st(() => { const P = __pb, o = P.lvl.boss, A = P.AR(); o.st = 'idle'; const m0 = P.run.money; P.bossHurt(o, 5000, { nx: 0, ny: 1 }); return [o.st, A.kills, A.cups, A.c.boss, A.c.hp, P.run.money - m0, P.skillOpen(P.SKILLS[0]), P.skillOpen(P.SKILLS[1]), P.lvl.ko > 0]; });
-  check('the blow that empties him ends him: a trophy, his health and a bounty in money, the first skill opens', JSON.stringify(kill) === JSON.stringify(['out', 1, 1, 1, -1, 5 + 180, true, false, true]), kill);
+  const kill = await st(() => { const P = __pb, o = P.lvl.boss, A = P.AR(); o.st = 'idle'; P.lvl.payFrac = 0; const m0 = P.run.money; P.bossHurt(o, 5000, { nx: 0, ny: 1 }); return [o.st, A.kills, A.cups, A.c.boss, A.c.hp, P.run.money - m0, P.skillOpen(P.SKILLS[0]), P.skillOpen(P.SKILLS[1]), P.lvl.ko > 0]; });
+  check('the blow that empties him ends him: a trophy, his health and a bounty in money, the first skill opens', JSON.stringify(kill) === JSON.stringify(['out', 1, 1, 1, -1, 2 + 180, true, false, true]), kill);
   await page.waitForTimeout(3100);
   const nx = await st(() => { const o = __pb.lvl.boss; return [o.def.name, o.hpMax, o.hp, o.ix, __pb.run.target, __pb.run.earned, __pb.lvl.objs.filter((q) => q.kind === 'boss').length]; });
-  check('the next boss walks on with his own health', JSON.stringify(nx) === JSON.stringify(['Trọng Tài Tuýt', 2700, 2700, 1, 2700, 0, 1]), nx);
+  check('the next boss walks on with his own health', JSON.stringify(nx) === JSON.stringify(['Trọng Tài Tuýt', 6800, 6800, 1, 6800, 0, 1]), nx);
 
   /* ---- skills ---- */
   await st((b) => { const P = __pb; P.lvl.boss.st = 'idle'; P.lvl.boss.moveT = 99; P.lvl.streak = 0; P.balls.push(b); }, mkBall(9100, 9, 100, 500));
@@ -307,7 +308,7 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   /* ---- winning a court ---- */
   await freeze();
   const cw = await st(() => { const P = __pb, A = P.AR(); A.c.boss = 5; A.c.hp = -1; P.startGame('boss'); const o = P.lvl.boss; o.st = 'idle'; const info = [o.def.name, o.last, o.hpMax]; P.bossHurt(o, 1e9, { nx: 0, ny: 1 }); return info.concat([A.c.won, A.cups]); });
-  check('the last boss of a court is its own boss, with far more health', cw[0] === 'Vua Sân Xi Măng' && cw[1] === true && cw[2] === 3500000 && cw[3] === 1, cw);
+  check('the last boss of a court is its own boss, with far more health', cw[0] === 'Vua Sân Xi Măng' && cw[1] === true && cw[2] === 8900000 && cw[3] === 1, cw);
   await page.waitForTimeout(3200);
   const cc = await st(() => { const A = __pb.AR(); return [document.getElementById('ovStory').classList.contains('on'), document.getElementById('stCap').textContent, document.getElementById('bStory').textContent, A.court, A.c.boss, A.c.money, A.c.gear.filter(Boolean).length, A.done.length, JSON.parse(localStorage.getItem('pinball-ty-phu-v1')).prof.arena.court]; });
   check('winning it shows the court\'s closing card; the save has already moved on to a fresh court', cc[0] && /^XONG SÂN 1/.test(cc[1]) && cc[2] === 'SANG SÂN MỚI' && cc[3] === 1 && cc[4] === 0 && cc[5] === 3000 && cc[6] === 0 && cc[7] === 1 && cc[8] === 1, cc);
@@ -316,7 +317,7 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('then the next court introduces itself', c2[0] && c2[1] === 'SÂN 2' && /trường Làng/.test(c2[2]), c2);
   await page.click('#bStory'); await page.waitForTimeout(500);
   const c3 = await st(() => { const P = __pb, A = P.AR(), o = P.lvl.boss; return [P.S.paused, o.def.name, o.hpMax, P.run.money, P.run.tiles.filter(Boolean).length, P.slotsOpen(), P.lvl.slots.length, P.courtDef().pool.length, P.ballBase(), A.tree.power, A.cups > 0, P.lvl.objs.filter((q) => q.kind === 'peg').length]; });
-  check('the new court starts over (one ball, pocket money, four slots) with everything a quarter bigger, and keeps trophies and what they bought', JSON.stringify(c3) === JSON.stringify([false, 'Thầy Giám Thị', 750, 3000, 1, 4, 10, 5, 10, 2, true, 2]), c3);
+  check('the new court starts over (one ball, pocket money, four slots) with everything a quarter bigger, and keeps trophies and what they bought', JSON.stringify(c3) === JSON.stringify([false, 'Thầy Giám Thị', 1900, 3000, 1, 4, 10, 5, 10, 2, true, 2]), c3);
   const far = await st(() => { const P = __pb; const a = P.courtDef(3), b = P.courtDef(3), c = P.courtDef(40); return [a === b, a.bosses.length, a.name, c.name, c.bosses.every((q) => q.name && q.look && q.in && q.out && q.moves.length >= 1), P.bossHp(40, 0), P.bossHp(40, 1) > P.bossHp(0, 1)]; });
   check('past the written story courts are made up, always the same ones, with full casts; each is bigger than the last and climbs faster', far[0] && far[1] === 6 && /^Giải /.test(far[2]) && /^Giải /.test(far[3]) && far[4] && far[5] > 1e6 && far[6], far);
 
@@ -330,7 +331,9 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('a missing or damaged save is put right instead of trusted', JSON.stringify(ld) === JSON.stringify([0, 2400, 0, null, ['cone', 7], 4, 0, 0, 5, 60, 2]), ld);
   /* a court saved before the numbers were made bigger: its money buys what it bought, the boss keeps his share of health */
   const old = await st(() => { const P = __pb, a = P.arenaLoad({ v: 1, court: 1, c: { boss: 2, hp: 30, money: 100, earned: 500, draws: 3, gear: [['cone', 2]], up: { ball: 1 } }, rate: 2, cups: 5, tree: { power: 2 }, kills: 8 }); const b = P.arenaLoad(JSON.parse(JSON.stringify(a))); return [a.v, a.c.money, a.c.earned, a.rate, a.c.hp, P.bossHp(1, 2), a.c.gear[0], a.c.up.ball, a.cups, a.tree.power, a.tree.combo, b.c.money, b.c.hp, b.rate]; });
-  check('a save from before the numbers grew is scaled up once and only once', JSON.stringify(old) === JSON.stringify([2, 5000, 25000, 100, 1545, 17000, ['cone', 2], 1, 5, 2, 0, 5000, 1545, 100]), old);
+  check('a save from before the numbers grew is scaled up once and only once', JSON.stringify(old) === JSON.stringify([3, 5000, 25000, 100, 3909, 43000, ['cone', 2], 1, 5, 2, 0, 5000, 3909, 100]), old);
+  const v2 = await st(() => { const a = __pb.arenaLoad({ v: 2, court: 0, c: { boss: 1, hp: 1000, money: 500, earned: 900 }, rate: 7 }); return [a.v, a.c.hp, a.c.money, a.c.earned, a.rate]; });
+  check('and one from before bosses were given more health keeps its money, with the boss as far gone as he was', JSON.stringify(v2) === JSON.stringify([3, 2500, 500, 900, 7]), v2);
 
   /* ---- someone who knew the mode before the fight was reworked ---- */
   await st(() => { __pb.goMenu(); const A = __pb.S.prof.arena; delete A.flags.v2; delete A.flags.tapped; A.seen = Date.now(); __pb.saveBest(); });
@@ -361,6 +364,44 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   await page.waitForTimeout(9000);
   const run9 = await st(() => { const P = __pb; return [P.lvl.dmg > 0, P.run.money > 1e7 - 1e6, P.lvl.hitsB >= 3 && P.lvl.touches >= 1, P.balls.length >= 1 || P.run.tiles.some((t) => t && t.st === 'cool'), P.AR().rate >= 0]; });
   check('nine seconds of a full court: balls fly, the boss is hurt, nothing breaks', run9.every(Boolean), run9);
+
+  /* ---- the automatic flippers do not let a ball go that they could have had ----
+     The table is stepped by hand here: a ball is dropped, with the net put away, and what becomes of it is watched. */
+  const bot = await st(() => {
+    const P = __pb, S = P.S, keep = [S.paused, S.fxOn, S.sim];
+    S.paused = true; S.fxOn = false; S.sim = true;
+    for (const t of P.run.tiles) if (t) { t.st = 'cool'; t.cool = t.coolMax = 99999; }
+    const mk = (x, y, vx, vy) => ({ id: 7000 + Math.floor(Math.random() * 1e6), x, y, vx, vy, r: 14, v: 10, type: 'norm', tile: 0, clone: true, rot: 0, pop: 0, age: 1, hits: 0, launch: false, noFlip: false, saveT: 0, ghost: false, dunkCd: 0, dunks: 0, bombN: 0, trail: [], flight: 0, cannon: 0, held: null, stuckT: 0, ax: 0, ay: 0, dead: false, base: 10, tier: 0, clashCd: 0, portCd: 0, life: 0 });
+    const trial = (x, y, vx, vy) => {
+      P.balls.length = 0; P.lvl.netCd = 999;
+      for (const f of P.flips) { f.auto = 0; f.botCd = 0; f.botDelay = 0; f.press = 0; }
+      for (let k = 0; k < 60; k++) P.tick(P.STEP);
+      const b = mk(x, y, vx, vy); P.balls.push(b);
+      let low = false;
+      for (let i = 0; i < 100; i++) {
+        for (let k = 0; k < 4; k++) P.tick(P.STEP);
+        P.updateGame(4 * P.STEP, 4 * P.STEP);
+        if (b.dead || b.y > 660) return 0;
+        if (b.y > 540) low = true;
+        if (low && b.y < 470 && b.vy < 0) return 1;
+      }
+      return b.dead ? 0 : 1;
+    };
+    let mid = 0, mn = 0, on = 0, n = 0;
+    for (let x = 196; x <= 224; x += 2) for (const v of [260, 480, 700, 880]) { mid += trial(x, 470 + Math.random() * 16, (Math.random() - 0.5) * 40, v); mn++; }
+    for (let r = 0; r < 80; r++) { const side = r % 2 ? 1 : -1; on += trial(210 + side * (30 + Math.random() * 62), 440 + Math.random() * 40, (Math.random() - 0.5) * 200, 150 + Math.random() * 600); n++; }
+    /* the same drops with the player in charge and no finger on the screen: the middle is simply open */
+    P.setHand(true, true);
+    let hand = 0, hn = 0;
+    for (let x = 204; x <= 216; x += 4) for (const v of [300, 700]) { hand += trial(x, 470, 0, v); hn++; }
+    P.setHand(false, true);
+    P.balls.length = 0; P.lvl.netCd = 0;
+    S.paused = keep[0]; S.fxOn = keep[1]; S.sim = keep[2];
+    return [mid, mn, on, n, hand, hn, P.run.m.auto];
+  });
+  check('on automatic, a ball that comes straight down between the flippers is batted back up', bot[0] >= bot[1] * 0.95 && bot[1] === 60, bot);
+  check('and a ball that lands on a flipper is always flipped away', bot[2] >= bot[3] * 0.97, bot);
+  check('with the player in charge nothing of the kind happens by itself', bot[4] === 0 && bot[5] === 8 && bot[6] === true, bot);
 
   console.log(log.join('\n'));
   console.log(fails ? fails + ' FAILED' : 'all ' + log.length + ' passed');

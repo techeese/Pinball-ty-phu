@@ -10,7 +10,7 @@ function blankCourt(ix) { return { boss: 0, hp: -1, money: Math.round(AE.cash0 *
 /* the size of a court's money: its bosses' health, its pocket money and its prices are all counted in it */
 function cu(ix) { return AE.u * Math.pow(AE.uC, ix === undefined ? AR().court : ix); }
 let gearSeq = 1;
-function blankArena() { return { v: 2, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
+function blankArena() { return { v: 3, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
 /* a save is trusted only as far as its shape goes */
 function arenaLoad(p) {
   const A = blankArena();
@@ -31,7 +31,7 @@ function arenaLoad(p) {
     const n = cd.bosses.length, old = nice(15 * Math.pow(4 * Math.pow(1.18, A.court), A.c.boss) * (A.c.boss === n - 1 ? 3.2 : 1));
     A.c.money *= cu(A.court); A.c.earned *= cu(A.court); A.rate *= cu(A.court);
     if (A.c.hp > 0) A.c.hp = Math.max(1, Math.round(Math.min(1, A.c.hp / old) * bossHp(A.court, A.c.boss)));
-  }
+  } else if (p.v === 2 && A.c.hp > 0) A.c.hp = Math.round(A.c.hp * 2.5);    /* bosses were given 2.5 times the health: one half beaten stays half beaten */
   for (const u of AUPS) A.c.up[u.id] = Math.min(u.max, Math.floor(num(obj(c.up)[u.id], 0)));
   if (Array.isArray(c.gear)) for (let i = 0; i < cd.slots.length; i++) { const g = c.gear[i]; A.c.gear[i] = Array.isArray(g) && GEAR[g[0]] ? [g[0], clamp(g[1] | 0, 1, GEAR_MAX)] : null; }
   return A;
@@ -137,7 +137,7 @@ function buildArena() {
   lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
     miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
     slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0,
-    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null };
+    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null, payFrac: 0 };
   for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
   for (let i = 0; i < cd.slots.length; i++) {
     const g = A.c.gear[i];
@@ -414,7 +414,11 @@ function bossHurt(o, v, h) {
     S.hpBump = 1; S.hpHold = 0.32;
   }
   Sfx.punch(lvl.streak, crit, tap, guard);
-  arenaPay(dmg * AE.pay, o.x, o.y, crit || frac > 0.05, tap);
+  /* money is a share of the damage: what does not make a whole coin is carried to the next blow, so small taps still pay */
+  lvl.payFrac += dmg * AE.pay;
+  const coins = Math.floor(lvl.payFrac + 1e-9);
+  lvl.payFrac -= coins;
+  arenaPay(coins, o.x, o.y, crit || frac > 0.05, tap);
   if (kill) { bossDown(o, clutch); return dmg; }
   if (guard) { o.guard -= crit ? 2 : 1; o.gflash = 1; if (o.guard <= 0) guardBreak(o); }
   else if (o.st === 'tele' && ++o.cut >= cutNeed(o)) cutMove(o);
@@ -455,7 +459,7 @@ function arenaFever() {
   flash(PUNCH, 0.4); Sfx.fever();
 }
 function bossDown(o, clutch) {
-  const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty);
+  const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty * AE.pay);
   o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x; o.stun = 0; o.guard = 0;
   for (const b of balls) if (b.fl) flurryEnd(b);
   A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;

@@ -332,7 +332,7 @@ div.sg{cursor:default}
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
       <h3>Chế độ Đấu Trùm</h3>
-      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
+      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>
       <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc. Dưới tay gạt có <b>lưới</b>: nó cứu một quả bóng rơi rồi 20 giây sau mới hồi lại.</p>
       <p><b>Gõ lên sân</b> để ném bồi vào trùm: mỗi cú gõ là một đòn bằng một phần năm quả bóng lớn nhất. Không gõ cũng thắng, gõ thì nhanh hơn.</p>
       <p><b>Liên hoàn:</b> các đòn nối nhau trong 2,5 giây thì mỗi đòn mạnh thêm 2%, tới gấp đôi. <b>Chí mạng:</b> cứ mười đòn có một đòn mạnh gấp 2,5. Đòn nào cũng làm đầy vạch lửa dưới thanh máu; đầy vạch là <b>BỐC LỬA</b>, 8 giây mọi thứ gấp đôi.</p>
@@ -1239,6 +1239,10 @@ function scanLead(dt) {
 
 /* ---------- per-frame game update ---------- */
 const AUTO_SK = { react: 0.93, delay: 0.03 }, DEMO_SK = { react: 1, delay: 0.02 };
+/* Đấu Trùm: a lost ball costs everything it had grown to, so its automatic flippers are not allowed the off moments the
+   others have. They react every time, are ready again at once for the next ball, wait for a rolling ball to reach the
+   strong part of the flipper, and swing both tips at a ball that comes straight down the middle */
+const ARENA_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 };
 function updateGame(dt, rdt) {
   for (let i = pend.length - 1; i >= 0; i--) {
     const p = pend[i];
@@ -1278,7 +1282,7 @@ function updateGame(dt, rdt) {
     S.prof.st.time = (S.prof.st.time || 0) + dt;
     if (joy() && balls.length >= 8) award('crowd');
   }
-  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? AUTO_SK : null);
+  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? (arena() ? ARENA_SK : AUTO_SK) : null);
   if (sk) botThink(dt, sk);
   if (joy() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);
@@ -1303,7 +1307,7 @@ function botThink(dt, sk) {
     if (f.botCd > 0) { f.botCd -= dt; continue; }
     if (f.botDelay > 0) {
       f.botDelay -= dt;
-      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = 0.2; }
+      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; }
       continue;
     }
     const dx = f.side * c * f.len, dy = s * f.len;
@@ -1313,11 +1317,28 @@ function botThink(dt, sk) {
       const t = ((b.x - f.px) * dx + (b.y - f.py) * dy) / (f.len * f.len);
       if (t < 0.14 || t > 1.04) continue;
       const cx = f.px + dx * t, cy = f.py + dy * t;
-      if (b.y < cy && Math.hypot(b.x - cx, b.y - cy) < b.r + 15 && b.vy > -140) { want = true; break; }
+      if (!(b.y < cy && Math.hypot(b.x - cx, b.y - cy) < b.r + 15 && b.vy > -140)) continue;
+      /* a ball that is only rolling down the flipper is left to roll until it is far enough out to be thrown hard */
+      if (sk.roll && t < sk.roll && b.vx * b.vx + b.vy * b.vy < 190 * 190 && (b.vx * dx + b.vy * dy) > 0) continue;
+      want = true; break;
     }
     if (want) {
       if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else f.botCd = 0.4;
     }
+  }
+  if (sk.mid) botMiddle();
+}
+/* a ball falling between the two flippers is out of reach while they rest; swung together, the tips close the gap for
+   an instant. The swing is started so that they are level just as the ball comes past */
+function botMiddle() {
+  const T = FL.rest / FL.wUp, half = (FL.rx - FL.lx) / 2 - FL.len * Math.cos(FL.rest) + 4;
+  if (flips[0].auto > 0 || flips[1].auto > 0 || flips[0].down || flips[1].down) return;
+  for (const b of balls) {
+    if (b.launch || b.noFlip || b.held || b.vy < 80 || Math.abs(b.x - FW / 2) > half) continue;
+    const y = b.y + b.vy * T;
+    if (y < FL.y - 8 || b.y > FL.y + 12) continue;
+    for (const f of flips) { f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0; }
+    return;
   }
 }
 /* joy mode: every number in the tray goes onto the table by itself */
@@ -2789,11 +2810,14 @@ const ATREE = [
 const AE = {
   /* A boss's health is hp0 * k^i (in the court's money, see `u`), the court's own boss hpLast times that. k is hpK on the
      first court and hpKc times bigger on each one after, which is what makes a later court longer */
-  hp0: 15, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
+  hp0: 37.5, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
   /* `u` is the size of the court's money: health, pocket money and every price above are counted in it. A ball starts at
      base0, so u sets how many touches a boss takes */
   u: 40, uC: 1.25, base0: 10,                         /* every court's money is uC times the size of the one before */
-  pay: 1, bounty: 0.3,                                /* money for each point of damage; beating a boss pays this share of his health on top */
+  /* money for each point of damage; beating a boss pays this share of his health on top (in money, so times pay as well).
+     hp0 and pay move together: when balls stopped being lost so often, bosses got 2.5 times the health and each point of
+     it 0.4 of the money, so a boss is worth what he was */
+  pay: 0.4, bounty: 0.3,
   draw0: 24, drawR: 1.3,                              /* the price ladder of drawing gear */
   baseR: 1.5,                                         /* what one "Bơm căng" does to the ball's own number */
   awayK: 0.5, awayH: 2, cupH: 1,                      /* time away: half the measured rate, for up to awayH hours; a finished court sends cupH trophies an hour */
@@ -2919,7 +2943,7 @@ function blankCourt(ix) { return { boss: 0, hp: -1, money: Math.round(AE.cash0 *
 /* the size of a court's money: its bosses' health, its pocket money and its prices are all counted in it */
 function cu(ix) { return AE.u * Math.pow(AE.uC, ix === undefined ? AR().court : ix); }
 let gearSeq = 1;
-function blankArena() { return { v: 2, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
+function blankArena() { return { v: 3, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
 /* a save is trusted only as far as its shape goes */
 function arenaLoad(p) {
   const A = blankArena();
@@ -2940,7 +2964,7 @@ function arenaLoad(p) {
     const n = cd.bosses.length, old = nice(15 * Math.pow(4 * Math.pow(1.18, A.court), A.c.boss) * (A.c.boss === n - 1 ? 3.2 : 1));
     A.c.money *= cu(A.court); A.c.earned *= cu(A.court); A.rate *= cu(A.court);
     if (A.c.hp > 0) A.c.hp = Math.max(1, Math.round(Math.min(1, A.c.hp / old) * bossHp(A.court, A.c.boss)));
-  }
+  } else if (p.v === 2 && A.c.hp > 0) A.c.hp = Math.round(A.c.hp * 2.5);    /* bosses were given 2.5 times the health: one half beaten stays half beaten */
   for (const u of AUPS) A.c.up[u.id] = Math.min(u.max, Math.floor(num(obj(c.up)[u.id], 0)));
   if (Array.isArray(c.gear)) for (let i = 0; i < cd.slots.length; i++) { const g = c.gear[i]; A.c.gear[i] = Array.isArray(g) && GEAR[g[0]] ? [g[0], clamp(g[1] | 0, 1, GEAR_MAX)] : null; }
   return A;
@@ -3046,7 +3070,7 @@ function buildArena() {
   lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
     miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
     slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0,
-    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null };
+    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null, payFrac: 0 };
   for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
   for (let i = 0; i < cd.slots.length; i++) {
     const g = A.c.gear[i];
@@ -3323,7 +3347,11 @@ function bossHurt(o, v, h) {
     S.hpBump = 1; S.hpHold = 0.32;
   }
   Sfx.punch(lvl.streak, crit, tap, guard);
-  arenaPay(dmg * AE.pay, o.x, o.y, crit || frac > 0.05, tap);
+  /* money is a share of the damage: what does not make a whole coin is carried to the next blow, so small taps still pay */
+  lvl.payFrac += dmg * AE.pay;
+  const coins = Math.floor(lvl.payFrac + 1e-9);
+  lvl.payFrac -= coins;
+  arenaPay(coins, o.x, o.y, crit || frac > 0.05, tap);
   if (kill) { bossDown(o, clutch); return dmg; }
   if (guard) { o.guard -= crit ? 2 : 1; o.gflash = 1; if (o.guard <= 0) guardBreak(o); }
   else if (o.st === 'tele' && ++o.cut >= cutNeed(o)) cutMove(o);
@@ -3364,7 +3392,7 @@ function arenaFever() {
   flash(PUNCH, 0.4); Sfx.fever();
 }
 function bossDown(o, clutch) {
-  const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty);
+  const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty * AE.pay);
   o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x; o.stun = 0; o.guard = 0;
   for (const b of balls) if (b.fl) flurryEnd(b);
   A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;
