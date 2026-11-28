@@ -165,8 +165,9 @@ function startLevel(L) {
   run.timeMax = ECON.time + run.m.timeAdd; run.timeLeft = run.timeMax; run.clockOn = false; run.lastSec = -1;
   run.combo = 0; run.comboT = 0;
   if (!first) for (const t of run.tiles) if (t) { t.v *= ECON.INFL; t.st = 'ready'; t.cool = 0; t.pop = 1; }
-  for (let i = 0; i < run.m.free; i++) addTile(buyVal());
   balls.length = 0; pend.length = 0;
+  lvl = null; S.gift = null;
+  for (let i = 0; i < run.m.free; i++) giftTile();
   for (const f of flips) { f.press = 0; f.auto = 0; }
   buildLevel(L);
   lvl.t0 = run.time;
@@ -183,9 +184,13 @@ function startLevel(L) {
     if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
     else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
     onLevel(L);
+    /* a free number that found the tray full: say where it went */
+    const G = S.gift;
+    if (G && (G.fuse || G.cash) && !S.sim) popup(FW / 2, FH - 44, 'QUÀ ĐẦU MÀN' + (G.fuse ? ': gộp vào khay' : '') + (G.cash ? (G.fuse ? ' và' : ':') + ' +$' + fmt(G.cash) : ''), SUN, 14, 2.4);
     if (lvl.boss) lvBossIntro();
     /* the first time a card's bumper found no room in the upper table and was folded into another */
-    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say(joy() ? 'Bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn. Bumper gộp có viền chồng' : 'Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    else if (live() && lvl.pegStacked && !(S.prof.tut.pegStack >= 1)) { learnt('pegStack'); say('Hết chỗ cho chốt mới: chúng gộp vào chốt có sẵn. Chốt có số là chốt tính nhiều lần', 5.5, true); }
     /* the little gauge in the top bar: what it is, and once there is a record to measure against, what its gold means */
     else if (live() && L >= 3 && run.ballPb > 0 && !(S.prof.tut.chip2 >= 1)) { learnt('chip2'); learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Nền vàng đầy dần khi nó tiến gần kỷ lục của bạn', 6, true); }
     else if (live() && L >= 3 && !(run.ballPb > 0) && !(S.prof.tut.chip >= 1)) { learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Từ lượt sau, nền vàng cho biết nó đã gần kỷ lục chưa', 6, true); }
@@ -200,6 +205,26 @@ function addTile(v, type) {
   const t = { id: run.nid++, v, type: type || 'norm', st: 'ready', cool: 0, coolMax: 1, pop: 1, shk: 0 };
   run.tiles[i] = t;
   return t;
+}
+/* The free number a card gives at the start of every level. With a full tray it used to be lost, which made the card
+   worth nothing for most of a long run. Now it goes into a number equal to it, as a bought one would; in the joy mode
+   into the smallest number in the tray; and where the timed mode has no equal number, the player is paid what the
+   number would have cost. S.gift keeps what was given, for the level's opening to say so */
+function giftTile() {
+  const v = buyVal(), G = S.gift || (S.gift = { n: 0, slot: 0, fuse: 0, cash: 0 });
+  G.n++;
+  if (addTile(v)) { G.slot++; return 'slot'; }
+  let host = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v === v) { host = i; break; } }
+  if (host < 0 && joy()) host = smallestTile();
+  if (host >= 0) {
+    const t = run.tiles[host];
+    t.v += v; t.pop = 1; G.fuse++;
+    return 'fuse';
+  }
+  const cash = buyBase();
+  run.money += cash; G.cash += cash;
+  return 'cash';
 }
 /* what the tray itself can show: every slot of the widest tray taken, four numbers alike */
 function trayFeats() {

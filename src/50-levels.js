@@ -71,31 +71,53 @@ function needGap(a, b) {
    then counts for both. Pieces a ball passes through (spinner, copy gate, cannon) may stand anywhere, as before. */
 const OPEN_Y = 340;
 function openRule() { return !!run && run.mode === 'normal' && !S.noOpen; }
-/* fold one more bumper of this kind into one on the table: a "+" counts one more time, a "×" multiplies by 0.1 more.
-   The weakest takes it, and of equals the one standing highest */
-function stackObj(kind) {
+/* fold one more piece of this kind into one on the table: a "+" bumper or a peg counts one more time, a "×" multiplies
+   by 0.1 more. The weakest takes it, and of equals the one standing highest. A bumper takes so many and no more (a "+"
+   counts up to 4 times, a "×" goes up to 1.5) unless `any` is set, which is for when there is nowhere else left at all:
+   a card the player took must never come to nothing. Pegs have no such limit */
+function stackObj(kind, any) {
+  const byK = kind !== 'mul';
   let best = null;
   for (const o of lvl.objs) {
     if (o.kind !== kind || o.off) continue;
-    if (kind === 'add' ? o.k >= 4 : kind === 'mul' ? o.m >= 1.5 - 1e-9 : true) continue;
-    const key = kind === 'add' ? o.k : o.m;
-    if (!best || key < (kind === 'add' ? best.k : best.m) - 1e-9 || (Math.abs(key - (kind === 'add' ? best.k : best.m)) < 1e-9 && o.y0 < best.y0)) best = o;
+    if (!any && (kind === 'add' ? o.k >= 4 : kind === 'mul' ? o.m >= 1.5 - 1e-9 : false)) continue;
+    const key = byK ? o.k : o.m, bk = best ? (byK ? best.k : best.m) : 0;
+    if (!best || key < bk - 1e-9 || (Math.abs(key - bk) < 1e-9 && o.y0 < best.y0)) best = o;
   }
   if (!best) return null;
-  if (kind === 'add') {
+  if (byK) {
     best.k++;
-    /* a bigger number is a bigger bumper, where there is room for it to grow */
-    const r = best.k >= 3 ? 26 : best.k >= 2 ? 23 : 19;
+    /* a bigger number is a bigger piece, where there is room for it to grow */
+    const r = kind === 'peg' ? Math.min(10, 4.5 + 1.5 * best.k) : best.k >= 3 ? 26 : best.k >= 2 ? 23 : 19;
     if (r > best.r && !best.mv) {
       const i = lvl.objs.indexOf(best);
       lvl.objs.splice(i, 1);
-      if (slackAt(best.x0, best.y0, r, 'add', 2) >= 0) best.r = r;
+      /* (in the timed mode a piece of the upper table does not grow down across the line that keeps the lower table open) */
+      if (slackAt(best.x0, best.y0, r, kind, 2, openRule() && best.y0 + best.r <= OPEN_Y ? 1 : 0) >= 0) best.r = r;
       lvl.objs.splice(i, 0, best);
     }
   } else best.m = +(best.m + 0.1).toFixed(2);
   best.stack = (best.stack || 0) + 1;
-  lvl.stacked = (lvl.stacked || 0) + 1;
+  if (kind === 'peg') lvl.pegStacked = (lvl.pegStacked || 0) + 1; else lvl.stacked = (lvl.stacked || 0) + 1;
   return best;
+}
+/* a peg with no room of its own goes into a peg that is standing. Should none stand and none fit anywhere on the table
+   (it has not happened on any table laid in the tests), three such pegs are worth one more count of a "+" bumper:
+   a peg gives about a third of what a bumper does */
+function stackPeg() {
+  const host = stackObj('peg');
+  if (host) return host;
+  lvl.pegOwed = (lvl.pegOwed || 0) + 1;
+  if (lvl.pegOwed < 3) return null;
+  const b = stackObj('add', true);
+  if (b) lvl.pegOwed -= 3;
+  return b;
+}
+/* when a table is laid: pegs that came before any peg stood go into the pegs that stand now, and a last one or two
+   that could go nowhere are rounded to a count of a "+" bumper */
+function settlePegs() {
+  while (lvl.pegOwed > 0 && stackObj('peg')) lvl.pegOwed--;
+  while (lvl.pegOwed >= 2 && stackObj('add', true)) lvl.pegOwed = Math.max(0, lvl.pegOwed - 3);
 }
 /* room to spare for a piece of this kind at (x, y); below zero means it does not fit.
    level 0 keeps the lanes above the flippers open, 1 gives those up, 2 only checks what could trap a ball.
@@ -135,18 +157,20 @@ function findSpot(o, rng, level, open) {
   }
   return best;
 }
-/* drop a piece somewhere it fits; an upgrade the player chose may push a plain peg off the table to make room */
-function placeObj(kind, rng, opt) {
+/* drop a piece somewhere it fits; an upgrade the player chose may push a plain peg off the table to make room.
+   A bumper or a peg that fits nowhere is folded into one that stands, so that it still counts (`strict` leaves it out
+   instead: the joy table's first laying asks for that, to lay the table again with the player's pieces first) */
+function placeObj(kind, rng, opt, strict) {
   const o = mkObj(kind, 0, 0, opt);
   if (kind === 'bar') o.ang = (rng() < 0.5 ? -1 : 1) * (0.5 + rng() * 0.45);
   else if (kind === 'rotor') o.w = (rng() < 0.5 ? -1 : 1) * 2.6;
   let spot = null;
   if (openRule() && !isSensor(kind)) {
-    /* the timed mode: the upper table or nothing. A bumper that finds no room there is folded into one that is standing;
-       a peg is simply left out; a piggy bank squeezes in closer before it gives up and goes where it used to */
+    /* the timed mode: the upper table or nothing. A bumper or a peg that finds no room there is folded into one that is
+       standing; a piggy bank squeezes in closer before it gives up and goes where it used to. (Should no peg stand
+       anywhere, the first one goes wherever it fits, lower table or not, and carries the rest) */
     spot = findSpot(o, rng, 0, 2);
-    if (!spot && (kind === 'add' || kind === 'mul')) { const host = stackObj(kind); if (host) return host; }
-    if (!spot && kind === 'peg') return null;
+    if (!spot && (kind === 'add' || kind === 'mul' || kind === 'peg')) { const host = stackObj(kind); if (host) return host; }
     if (!spot) spot = findSpot(o, rng, 0, 1);
   }
   if (!spot) spot = findSpot(o, rng, 0) || findSpot(o, rng, 1);
@@ -157,7 +181,7 @@ function placeObj(kind, rng, opt) {
     lvl.objs.splice(pi, 1);
     spot = findSpot(o, rng, 1);
   }
-  if (!spot) return null;
+  if (!spot) return strict ? null : kind === 'add' || kind === 'mul' ? stackObj(kind) || stackObj(kind, true) : kind === 'peg' ? stackPeg() : null;
   o.x = o.x0 = Math.round(spot[0]); o.y = o.y0 = Math.round(spot[1]);
   lvl.objs.push(o);
   return o;
@@ -298,7 +322,7 @@ function buildLevel(L, crowded) {
   const rotor = jm && L >= 2;
   if (rotor && !crowded) joyRotor(jr);
   const extra = run.m.extra.slice().sort((a, b) => EXTRA_ORDER.indexOf(a) - EXTRA_ORDER.indexOf(b));
-  for (const k of extra) if (!placeObj(k, rng)) lvl.miss.push(k);
+  for (const k of extra) if (!placeObj(k, rng, undefined, rotor && !crowded)) lvl.miss.push(k);
   if (rotor && !crowded && lvl.miss.length) return buildLevel(L, true);
   if (rotor && !lvl.objs.some((o) => o.kind === 'rotor') && !joyRotor(jr)) lvl.miss.push('rotor');
   for (let i = 0; i < Math.min(2, cyc); i++) placeObj('add', rng);
@@ -311,6 +335,7 @@ function buildLevel(L, crowded) {
   }
   for (const d of def.objs) if (d[0] === 'peg') fixed(d);
   for (let i = 0; i < Math.min(4, cyc * 2) + run.m.pegs * 5; i++) placeObj('peg', rng);
+  settlePegs();
   if (jm && L >= 3 && !placePortals(jr)) lvl.miss.push('portal');
   for (const o of lvl.objs) labelObj(o);
   updateObjs(0);

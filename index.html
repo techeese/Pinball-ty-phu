@@ -358,7 +358,8 @@ div.sg{cursor:default}
       <h3>Tăng số, lấy tiền</h3>
       <p>Bumper vàng cộng vào bóng. Bumper xanh nhân số lên rồi nghỉ 3 giây.</p>
       <p><b>Gạt mạnh</b> thì bóng bay vọt lên qua đầu mọi thứ: lướt qua bumper hay chốt nào là ăn điểm của nó, tới khi chậm lại gần đỉnh mới rơi xuống và nảy như thường. Vì thế bàn nhiều đồ không chắn đường bóng lên.</p>
-      <p>Bumper, heo đất và chốt bạn thêm bằng thẻ chỉ đứng ở nửa trên bàn. Khi chỗ đó đã kín, bumper mới gộp vào một bumper có sẵn: bumper cộng tính thêm 1 lần, bumper nhân tăng thêm 0.1.</p>
+      <p>Bumper, heo đất và chốt bạn thêm bằng thẻ chỉ đứng ở nửa trên bàn. Khi chỗ đó đã kín, món mới gộp vào một món có sẵn: bumper cộng và chốt tính thêm 1 lần, bumper nhân tăng thêm 0.1. Bumper gộp đứng trên một chồng đĩa, chốt gộp màu vàng và ghi số lần tính. Vì vậy thẻ nào lấy thêm cũng có tác dụng, kể cả khi bàn đã chật.</p>
+      <p>Dưới mỗi thẻ có ghi bạn đang có mấy cái và lấy được tối đa mấy cái (ví dụ «đang có 1/3»); «cộng dồn» nghĩa là lấy bao nhiêu lần cũng được.</p>
       <p>Vào rổ: nhận tiền bằng số trên bóng, rồi bóng lớn thêm 20% và chơi tiếp. Trúng bảng rổ thì bóng rơi thẳng vào rổ.</p>
       <p>Bóng rơi xuống hố sẽ về khay sau vài giây với số ban đầu. Lưới xanh dưới tay gạt cứu 1 quả rồi phải hồi.</p>
       <p>Đầy thanh hồng là Fever: mọi thứ nhân đôi trong 7 giây.</p>
@@ -828,8 +829,9 @@ function startLevel(L) {
   run.timeMax = ECON.time + run.m.timeAdd; run.timeLeft = run.timeMax; run.clockOn = false; run.lastSec = -1;
   run.combo = 0; run.comboT = 0;
   if (!first) for (const t of run.tiles) if (t) { t.v *= ECON.INFL; t.st = 'ready'; t.cool = 0; t.pop = 1; }
-  for (let i = 0; i < run.m.free; i++) addTile(buyVal());
   balls.length = 0; pend.length = 0;
+  lvl = null; S.gift = null;
+  for (let i = 0; i < run.m.free; i++) giftTile();
   for (const f of flips) { f.press = 0; f.auto = 0; }
   buildLevel(L);
   lvl.t0 = run.time;
@@ -846,9 +848,13 @@ function startLevel(L) {
     if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
     else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
     onLevel(L);
+    /* a free number that found the tray full: say where it went */
+    const G = S.gift;
+    if (G && (G.fuse || G.cash) && !S.sim) popup(FW / 2, FH - 44, 'QUÀ ĐẦU MÀN' + (G.fuse ? ': gộp vào khay' : '') + (G.cash ? (G.fuse ? ' và' : ':') + ' +$' + fmt(G.cash) : ''), SUN, 14, 2.4);
     if (lvl.boss) lvBossIntro();
     /* the first time a card's bumper found no room in the upper table and was folded into another */
-    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say(joy() ? 'Bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn. Bumper gộp có viền chồng' : 'Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    else if (live() && lvl.pegStacked && !(S.prof.tut.pegStack >= 1)) { learnt('pegStack'); say('Hết chỗ cho chốt mới: chúng gộp vào chốt có sẵn. Chốt có số là chốt tính nhiều lần', 5.5, true); }
     /* the little gauge in the top bar: what it is, and once there is a record to measure against, what its gold means */
     else if (live() && L >= 3 && run.ballPb > 0 && !(S.prof.tut.chip2 >= 1)) { learnt('chip2'); learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Nền vàng đầy dần khi nó tiến gần kỷ lục của bạn', 6, true); }
     else if (live() && L >= 3 && !(run.ballPb > 0) && !(S.prof.tut.chip >= 1)) { learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Từ lượt sau, nền vàng cho biết nó đã gần kỷ lục chưa', 6, true); }
@@ -863,6 +869,26 @@ function addTile(v, type) {
   const t = { id: run.nid++, v, type: type || 'norm', st: 'ready', cool: 0, coolMax: 1, pop: 1, shk: 0 };
   run.tiles[i] = t;
   return t;
+}
+/* The free number a card gives at the start of every level. With a full tray it used to be lost, which made the card
+   worth nothing for most of a long run. Now it goes into a number equal to it, as a bought one would; in the joy mode
+   into the smallest number in the tray; and where the timed mode has no equal number, the player is paid what the
+   number would have cost. S.gift keeps what was given, for the level's opening to say so */
+function giftTile() {
+  const v = buyVal(), G = S.gift || (S.gift = { n: 0, slot: 0, fuse: 0, cash: 0 });
+  G.n++;
+  if (addTile(v)) { G.slot++; return 'slot'; }
+  let host = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v === v) { host = i; break; } }
+  if (host < 0 && joy()) host = smallestTile();
+  if (host >= 0) {
+    const t = run.tiles[host];
+    t.v += v; t.pop = 1; G.fuse++;
+    return 'fuse';
+  }
+  const cash = buyBase();
+  run.money += cash; G.cash += cash;
+  return 'cash';
 }
 /* what the tray itself can show: every slot of the widest tray taken, four numbers alike */
 function trayFeats() {
@@ -1918,7 +1944,7 @@ function triggerObj(o, b, primary) {
   if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
-    case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
+    case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34 * o.k), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
     case 'mul':
       /* joy: a crowded table must not mean fewer multiplications each, so the rest gets shorter as balls are added */
       if (o.cd <= 0) { gainMul(b, o.m + run.m.mulBonus, o.x, o.y - o.r - 6); o.cd = o.cdMax = joy() ? (MUL_CD * 3) / Math.max(3, balls.length) : bonus() ? bonCd(BON.mulCd) : MUL_CD; comboHit(2); Sfx.mul(); }
@@ -2305,31 +2331,53 @@ function needGap(a, b) {
    then counts for both. Pieces a ball passes through (spinner, copy gate, cannon) may stand anywhere, as before. */
 const OPEN_Y = 340;
 function openRule() { return !!run && run.mode === 'normal' && !S.noOpen; }
-/* fold one more bumper of this kind into one on the table: a "+" counts one more time, a "×" multiplies by 0.1 more.
-   The weakest takes it, and of equals the one standing highest */
-function stackObj(kind) {
+/* fold one more piece of this kind into one on the table: a "+" bumper or a peg counts one more time, a "×" multiplies
+   by 0.1 more. The weakest takes it, and of equals the one standing highest. A bumper takes so many and no more (a "+"
+   counts up to 4 times, a "×" goes up to 1.5) unless `any` is set, which is for when there is nowhere else left at all:
+   a card the player took must never come to nothing. Pegs have no such limit */
+function stackObj(kind, any) {
+  const byK = kind !== 'mul';
   let best = null;
   for (const o of lvl.objs) {
     if (o.kind !== kind || o.off) continue;
-    if (kind === 'add' ? o.k >= 4 : kind === 'mul' ? o.m >= 1.5 - 1e-9 : true) continue;
-    const key = kind === 'add' ? o.k : o.m;
-    if (!best || key < (kind === 'add' ? best.k : best.m) - 1e-9 || (Math.abs(key - (kind === 'add' ? best.k : best.m)) < 1e-9 && o.y0 < best.y0)) best = o;
+    if (!any && (kind === 'add' ? o.k >= 4 : kind === 'mul' ? o.m >= 1.5 - 1e-9 : false)) continue;
+    const key = byK ? o.k : o.m, bk = best ? (byK ? best.k : best.m) : 0;
+    if (!best || key < bk - 1e-9 || (Math.abs(key - bk) < 1e-9 && o.y0 < best.y0)) best = o;
   }
   if (!best) return null;
-  if (kind === 'add') {
+  if (byK) {
     best.k++;
-    /* a bigger number is a bigger bumper, where there is room for it to grow */
-    const r = best.k >= 3 ? 26 : best.k >= 2 ? 23 : 19;
+    /* a bigger number is a bigger piece, where there is room for it to grow */
+    const r = kind === 'peg' ? Math.min(10, 4.5 + 1.5 * best.k) : best.k >= 3 ? 26 : best.k >= 2 ? 23 : 19;
     if (r > best.r && !best.mv) {
       const i = lvl.objs.indexOf(best);
       lvl.objs.splice(i, 1);
-      if (slackAt(best.x0, best.y0, r, 'add', 2) >= 0) best.r = r;
+      /* (in the timed mode a piece of the upper table does not grow down across the line that keeps the lower table open) */
+      if (slackAt(best.x0, best.y0, r, kind, 2, openRule() && best.y0 + best.r <= OPEN_Y ? 1 : 0) >= 0) best.r = r;
       lvl.objs.splice(i, 0, best);
     }
   } else best.m = +(best.m + 0.1).toFixed(2);
   best.stack = (best.stack || 0) + 1;
-  lvl.stacked = (lvl.stacked || 0) + 1;
+  if (kind === 'peg') lvl.pegStacked = (lvl.pegStacked || 0) + 1; else lvl.stacked = (lvl.stacked || 0) + 1;
   return best;
+}
+/* a peg with no room of its own goes into a peg that is standing. Should none stand and none fit anywhere on the table
+   (it has not happened on any table laid in the tests), three such pegs are worth one more count of a "+" bumper:
+   a peg gives about a third of what a bumper does */
+function stackPeg() {
+  const host = stackObj('peg');
+  if (host) return host;
+  lvl.pegOwed = (lvl.pegOwed || 0) + 1;
+  if (lvl.pegOwed < 3) return null;
+  const b = stackObj('add', true);
+  if (b) lvl.pegOwed -= 3;
+  return b;
+}
+/* when a table is laid: pegs that came before any peg stood go into the pegs that stand now, and a last one or two
+   that could go nowhere are rounded to a count of a "+" bumper */
+function settlePegs() {
+  while (lvl.pegOwed > 0 && stackObj('peg')) lvl.pegOwed--;
+  while (lvl.pegOwed >= 2 && stackObj('add', true)) lvl.pegOwed = Math.max(0, lvl.pegOwed - 3);
 }
 /* room to spare for a piece of this kind at (x, y); below zero means it does not fit.
    level 0 keeps the lanes above the flippers open, 1 gives those up, 2 only checks what could trap a ball.
@@ -2369,18 +2417,20 @@ function findSpot(o, rng, level, open) {
   }
   return best;
 }
-/* drop a piece somewhere it fits; an upgrade the player chose may push a plain peg off the table to make room */
-function placeObj(kind, rng, opt) {
+/* drop a piece somewhere it fits; an upgrade the player chose may push a plain peg off the table to make room.
+   A bumper or a peg that fits nowhere is folded into one that stands, so that it still counts (`strict` leaves it out
+   instead: the joy table's first laying asks for that, to lay the table again with the player's pieces first) */
+function placeObj(kind, rng, opt, strict) {
   const o = mkObj(kind, 0, 0, opt);
   if (kind === 'bar') o.ang = (rng() < 0.5 ? -1 : 1) * (0.5 + rng() * 0.45);
   else if (kind === 'rotor') o.w = (rng() < 0.5 ? -1 : 1) * 2.6;
   let spot = null;
   if (openRule() && !isSensor(kind)) {
-    /* the timed mode: the upper table or nothing. A bumper that finds no room there is folded into one that is standing;
-       a peg is simply left out; a piggy bank squeezes in closer before it gives up and goes where it used to */
+    /* the timed mode: the upper table or nothing. A bumper or a peg that finds no room there is folded into one that is
+       standing; a piggy bank squeezes in closer before it gives up and goes where it used to. (Should no peg stand
+       anywhere, the first one goes wherever it fits, lower table or not, and carries the rest) */
     spot = findSpot(o, rng, 0, 2);
-    if (!spot && (kind === 'add' || kind === 'mul')) { const host = stackObj(kind); if (host) return host; }
-    if (!spot && kind === 'peg') return null;
+    if (!spot && (kind === 'add' || kind === 'mul' || kind === 'peg')) { const host = stackObj(kind); if (host) return host; }
     if (!spot) spot = findSpot(o, rng, 0, 1);
   }
   if (!spot) spot = findSpot(o, rng, 0) || findSpot(o, rng, 1);
@@ -2391,7 +2441,7 @@ function placeObj(kind, rng, opt) {
     lvl.objs.splice(pi, 1);
     spot = findSpot(o, rng, 1);
   }
-  if (!spot) return null;
+  if (!spot) return strict ? null : kind === 'add' || kind === 'mul' ? stackObj(kind) || stackObj(kind, true) : kind === 'peg' ? stackPeg() : null;
   o.x = o.x0 = Math.round(spot[0]); o.y = o.y0 = Math.round(spot[1]);
   lvl.objs.push(o);
   return o;
@@ -2532,7 +2582,7 @@ function buildLevel(L, crowded) {
   const rotor = jm && L >= 2;
   if (rotor && !crowded) joyRotor(jr);
   const extra = run.m.extra.slice().sort((a, b) => EXTRA_ORDER.indexOf(a) - EXTRA_ORDER.indexOf(b));
-  for (const k of extra) if (!placeObj(k, rng)) lvl.miss.push(k);
+  for (const k of extra) if (!placeObj(k, rng, undefined, rotor && !crowded)) lvl.miss.push(k);
   if (rotor && !crowded && lvl.miss.length) return buildLevel(L, true);
   if (rotor && !lvl.objs.some((o) => o.kind === 'rotor') && !joyRotor(jr)) lvl.miss.push('rotor');
   for (let i = 0; i < Math.min(2, cyc); i++) placeObj('add', rng);
@@ -2545,6 +2595,7 @@ function buildLevel(L, crowded) {
   }
   for (const d of def.objs) if (d[0] === 'peg') fixed(d);
   for (let i = 0; i < Math.min(4, cyc * 2) + run.m.pegs * 5; i++) placeObj('peg', rng);
+  settlePegs();
   if (jm && L >= 3 && !placePortals(jr)) lvl.miss.push('portal');
   for (const o of lvl.objs) labelObj(o);
   updateObjs(0);
@@ -2594,13 +2645,13 @@ const UPS = [
   ballUp('twin', 'Mỗi lần thả tách thành 2 quả.'),
   ballUp('mag', 'Bay gần rổ sẽ bị hút vào.'),
 
-  { id: 'xadd', rar: 0, max: 3, name: 'Thêm bumper cộng', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper cộng.' : 'Từ màn sau, mỗi màn có thêm 1 bumper cộng ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'add'], apply: () => run.m.extra.push('add') },
-  { id: 'xmul', rar: 1, max: 2, name: 'Thêm bumper nhân', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper nhân.' : 'Từ màn sau, mỗi màn có thêm 1 bumper nhân ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'mul'], apply: () => run.m.extra.push('mul') },
+  { id: 'xadd', rar: 0, max: 3, name: 'Thêm bumper cộng', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper cộng. Hết chỗ thì nó gộp vào một bumper có sẵn.' : 'Từ màn sau, mỗi màn có thêm 1 bumper cộng ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'add'], apply: () => run.m.extra.push('add') },
+  { id: 'xmul', rar: 1, max: 2, name: 'Thêm bumper nhân', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper nhân. Hết chỗ thì nó gộp vào một bumper có sẵn.' : 'Từ màn sau, mỗi màn có thêm 1 bumper nhân ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'mul'], apply: () => run.m.extra.push('mul') },
   { id: 'spin', rar: 1, max: 1, name: 'Chong chóng', desc: 'Bóng lướt qua làm nó quay tít, mỗi nửa vòng cộng thêm vào bóng.', ic: ['obj', 'spin'], apply: () => run.m.extra.push('spin') },
   { id: 'dup', rar: 2, max: 1, name: 'Cổng nhân bản', desc: 'Bóng đi qua sẽ tách thêm 1 quả y hệt. Hồi 12 giây.', ic: ['obj', 'dup'], apply: () => run.m.extra.push('dup') },
   { id: 'pig', rar: 1, max: 2, name: 'Heo đất', desc: 'Đập 4 lần thì vỡ, trả ngay 3 lần số trên bóng.', ic: ['obj', 'pig'], apply: () => run.m.extra.push('pig') },
   { id: 'cannon', rar: 2, max: 1, name: 'Đại bác', desc: 'Hút bóng rồi bắn thẳng vào rổ, cú đó nhận ×1.5 tiền.', ic: ['obj', 'cannon'], apply: () => run.m.extra.push('cannon') },
-  { id: 'pegs', rar: 0, max: 2, name: 'Mưa chốt', desc: 'Từ màn sau, mỗi màn có thêm 5 chốt nhỏ.', ic: ['pegs'], apply: () => run.m.pegs++ },
+  { id: 'pegs', rar: 0, max: 2, name: 'Mưa chốt', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 5 chốt nhỏ. Chốt nào hết chỗ thì gộp vào chốt có sẵn.' : 'Từ màn sau, mỗi màn có thêm 5 chốt nhỏ ở nửa trên bàn. Chốt nào hết chỗ thì gộp vào chốt có sẵn.'), ic: ['pegs'], apply: () => run.m.pegs++ },
 
   { id: 'addUp', rar: 0, name: 'Bumper cộng mạnh hơn', desc: () => (joy() ? 'Bumper cộng, chốt và chong chóng mạnh lên: mỗi cú chạm làm bóng lớn thêm khoảng 20% so với trước.' : 'Bumper cộng, chốt và chong chóng cho thêm 50%.'), ic: ['tok', SUN, '×1.5'], apply: () => { run.m.add *= 1.5; } },
   { id: 'mulUp', rar: 1, max: 5, name: 'Bumper nhân mạnh hơn', desc: 'Mọi bumper nhân tăng thêm 0.1.', ic: ['tok', MINT, '+0.1'], apply: () => { run.m.mulBonus = +(run.m.mulBonus + 0.1).toFixed(2); } },
@@ -2611,18 +2662,18 @@ const UPS = [
   { id: 'buyUp', rar: 1, max: 3, name: 'Hàng xịn', desc: 'Số mua mới to gấp đôi, giá không đổi.', ic: ['ballx', 'MUA'], ok: () => !joy(), apply: () => { run.m.tier++; } },
   { id: 'slot', rar: 0, max: 2, name: 'Thêm ô chứa', desc: 'Khay có thêm 1 ô để chứa bóng.', ic: ['tok', '#9db0ff', '+1 Ô'], apply: () => { run.slots++; } },
   { id: 'cheap', rar: 0, max: 3, name: 'Giảm giá', desc: 'Giá mua số giảm 30%.', ic: ['tok', PUNCH, '−30%'], apply: () => { run.m.cost *= 0.7; } },
-  { id: 'free', rar: 1, max: 2, name: 'Quà đầu màn', desc: 'Mỗi màn được tặng 1 số mới nếu khay còn chỗ.', ic: ['ballx', '$0'], apply: () => { run.m.free++; } },
+  { id: 'free', rar: 1, max: 2, name: 'Quà đầu màn', desc: () => 'Mỗi màn được tặng ' + (cnt('free') ? cnt('free') + 1 + ' số mới thay vì ' + cnt('free') : '1 số mới') + (joy() ? '. Khay đầy thì nó dồn vào số bằng nó hoặc số nhỏ nhất.' : '. Khay đầy thì nó gộp vào số bằng nó; không có số nào bằng thì đổi ra tiền.'), ic: ['ballx', '$0'], apply: () => { run.m.free++; } },
   { id: 'maxb', rar: 2, max: 2, name: 'Thêm bóng trên sân', desc: 'Được thả thêm 1 quả cùng lúc.', ic: ['ballx', '+1'], ok: () => !joy(), apply: () => { run.m.maxBalls++; } },
-  { id: 'cool', rar: 0, max: 2, name: 'Hồi bóng nhanh', desc: 'Bóng rơi xuống hố quay lại khay nhanh gấp đôi.', ic: ['tok', MINT, 'HỒI'], ok: () => !joy(), apply: () => { run.m.coolK *= 0.5; } },
+  { id: 'cool', rar: 0, max: 2, name: 'Hồi bóng nhanh', desc: () => 'Bóng rơi xuống hố quay lại khay sau ' + trimNum(COOL_T * run.m.coolK * 0.5) + ' giây thay vì ' + trimNum(COOL_T * run.m.coolK) + '.', ic: ['tok', MINT, 'HỒI'], ok: () => !joy(), apply: () => { run.m.coolK *= 0.5; } },
   { id: 'dunkUp', rar: 1, max: 4, name: 'Rổ nuôi bóng', desc: 'Mỗi lần vào rổ, bóng lớn thêm 10% nữa.', ic: ['hoop', '+10%'], apply: () => { run.m.dunkGrow = +(run.m.dunkGrow + 0.1).toFixed(2); } },
   { id: 'time', rar: 0, max: 3, name: 'Thêm giờ', desc: 'Mỗi màn dài thêm 8 giây.', ic: ['tok', '#9db0ff', '+8 S'], ok: () => !joy(), apply: () => { run.m.timeAdd += 8; } },
   { id: 'net', rar: 1, max: 2, name: 'Lưới hồi nhanh', desc: () => 'Lưới cứu bóng dưới tay gạt hồi trong ' + [13, 8][Math.min(1, cnt('net'))] + ' giây thay vì ' + [20, 13][Math.min(1, cnt('net'))] + '.', ic: ['net'], ok: () => !joy(), apply: () => { run.m.net++; } },
-  { id: 'insure', rar: 0, max: 2, name: 'Bảo hiểm', desc: 'Bóng rơi xuống hố vẫn trả 35% số trên bóng.', ic: ['tok', MINT, '35%'], ok: () => !joy(), apply: () => { run.m.insure += 0.35; } },
+  { id: 'insure', rar: 0, max: 2, name: 'Bảo hiểm', desc: () => 'Bóng rơi xuống hố vẫn trả ' + Math.round((run.m.insure + 0.35) * 100) + '% số trên bóng' + (run.m.insure > 0 ? ', thay vì ' + Math.round(run.m.insure * 100) + '%.' : '.'), ic: ['tok', MINT, '35%'], ok: () => !joy(), apply: () => { run.m.insure += 0.35; } },
   { id: 'feverUp', rar: 1, max: 2, name: 'Fever cuồng nhiệt', desc: 'Fever nhân thêm 1 bậc và dài thêm 2 giây.', ic: ['tok', PUNCH, 'FEVER'], apply: () => { run.m.feverMul++; run.m.feverDur += 2; } },
   { id: 'revive', rar: 1, max: 9, name: 'Hiệp phụ', desc: 'Thêm 1 lần được cộng 30 giây khi hết giờ mà chưa đạt chỉ tiêu.', ic: ['heart'], ok: () => !joy(), apply: () => { run.revives++; } },
   { id: 'comboAdd', rar: 1, max: 3, name: 'Combo bốc lửa', desc: () => (joy() ? 'Combo cao làm mọi cú chạm cộng nhiều hơn, mỗi thẻ thêm khoảng 15 đến 25%.' : 'Mỗi nấc combo làm bumper cộng mạnh thêm 4%.'), ic: ['tok', SUN, 'COMBO'], apply: () => { run.m.comboAdd += 0.04; } },
   { id: 'lowG', rar: 1, max: 1, name: 'Trọng lực mặt trăng', desc: 'Bóng rơi chậm hơn 20%, dễ canh gạt hơn.', ic: ['moon'], ok: () => !joy(), apply: () => { run.m.lowG = true; } },
-  { id: 'bonus', rar: 0, max: 2, name: 'Thưởng giờ', desc: 'Qua màn, tiền thưởng cho số giây còn dư tăng gấp đôi.', ic: ['tok', '#9db0ff', 'GIỜ ×2'], ok: () => !joy(), apply: () => { run.m.bonus *= 2; } },
+  { id: 'bonus', rar: 0, max: 2, name: 'Thưởng giờ', desc: () => 'Qua màn, tiền thưởng cho số giây còn dư tăng gấp đôi' + (run.m.bonus > 1 ? ' lần nữa: gấp ' + run.m.bonus * 2 + ' thay vì gấp ' + run.m.bonus + '.' : '.'), ic: ['tok', '#9db0ff', 'GIỜ ×2'], ok: () => !joy(), apply: () => { run.m.bonus *= 2; } },
   /* every special ball has a card of its own that makes it more of what it is; it is only dealt to a tray that holds one */
   { id: 'zapUp', rar: 1, max: 2, name: 'Sét lan', desc: 'Bóng Sét giật thêm 1 bumper nữa mỗi cú chạm.', ic: ['ball', 'zap', '+1'], ok: () => hasBall('zap'), apply: () => { run.m.zap++; } },
   { id: 'fireUp', rar: 1, max: 2, name: 'Lửa lớn', desc: () => 'Bóng Lửa tính bumper cộng và chốt ' + (run.m.fire + 2) + ' lần thay vì ' + (run.m.fire + 1) + '.', ic: ['ball', 'fire', '+1'], ok: () => hasBall('fire'), apply: () => { run.m.fire++; } },
@@ -4446,6 +4497,7 @@ function buildBossLevel(L) {
   for (const k of extra) if (!placeObj(k, rng)) lvl.miss.push(k);
   for (const d of table) if (d[0] === 'peg') fixed(d);
   for (let i = 0; i < Math.min(4, cyc) + run.m.pegs * 5; i++) placeObj('peg', rng);
+  settlePegs();
   for (const q of lvl.objs) { labelObj(q); if (q.kind === 'cannon') q.aim = Math.atan2(o.y - q.y, o.x - q.x); }
   updateObjs(0);
   if (!S.sim) bossSay(o, def.in, 3);
@@ -4940,7 +4992,9 @@ function drawObj(c, o, raw) {
       const s = rdy ? sc : 0.84;
       c.scale(s, s);
       const col = o.kind === 'add' ? SUN : rdy ? MINT : '#86a9a4';
-      c.fillStyle = SHADOW; circ(c, 2, 4, o.r); c.fill();
+      c.fillStyle = SHADOW; circ(c, 2, 4 + 3 * Math.min(3, o.stack || 0), o.r); c.fill();
+      /* a bumper that others were folded into stands on a pile of them */
+      for (let i = Math.min(3, o.stack || 0); i >= 1; i--) { c.fillStyle = o.kind === 'add' ? '#e0a400' : '#27b895'; circ(c, 0, 3 * i, o.r); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
       c.fillStyle = col; circ(c, 0, 0, o.r); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2.5; circ(c, 0, 0, o.r - 5); c.stroke();
       if (o.flash > 0) { c.globalAlpha = o.flash; c.fillStyle = '#fff'; circ(c, 0, 0, o.r); c.fill(); c.globalAlpha = 1; }
@@ -4952,9 +5006,12 @@ function drawObj(c, o, raw) {
     }
     case 'peg':
       c.scale(sc, sc);
-      c.fillStyle = SHADOW; circ(c, 1, 2.5, o.r); c.fill();
-      circ(c, 0, 0, o.r); c.fillStyle = o.flash > 0.2 ? SUN : PAPER; c.fill();
+      c.fillStyle = SHADOW; circ(c, 1, 2.5 + (o.k > 1 ? 2 : 0), o.r); c.fill();
+      /* a peg that counts more than once: gold, on a second disc, with its count on it */
+      if (o.k > 1) { circ(c, 0, 2.5, o.r); c.fillStyle = '#e0a400'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
+      circ(c, 0, 0, o.r); c.fillStyle = o.flash > 0.2 ? (o.k > 1 ? '#fff' : SUN) : o.k > 1 ? SUN : PAPER; c.fill();
       c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      if (o.k > 1) txt(c, '' + o.k, 0, 0.5, o.k > 9 ? o.r * 1.05 : o.r * 1.35, INK);
       break;
     case 'pig': {
       if (o.off) {
@@ -6730,6 +6787,15 @@ function previewPlain() {
   const tok = ++previewTok, box = $('ovSet');
   for (let k = 0; k < 5; k++) setTimeout(() => { if (tok === previewTok && box.classList.contains('on')) Sfx.hit(k * 2, true); }, 90 + k * 150);
 }
+/* under a card: how many of it the run holds, out of how many there can be (a card with no limit says "cộng dồn") */
+function cardHeld(u) {
+  const n = cnt(u.id);
+  /* (a ball card makes one more ball of its kind each time: what counts is how many the tray holds) */
+  if (BALL_NAME[u.id]) { const k = run.tiles.filter((t) => t && t.type === u.id).length; return k ? ' · khay có ' + k + ' quả' : ''; }
+  if (u.max === 1) return '';
+  if (u.max > 1) return ' · đang có ' + n + '/' + u.max;
+  return n ? ' · đang có ' + n + ', cộng dồn' : ' · cộng dồn';
+}
 function renderUp() {
   const rare = offerRare(), next = bonusAfter(run.level) ? 'bonus' : run.mode === 'normal' && isBossLevel(run.level + 1) ? 'boss' : '';
   $('upT1').textContent = rare ? 'HẠ TRÙM · MÀN ' + run.level : 'QUA MÀN ' + run.level;
@@ -6743,7 +6809,7 @@ function renderUp() {
     b.type = 'button'; b.id = 'card' + i;
     const tx = el('span', 'tx');
     tx.append(el('b', '', u.name), el('span', 'd', upDesc(u)));
-    b.append(iconCanvas(u.ic, 60), tx, el('em', '', RAR[u.rar] + (cnt(u.id) ? ' · đang có ' + cnt(u.id) : '')));
+    b.append(iconCanvas(u.ic, 60), tx, el('em', '', RAR[u.rar] + cardHeld(u)));
     b.style.animationDelay = i * 70 + 'ms';
     b.addEventListener('click', () => { if (performance.now() > S.uiLock) chooseUpgrade(i); });
     box.append(b);
@@ -7190,7 +7256,7 @@ function simRun(opt) {
       }
     } else if (S.screen === 'upgrade') {
       levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
-        mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
+        gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
       if (run.level >= maxL) break;
@@ -7304,7 +7370,8 @@ function start(data) {
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
-      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause };
+      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
+      hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);
 }

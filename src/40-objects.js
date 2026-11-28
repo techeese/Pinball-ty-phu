@@ -86,7 +86,7 @@ function triggerObj(o, b, primary) {
   if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
-    case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
+    case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34 * o.k), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
     case 'mul':
       /* joy: a crowded table must not mean fewer multiplications each, so the rest gets shorter as balls are added */
       if (o.cd <= 0) { gainMul(b, o.m + run.m.mulBonus, o.x, o.y - o.r - 6); o.cd = o.cdMax = joy() ? (MUL_CD * 3) / Math.max(3, balls.length) : bonus() ? bonCd(BON.mulCd) : MUL_CD; comboHit(2); Sfx.mul(); }

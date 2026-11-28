@@ -272,11 +272,16 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   });
   check('the lob is over once the ball has slowed near the top of its arc', r.ended > -260 && r.joyLob === false, r);
   r = await ev(() => {
-    const P = __pb, run = T.begin(3, [1, 1, 1]);
-    P.launchTile(0); T.step(1.2);
+    /* (a ball is launched at random, and twelve seconds of flapping give one lob or none about one time in four: the
+       test plays up to five such stretches and wants two lobs in all) */
+    const P = __pb;
     let lobs = 0;
-    for (let i = 0; i < 400; i++) { P.flips[0].press = P.flips[1].press = (i % 20 < 6 ? 1 : 0); T.step(0.03); for (const b of P.balls) if (b.lob && !b.seenLob) { b.seenLob = 1; lobs++; } else if (!b.lob) b.seenLob = 0; if (!P.balls.length) { P.launchTile(0) || P.launchTile(1) || P.launchTile(2); } }
-    P.flips[0].press = P.flips[1].press = 0;
+    for (let round = 0; round < 5 && lobs < 2; round++) {
+      T.begin(3, [1, 1, 1]);
+      P.launchTile(0); T.step(1.2);
+      for (let i = 0; i < 400; i++) { P.flips[0].press = P.flips[1].press = (i % 20 < 6 ? 1 : 0); T.step(0.03); for (const b of P.balls) if (b.lob && !b.seenLob) { b.seenLob = 1; lobs++; } else if (!b.lob) b.seenLob = 0; if (!P.balls.length) { P.launchTile(0) || P.launchTile(1) || P.launchTile(2); } }
+      P.flips[0].press = P.flips[1].press = 0;
+    }
     return lobs;
   });
   check('real flipper shots turn into lobs', r >= 2, r);

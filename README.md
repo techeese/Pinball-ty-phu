@@ -53,6 +53,25 @@ là 34 đến 66%.
 Mỗi loại bóng đặc biệt có một thẻ riêng (Sét lan, Lửa lớn, Vàng ròng, Ma lì, Ngòi ngắn, Thêm anh em, Nam châm
 mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách `UPS` trong `src/60-upgrades.js`.
 
+### Thẻ nào lấy cũng có tác dụng
+
+Rà lại cả 45 thẻ (lấy từng thẻ lần 1, lần 2... rồi đo đúng chỗ game dùng tới nó) thì có ba thẻ từng lấy xong mà
+không được gì:
+
+- **Mưa chốt**: ở chế độ Chơi, chốt mới chỉ được đứng ở nửa trên bàn, hết chỗ là bị bỏ. Với một bộ thẻ thường gặp,
+  thẻ thứ hai không thêm chốt nào ở 19 trong 36 bàn và tính trung bình chỉ thêm 0,8 trong 5 chốt đã hứa. Nay chốt hết
+  chỗ gộp vào chốt đang đứng (`stackObj('peg')`): chốt đó chuyển màu vàng, ghi số lần tính và trả gấp bấy nhiêu lần.
+- **Quà đầu màn**: số tặng cần một ô trống, mà khay thì hầu như lúc nào cũng đầy (bot chơi thử: 68 trong 70 lần đầu
+  màn). Nay khay đầy thì số tặng gộp vào số bằng nó; không có thì chế độ Chơi trả tiền bằng giá số đó, Sảng khoái dồn
+  vào số nhỏ nhất (`giftTile`).
+- **Thêm bumper cộng / nhân** ở Sảng khoái: bàn chật thì bumper mới bị bỏ (tới 18 trong 40 bàn khi đã lấy hết các thẻ
+  thêm đồ). Nay nó gộp vào bumper có sẵn như ở chế độ Chơi.
+
+Các thẻ còn lại đều cộng dồn đúng như ghi. Dưới mỗi thẻ có «đang có n/tối đa», và thẻ lấy lần hai ghi luôn con số
+sau khi cộng (ví dụ Bảo hiểm «trả 70% thay vì 35%»). `node test/cards.cjs` giữ việc này: mọi bản của mọi thẻ phải đổi
+được thứ nó sinh ra để đổi, ở cả hai chế độ, trên mọi bàn, và mọi thẻ hiện ra ở màn chọn thẻ của các lượt ghép ngẫu
+nhiên cũng vậy.
+
 ### Quả bóng to nhất, hạng và thành tích
 
 - Mỗi lượt chơi nhớ **quả bóng to nhất** của nó qua mọi màn (`run.maxBall`; bàn thưởng không tính vì số ở đó chỉ
@@ -79,7 +98,7 @@ mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách 
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) và `ranks.cjs` (hạng, thành tích, quả bóng to nhất) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất) và `cards.cjs` (thẻ nào cũng có tác dụng) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

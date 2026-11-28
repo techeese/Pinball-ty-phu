@@ -297,6 +297,15 @@ function previewPlain() {
   const tok = ++previewTok, box = $('ovSet');
   for (let k = 0; k < 5; k++) setTimeout(() => { if (tok === previewTok && box.classList.contains('on')) Sfx.hit(k * 2, true); }, 90 + k * 150);
 }
+/* under a card: how many of it the run holds, out of how many there can be (a card with no limit says "cộng dồn") */
+function cardHeld(u) {
+  const n = cnt(u.id);
+  /* (a ball card makes one more ball of its kind each time: what counts is how many the tray holds) */
+  if (BALL_NAME[u.id]) { const k = run.tiles.filter((t) => t && t.type === u.id).length; return k ? ' · khay có ' + k + ' quả' : ''; }
+  if (u.max === 1) return '';
+  if (u.max > 1) return ' · đang có ' + n + '/' + u.max;
+  return n ? ' · đang có ' + n + ', cộng dồn' : ' · cộng dồn';
+}
 function renderUp() {
   const rare = offerRare(), next = bonusAfter(run.level) ? 'bonus' : run.mode === 'normal' && isBossLevel(run.level + 1) ? 'boss' : '';
   $('upT1').textContent = rare ? 'HẠ TRÙM · MÀN ' + run.level : 'QUA MÀN ' + run.level;
@@ -310,7 +319,7 @@ function renderUp() {
     b.type = 'button'; b.id = 'card' + i;
     const tx = el('span', 'tx');
     tx.append(el('b', '', u.name), el('span', 'd', upDesc(u)));
-    b.append(iconCanvas(u.ic, 60), tx, el('em', '', RAR[u.rar] + (cnt(u.id) ? ' · đang có ' + cnt(u.id) : '')));
+    b.append(iconCanvas(u.ic, 60), tx, el('em', '', RAR[u.rar] + cardHeld(u)));
     b.style.animationDelay = i * 70 + 'ms';
     b.addEventListener('click', () => { if (performance.now() > S.uiLock) chooseUpgrade(i); });
     box.append(b);
@@ -757,7 +766,7 @@ function simRun(opt) {
       }
     } else if (S.screen === 'upgrade') {
       levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
-        mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
+        gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
       if (run.level >= maxL) break;
@@ -871,7 +880,8 @@ function start(data) {
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
-      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause };
+      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
+      hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);
 }

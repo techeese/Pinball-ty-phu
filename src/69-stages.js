@@ -250,6 +250,7 @@ function buildBossLevel(L) {
   for (const k of extra) if (!placeObj(k, rng)) lvl.miss.push(k);
   for (const d of table) if (d[0] === 'peg') fixed(d);
   for (let i = 0; i < Math.min(4, cyc) + run.m.pegs * 5; i++) placeObj('peg', rng);
+  settlePegs();
   for (const q of lvl.objs) { labelObj(q); if (q.kind === 'cannon') q.aim = Math.atan2(o.y - q.y, o.x - q.x); }
   updateObjs(0);
   if (!S.sim) bossSay(o, def.in, 3);

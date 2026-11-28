@@ -197,7 +197,9 @@ function drawObj(c, o, raw) {
       const s = rdy ? sc : 0.84;
       c.scale(s, s);
       const col = o.kind === 'add' ? SUN : rdy ? MINT : '#86a9a4';
-      c.fillStyle = SHADOW; circ(c, 2, 4, o.r); c.fill();
+      c.fillStyle = SHADOW; circ(c, 2, 4 + 3 * Math.min(3, o.stack || 0), o.r); c.fill();
+      /* a bumper that others were folded into stands on a pile of them */
+      for (let i = Math.min(3, o.stack || 0); i >= 1; i--) { c.fillStyle = o.kind === 'add' ? '#e0a400' : '#27b895'; circ(c, 0, 3 * i, o.r); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
       c.fillStyle = col; circ(c, 0, 0, o.r); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2.5; circ(c, 0, 0, o.r - 5); c.stroke();
       if (o.flash > 0) { c.globalAlpha = o.flash; c.fillStyle = '#fff'; circ(c, 0, 0, o.r); c.fill(); c.globalAlpha = 1; }
@@ -209,9 +211,12 @@ function drawObj(c, o, raw) {
     }
     case 'peg':
       c.scale(sc, sc);
-      c.fillStyle = SHADOW; circ(c, 1, 2.5, o.r); c.fill();
-      circ(c, 0, 0, o.r); c.fillStyle = o.flash > 0.2 ? SUN : PAPER; c.fill();
+      c.fillStyle = SHADOW; circ(c, 1, 2.5 + (o.k > 1 ? 2 : 0), o.r); c.fill();
+      /* a peg that counts more than once: gold, on a second disc, with its count on it */
+      if (o.k > 1) { circ(c, 0, 2.5, o.r); c.fillStyle = '#e0a400'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
+      circ(c, 0, 0, o.r); c.fillStyle = o.flash > 0.2 ? (o.k > 1 ? '#fff' : SUN) : o.k > 1 ? SUN : PAPER; c.fill();
       c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      if (o.k > 1) txt(c, '' + o.k, 0, 0.5, o.k > 9 ? o.r * 1.05 : o.r * 1.35, INK);
       break;
     case 'pig': {
       if (o.off) {
