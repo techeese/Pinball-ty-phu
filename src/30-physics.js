@@ -164,6 +164,8 @@ function lobPass(b, o) {
   const dx = b.x - o.x, dy = b.y - o.y, rr = b.r + o.r;
   if (o.off || o.pen > 0 || dx * dx + dy * dy >= rr * rr || b.lobSeen.indexOf(o) >= 0) return;
   b.lobSeen.push(o); b.lobN++;
+  if (b.lobN > run.maxLob) run.maxLob = b.lobN;
+  if (b.lobN >= 6) award('lob6');
   if (o.cdHit > 0) return;
   o.cdHit = 0.05;
   const d = Math.hypot(dx, dy) || 1;

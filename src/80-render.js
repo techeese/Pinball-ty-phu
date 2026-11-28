@@ -640,9 +640,12 @@ function drawHUD(c) {
 
   /* a bonus table shows its vault here, a boss level the boss's health */
   if (bonus()) { drawVault(c); return; }
-  if (lvl.boss) { drawHpBar(c, lvl.boss, ''); drawFeverLine(c); return; }
+  /* the biggest ball of the run has a gauge at the right end of the bar, which is that much shorter */
+  const chip = !S.demo, cw = chip ? CHIP_W + 6 : 0;
+  if (chip) drawBallChip(c);
+  if (lvl.boss) { drawHpBar(c, lvl.boss, '', LW - 24 - cw); drawFeverLine(c); return; }
   /* progress to the level target */
-  const px = 12, py = 31, pw = LW - 24, ph = 15;
+  const px = 12, py = 31, pw = LW - 24 - cw, ph = 15;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const f = clamp(S.progShown, 0, 1), fp = clamp(S.prevShown, f, 1);
   const lb = S.screen === 'play' && !S.demo ? leadBall() : null, hot = !!lb && lvl.clutchT > 0;
@@ -668,11 +671,35 @@ function drawHUD(c) {
   }
   const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
-  txt(c, hot ? 'VÀO RỔ LÀ QUA MÀN' : '$' + fmt(run.earned) + ' / $' + fmt(run.target), LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  txt(c, hot ? 'VÀO RỔ LÀ QUA MÀN' : '$' + fmt(run.earned) + ' / $' + fmt(run.target), px + pw / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
   /* the crown of the ball to watch sits on the bar where that ball would take it */
   if (lb && fp > f + 0.004) drawCrown(c, clamp(px + pw * fp, px + 9, px + pw - 9), py + 2.5, 0.92 + 0.22 * beat);
 
   drawFeverLine(c);
+}
+/* The biggest ball of this run, at the right end of the bar: a little ball and its number. The gold behind it shows
+   how far that is on the way to the biggest ball the player ever had in this mode before this run, counted in
+   tenfold steps (numbers here grow by multiplying), and the whole gauge turns gold once the old best is beaten. */
+const CHIP_W = 88;
+function ballGauge() {
+  const v = run.maxBall || 0, pb = run.ballPb || 0, beat = pb > 0 && v > pb;
+  return { v, pb, beat, f: beat ? 1 : pb > 0 && v > 0 ? clamp(Math.log10(1 + v) / Math.log10(1 + pb), 0.04, 1) : 0 };
+}
+function drawBallChip(c) {
+  const x = LW - 12 - CHIP_W, y = 31, h = 15, g = ballGauge(), v = g.v, beat = g.beat, f = g.f;
+  const pop = REDUCE ? 0 : S.chipBump || 0;
+  c.save();
+  if (pop > 0) { c.translate(x + CHIP_W / 2, y + h / 2); c.scale(1 + 0.18 * pop, 1 + 0.18 * pop); c.translate(-x - CHIP_W / 2, -y - h / 2); }
+  rr(c, x, y, CHIP_W, h, 7.5); c.fillStyle = '#232b78'; c.fill();
+  if (f > 0) {
+    c.save(); rr(c, x, y, CHIP_W, h, 7.5); c.clip();
+    c.fillStyle = beat ? SUN : 'rgba(255,201,40,.42)'; c.fillRect(x, y, CHIP_W * f, h);
+    c.restore();
+  }
+  rr(c, x, y, CHIP_W, h, 7.5); c.lineWidth = 2; c.strokeStyle = beat ? SUN : PAPER; c.stroke();
+  drawBall(c, x + 10, y + h / 2, 5.5, 'norm', '', 0.4, 1);
+  txt(c, v > 0 ? fmt(v) : '·', x + 18 + (CHIP_W - 22) / 2, y + h / 2, 11.5, beat ? INK : PAPER, beat ? null : INK, 3.2);
+  c.restore();
 }
 /* fever charge */
 function drawFeverLine(c) {

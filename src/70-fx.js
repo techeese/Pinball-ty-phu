@@ -128,6 +128,7 @@ function updateFx(dt) {
   }
   /* the lit end of the boss's health bar: it waits a moment after a blow, then follows */
   if (S.hpBump > 0) S.hpBump = Math.max(0, S.hpBump - dt * 6);
+  if (S.chipBump > 0) S.chipBump = Math.max(0, S.chipBump - dt * 2.5);
   if (S.hpHold > 0) S.hpHold -= dt;
   else S.hpGhost += (S.progShown - S.hpGhost) * Math.min(1, dt * 5);
   if (S.hpGhost > S.progShown) S.hpGhost = S.progShown;

@@ -303,9 +303,14 @@ const LOG = [];
   await page.waitForTimeout(1500);
   const cl0 = await st(() => { const l = __pb.getLvl(); return [l.lead > 0, l.leadPay, l.clutchT, __pb.S.prevShown > 0]; });
   check('with balls up the bar previews what the best one would add, and nothing is lit yet', cl0[0] && cl0[1] >= 1 && cl0[2] === 0 && cl0[3], cl0);
-  await st(() => { const b = __pb.balls[0]; b.v = 500; b.launch = false; window.__cid = b.id; });
-  await page.waitForTimeout(600);
-  const cl1 = await st(() => { const l = __pb.getLvl(); return [l.lead === window.__cid, l.clutchT > 0.3, l.clutchSaid, __pb.S.prevShown > 0.97]; });
+  /* from here to the basket the test moves the clock itself and the balls stand still: left to fly for the length of a
+     wait, the ball sometimes went into the basket on its own, and the level was over before the test looked */
+  const cl1 = await st(() => {
+    const P = __pb, b = P.balls[0];
+    P.S.paused = true; b.v = 500; b.launch = false; window.__cid = b.id;
+    for (let i = 0; i < 45; i++) { P.updateGame(1 / 60, 1 / 60); P.updateFx(1 / 60); }
+    const l = P.getLvl(); return [l.lead === window.__cid, l.clutchT > 0.3, l.clutchSaid, P.S.prevShown > 0.97];
+  });
   check('a ball worth more than what is still needed becomes the cú chốt: crowned, bar full, called out once', cl1.every(Boolean), cl1);
   await st(() => { __pb.songState().on = true; });
   await st(() => { const b = __pb.balls.find((q) => q.id === window.__cid); __pb.doDunk(b, __pb.getLvl().hoops[0]); });

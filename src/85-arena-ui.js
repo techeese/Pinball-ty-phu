@@ -121,7 +121,8 @@ function drawArenaHUD(c) {
   if (Sfx.isMuted()) { c.strokeStyle = PUNCH; c.beginPath(); c.moveTo(x + 4, y - 4); c.lineTo(x + 9, y + 4); c.moveTo(x + 9, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); }
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
-  drawHpBar(c, o, cd.name);
+  drawHpBar(c, o, cd.name, LW - 24 - CHIP_W - 6);
+  drawBallChip(c);
   /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
   const pw = LW - 24, fy = 50, fh = 4.5, fx0 = 12;
   rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
@@ -130,8 +131,8 @@ function drawArenaHUD(c) {
 }
 /* a boss's health: it empties from the right; the pale end is what the ball to watch would take off now. `idle` is what
    the bar says while no boss is standing */
-function drawHpBar(c, o, idle) {
-  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = LW - 24, ph = 15 + bump * 2.4;
+function drawHpBar(c, o, idle, w) {
+  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = w || LW - 24, ph = 15 + bump * 2.4;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
   const hot = !!o && lvl.clutchT > 0 && S.screen === 'play';
@@ -148,7 +149,7 @@ function drawHpBar(c, o, idle) {
   const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
   const label = !o ? idle : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
-  txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  txt(c, label, px + pw / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
 }
 
 /* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */

@@ -101,7 +101,8 @@ body{
 .stats dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 
 .build{width:100%;display:grid;gap:10px;justify-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:150px;overflow-y:auto;touch-action:pan-y}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:122px;overflow-y:auto;touch-action:pan-y}
+.build .sub+.sub{margin-top:-6px}
 .chip{font-size:13px;font-weight:800;background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 10px 3px}
 
 .help{max-height:600px;overflow-y:auto;touch-action:pan-y;padding:14px 16px;font-size:14px;line-height:1.28;font-weight:600}
@@ -158,6 +159,9 @@ body{
 .pf .tl{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:3px 0}
 .pf .tl i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--c)}
 .pf .tl.cur{font-weight:800}
+.pf .tl.off{opacity:.62}
+.pf .tl+.opt{margin-top:8px}
+.ladder{gap:2px}
 .empty{margin:4px 0 10px;opacity:.75}
 .pf>.bar{margin:0 0 10px}
 .pf>.bar i{background:#b28cff}
@@ -331,6 +335,7 @@ div.sg{cursor:default}
       <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <p>Ô nhỏ bên phải thanh đó là <b>quả bóng to nhất của lượt này</b>. Nền vàng của ô đầy dần khi nó tiến gần quả bóng to nhất bạn từng có ở chế độ đang chơi, và cả ô chuyển vàng khi vượt kỷ lục cũ. Mỗi chế độ có kỷ lục bóng riêng, xem ở Hồ sơ.</p>
       <h3>Bàn thưởng và màn trùm</h3>
       <p>Qua màn 5, 10, 15… thì trước màn kế tiếp có một <b>bàn thưởng</b> 25 giây không thể thua: bóng không rơi, mọi số trong khay tự vào sân, tay gạt tự đánh (bạn vẫn gạt thêm và chạm vào sân để đẩy bóng được). Ở đó mỗi cú chạm cộng một phần của chính quả bóng nên số lớn lên rất nhanh.</p>
       <p>Tiền bóng kiếm ở bàn thưởng đổ vào <b>két</b>, và két đầy tới đâu mở rương tới đó: rương 1 cho tiền, rương 2 thêm một quả bóng bằng số to nhất trong khay, rương 3 nhân đôi cả khay. Phần nhạt trên thanh két là số bóng đang trên sân sẽ trả lúc hết giờ.</p>
@@ -366,7 +371,8 @@ div.sg{cursor:default}
       <p>Bài mới mở theo số cú nảy ghi điểm ở chế độ Chơi; cú nảy ở Sảng khoái không được tính. Vài bài cuối cần tới hàng triệu cú nảy.</p>
       <p>Không thích thì tắt ở Cài đặt: cú nảy sẽ kêu như trước, cao dần theo combo.</p>
       <h3>Thành tích và hạng</h3>
-      <p>Mỗi thành tích cho 1 đến 3 sao. Đủ sao thì lên hạng, từ Tập sự tới Huyền thoại. Xem ở mục Hồ sơ ngoài menu.</p>
+      <p>Mỗi thành tích cho 1 đến 6 sao: càng khó càng nhiều sao. Đủ sao thì lên hạng. Có <span id="hTiers">21</span> hạng, từ Tập sự qua Huyền thoại rồi lên tới <span id="hTop">Tối thượng</span>. Hồ sơ ngoài menu cho xem bạn đang ở hạng nào và còn thiếu mấy sao.</p>
+      <p>Thành tích chia nhóm: hai chế độ chơi, Sưu tầm (thẻ, bóng đặc biệt, bài hát), Bền bỉ, Đấu Trùm, và nhóm <b>Bóng to</b> tính theo quả bóng lớn nhất bạn nuôi được ở từng chế độ.</p>
       <h3>Bóng đặc biệt</h3>
       <ul id="helpBalls"></ul>
       <p>Mỗi loại bóng có một thẻ riêng làm nó mạnh hơn nữa (Sét lan, Lửa lớn, Vàng ròng, Ma lì, Ngòi ngắn, Thêm anh em, Nam châm mạnh). Thẻ đó chỉ hiện khi khay đang có loại bóng ấy.</p>
@@ -684,7 +690,7 @@ const S = {
   hint: null, banner: null, offer: null, rerollN: 0, drag: null, uiLock: 0, helpFrom: 'menu', joyFree: false, lockT: 0,
   best: { level: 0, total: 0, joy: 0 }, autoT: 0, nudgeT: -9,
   prof: null, dirty: false, saveT: 0, coach: null, hintLock: 0, prevShown: 0, fdt: 0, melT: -9, melPos: 0,
-  hpGhost: 0, hpHold: 0, hpBump: 0,
+  hpGhost: 0, hpHold: 0, hpBump: 0, chipBump: 0,
 };
 let run = null, lvl = null, ballSeq = 1;
 const balls = [], pend = [];
@@ -785,7 +791,7 @@ function blankRun(mode) {
   return {
     mode, level: 0, money: 0, total: 0, earned: 0, target: 1, buys: 0, slots: 6,
     tiles: [null, null, null, null, null, null, null, null], nid: 1,
-    revives: mode === 'normal' ? 1 : 0, timeLeft: 60, timeMax: 60, clockOn: false, lastSec: -1,
+    revives: mode === 'normal' ? 1 : 0, maxBall: 0, maxGrow: 1, maxFold: 1, maxLob: 0, ballPb: 0, ballAch: 0, ballNext: Infinity, ballBeat: false, timeLeft: 60, timeMax: 60, clockOn: false, lastSec: -1,
     combo: 0, comboT: 0, maxCombo: 0, bestDunk: 0, dunks: 0,
     fever: 0, feverT: 0, feverNeed: mode === 'joy' ? 110 : 60, fevers: 0,
     up: {}, upList: [],
@@ -795,6 +801,8 @@ function blankRun(mode) {
 }
 function newRun(mode) {
   run = blankRun(mode);
+  ballBegin();
+  if (mode !== 'boss') retroAwards();
   balls.length = 0; pend.length = 0;
   /* Đấu Trùm is not a run that starts over: it picks up the court that is kept in the save */
   if (mode === 'boss') {
@@ -841,6 +849,9 @@ function startLevel(L) {
     if (lvl.boss) lvBossIntro();
     /* the first time a card's bumper found no room in the upper table and was folded into another */
     else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    /* the little gauge in the top bar: what it is, and once there is a record to measure against, what its gold means */
+    else if (live() && L >= 3 && run.ballPb > 0 && !(S.prof.tut.chip2 >= 1)) { learnt('chip2'); learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Nền vàng đầy dần khi nó tiến gần kỷ lục của bạn', 6, true); }
+    else if (live() && L >= 3 && !(run.ballPb > 0) && !(S.prof.tut.chip >= 1)) { learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Từ lượt sau, nền vàng cho biết nó đã gần kỷ lục chưa', 6, true); }
   }
 }
 
@@ -852,6 +863,19 @@ function addTile(v, type) {
   const t = { id: run.nid++, v, type: type || 'norm', st: 'ready', cool: 0, coolMax: 1, pop: 1, shk: 0 };
   run.tiles[i] = t;
   return t;
+}
+/* what the tray itself can show: every slot of the widest tray taken, four numbers alike */
+function trayFeats() {
+  let n = 0, same = 0;
+  for (const t of run.tiles) {
+    if (!t) continue;
+    n++;
+    let k = 0;
+    for (const q of run.tiles) if (q && q.v === t.v) k++;
+    if (k > same) same = k;
+  }
+  if (n >= 8) award('fullhouse');
+  if (same >= 4) award('quads');
 }
 function tileById(id) { for (const t of run.tiles) if (t && t.id === id) return t; return null; }
 function hasPair() {
@@ -914,6 +938,7 @@ function doBuy() {
       const t = run.tiles[i];
       if (!t || t.v !== v || !(t.st === 'ready' || jm)) continue;
       if (jm) pourInto(i, v); else { t.v *= 2; t.pop = 1; trayBurst(i); }
+      if (t.v === 2048) award('n2048');
       break;
     }
   } else if (mode === 3) {
@@ -936,6 +961,9 @@ function doBuy() {
     addTile(v);
     bump('merges');
     if (keep.v >= v * 32) award('tile32');
+    if (keep.v >= v * 1024) award('tile1k');
+    if (keep.v === 2048) award('n2048');
+    if (keep.v / v > run.maxFold) run.maxFold = keep.v / v;
     if (live() && !S.prof.tut.fold) { learnt('fold'); say('Khay đầy: hai số giống nhau tự gộp lại, bóng mới vào sân', 3.2, true); }
   } else pourInto(smallestTile(), v);
   Sfx.buy();
@@ -949,6 +977,9 @@ function doMerge(i, j) {
   b.pop = 1; run.tiles[i] = null; run.tut.merged = true;
   bump('merges');
   if (b.v >= buyVal() * 32) award('tile32');
+  if (b.v >= buyVal() * 1024) award('tile1k');
+  if (b.v === 2048) award('n2048');
+  if (b.v / buyVal() > run.maxFold) run.maxFold = b.v / buyVal();
   if (live() && !(S.prof.tut.merge > 0)) say('Gộp xong: quả ' + fmtS(b.v) + ' xuất phát lớn hơn, vào rổ được nhiều tiền hơn', 3.6, balls.length > 0);
   learnt('merge');
   trayBurst(j);
@@ -1045,7 +1076,8 @@ function tierUp(b, tr) {
   if (tr <= lvl.maxTier) return;
   lvl.maxTier = tr;
   popup(b.x, b.y - 30, 'GẤP ' + fmt(Math.pow(10, tr)), tr >= 3 ? PUNCH : SUN, 15 + Math.min(tr, 4) * 2, 1.1, 1);
-  if (joy()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); }
+  if (joy()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); if (tr >= 12) award('x1t'); if (tr >= 15) award('x1qa'); }
+  if (bonus()) { if (tr >= 4) award('bonusX10k'); if (tr >= 6) award('bonusX1m'); }
   spark(b.x, b.y, SUN, 8 + k * 3, 300, 0.5);
   Sfx.tier(tr);
 }
@@ -1069,6 +1101,8 @@ function comboHit(w) {
 function startFever() {
   run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
   bump('fevers');
+  lvl.fevers = (lvl.fevers || 0) + 1;
+  if (run.mode === 'normal' && !bonus() && lvl.fevers >= 5) award('fever5');
   run.feverNeed = joy() ? Math.min(320, run.feverNeed + 25) : Math.min(150, run.feverNeed + 12);
   banner('FEVER ×' + run.m.feverMul, 'Bumper và rổ nhân ' + run.m.feverMul + ' trong ' + run.m.feverDur + ' giây', 1.5);
   flash(PUNCH, 0.45); Sfx.fever();
@@ -1173,7 +1207,15 @@ function levelClear() {
   S.screen = 'clear'; S.clearT = 0; S.clearStage = 0;
   lvl.clearTime = timed() ? run.timeMax - run.timeLeft : run.time - lvl.t0;
   lvl.clutchT = 0; S.coach = null;
-  bump('clears'); peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo);
+  bump('clears'); ballSave(); if (!joy()) peak('maxCombo', run.maxCombo);
+  if (run.mode === 'normal' && !bossLv()) {
+    /* levels in a row, from the eighth on, cleared without a ball lost; and a level won by one ball alone */
+    run.cleanRow = run.level >= 8 && run.drains === lvl.drain0 ? (run.cleanRow || 0) + 1 : 0;
+    if (run.cleanRow >= 1) award('nodrain');
+    if (run.cleanRow >= 3) award('nodrain3');
+    if (run.level >= 10 && run.launches - lvl.launch0 === 1) award('oneball');
+  }
+  if (lvl.revived) award('comeback');
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
   /* (a boss level is cleared by lvBossDown, which has made its own noise) */
   if (bossLv()) return;
@@ -1221,7 +1263,7 @@ function timeUp() {
   Sfx.buzzer(); shake(6); flash(PUNCH, 0.35);
   /* against a boss the balls still up land one last blow of half their number instead of paying it */
   if (bossLv()) lvBossBuzzer(); else cashOut(0.5);
-  if (S.screen === 'clear') { banner('BUZZER BEATER', bossLv() ? 'Hạ trùm đúng lúc còi vang' : 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); return; }
+  if (S.screen === 'clear') { banner('BUZZER BEATER', bossLv() ? 'Hạ trùm đúng lúc còi vang' : 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); if (bossLv()) award('bossBuzz'); return; }
   failLevel();
 }
 /* whoever beat a boss picks from better cards */
@@ -1255,14 +1297,14 @@ function failLevel() {
 }
 function doRevive() {
   if (S.screen !== 'revive' || run.revives <= 0) return;
-  run.revives--; run.usedRevive = true;
+  run.revives--; run.usedRevive = true; lvl.revived = true;
   run.timeLeft = 30; run.clockOn = false; run.lastSec = -1;
   S.screen = 'play'; uiHide();
   banner('HIỆP PHỤ', 'Thêm 30 giây cho màn này', 1.8); Sfx.save();
 }
 function gameOver() {
   S.screen = 'over'; S.coach = null;
-  if (!S.sim) { if (run.total > S.best.total) S.best.total = run.total; peak('maxBall', lvl.maxV); peak('maxCombo', run.maxCombo); run.rank = hsUpsert(); saveBest(); }
+  if (!S.sim) { if (run.total > S.best.total) S.best.total = run.total; ballSave(); peak('maxCombo', run.maxCombo); run.rank = hsUpsert(); saveBest(); }
   uiShow('over');
 }
 
@@ -1336,6 +1378,9 @@ function updateGame(dt, rdt) {
       ballFx(b, rdt);
     }
     if (b.v > lvl.maxV) lvl.maxV = b.v;
+    /* the biggest ball of the run (a bonus table's numbers are a show and are left out) */
+    if (b.v > run.maxBall && !bonus()) { run.maxBall = b.v; if (!(b.v < run.ballNext)) onBall(b.v); }
+    if (!bonus() && b.base > 0 && b.v > b.base * run.maxGrow) { run.maxGrow = b.v / b.base; if (run.mode === 'normal' && run.maxGrow >= 100) { award('nx100'); if (run.maxGrow >= 1000) award('nx1k'); } }
     if ((soft() || arena()) && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
     if (b.held) continue;
     if (Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) > 8) { b.ax = b.x; b.ay = b.y; b.stuckT = 0; }
@@ -1349,7 +1394,10 @@ function updateGame(dt, rdt) {
   scanLead(dt);
   if (live()) {
     S.prof.st.time = (S.prof.st.time || 0) + dt;
-    if (joy() && balls.length >= 8) award('crowd');
+    if (joy() && balls.length >= 8) { award('crowd'); if (balls.length >= 12) award('crowd12'); }
+    if (run.mode === 'normal' && !bonus() && balls.length >= 6) award('ncrowd6');
+    if (S.prof.st.time >= 18000) { award('time5h'); if (S.prof.st.time >= 72000) award('time20h'); }
+    if (!arena() && !(S.prof.ach.quads && S.prof.ach.fullhouse)) trayFeats();
   }
   /* (on a bonus table the flippers play themselves for everybody; a finger can still work them as well) */
   /* (flippers that are on automatic play the same whoever is watching: a test bot's own skill only stands in for a hand) */
@@ -1683,6 +1731,8 @@ function lobPass(b, o) {
   const dx = b.x - o.x, dy = b.y - o.y, rr = b.r + o.r;
   if (o.off || o.pen > 0 || dx * dx + dy * dy >= rr * rr || b.lobSeen.indexOf(o) >= 0) return;
   b.lobSeen.push(o); b.lobN++;
+  if (b.lobN > run.maxLob) run.maxLob = b.lobN;
+  if (b.lobN >= 6) award('lob6');
   if (o.cdHit > 0) return;
   o.cdHit = 0.05;
   const d = Math.hypot(dx, dy) || 1;
@@ -2458,7 +2508,7 @@ function joyWallPads(rng) {
 const EXTRA_ORDER = ['cannon', 'dup', 'spin', 'pig', 'bar', 'mul', 'add'];
 /* what every table starts from, whatever is then put on it */
 function blankLvl(L, name) {
-  return { L, name, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
+  return { L, name, drain0: run ? run.drains : 0, launch0: run ? run.launches : 0, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
 }
 function buildLevel(L, crowded) {
   /* every tenth level of the timed mode is a boss's table */
@@ -2625,8 +2675,24 @@ const TIERS = [
   { n: 'Cao thủ', at: 28, col: CORAL },
   { n: 'Bậc thầy', at: 40, col: PUNCH },
   { n: 'Huyền thoại', at: 54, col: '#c9a6ff' },
+  /* past Legend: a long ladder for those who keep playing, a rung every 16 to 19 stars. The top one leaves room to
+     skip about fifty stars: the levels past 40 of the timed mode and the longest hauls are not asked of anybody */
+  { n: 'Siêu sao', at: 70, col: '#ff9ad5' },
+  { n: 'Quái kiệt', at: 86, col: '#ffd76a' },
+  { n: 'Bất bại', at: 102, col: '#8affc1' },
+  { n: 'Đại gia', at: 118, col: '#7ee0ff' },
+  { n: 'Tài phiệt', at: 135, col: '#ffb37a' },
+  { n: 'Trùm sân', at: 152, col: '#b4a0ff' },
+  { n: 'Vua bumper', at: 169, col: '#ff7a7a' },
+  { n: 'Thánh gạt', at: 186, col: '#6affea' },
+  { n: 'Thần bóng', at: 204, col: '#ffe14a' },
+  { n: 'Bất tử', at: 222, col: '#ff6ad5' },
+  { n: 'Thiên hà', at: 240, col: '#9dff6a' },
+  { n: 'Vũ trụ', at: 258, col: '#6aa8ff' },
+  { n: 'Đa vũ trụ', at: 276, col: '#ffffff' },
+  { n: 'Tối thượng', at: 295, col: '#ffd700' },
 ];
-const ACH_GROUP = ['Làm quen', 'Chế độ Chơi', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ'];
+const ACH_GROUP = ['Làm quen', 'Chế độ Chơi', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ', 'Bóng to', 'Đấu Trùm'];
 /* stat + goal: unlocked by a running count kept in the profile; the rest are awarded where the thing happens */
 const ACH = [
   { id: 'dunk1', g: 0, pts: 1, name: 'Úp rổ đầu tay', desc: 'Đưa bóng vào rổ lần đầu.', stat: 'dunks', goal: 1 },
@@ -2654,6 +2720,30 @@ const ACH = [
   { id: 'boss1', g: 1, pts: 2, name: 'Hạ trùm', desc: 'Hạ ông trùm ở màn 10.' },
   { id: 'boss3', g: 1, pts: 3, name: 'Ba trùm một lượt', desc: 'Hạ 3 ông trùm trong cùng một lượt chơi.' },
   { id: 'vault3', g: 1, pts: 2, name: 'Vét sạch két', desc: 'Mở cả 3 rương ở một bàn thưởng.' },
+  { id: 'n30', g: 1, pts: 4, name: 'Tầng thượng', desc: 'Tới màn 30.' },
+  { id: 'n35', g: 1, pts: 4, name: 'Trên mây', desc: 'Tới màn 35.' },
+  { id: 'n40', g: 1, pts: 5, name: 'Ra ngoài khí quyển', desc: 'Tới màn 40.' },
+  { id: 'n50', g: 1, pts: 6, name: 'Không còn giới hạn', desc: 'Tới màn 50.' },
+  { id: 'm1e15', g: 1, pts: 3, name: 'Triệu tỷ phú', desc: 'Kiếm tổng cộng $1Qa trong một lượt.' },
+  { id: 'm1e18', g: 1, pts: 4, name: 'Tỷ tỷ phú', desc: 'Kiếm tổng cộng $1Qi trong một lượt.' },
+  { id: 'm1e21', g: 1, pts: 5, name: 'Giàu hơn ngân hàng', desc: 'Kiếm tổng cộng $1Sx trong một lượt.' },
+  { id: 'boss4', g: 1, pts: 4, name: 'Bốn trùm một lượt', desc: 'Hạ 4 ông trùm trong cùng một lượt chơi.' },
+  { id: 'bossQuick', g: 1, pts: 2, name: 'Chớp nhoáng', desc: 'Hạ một ông trùm trong vòng 12 giây.' },
+  { id: 'bossBuzz', g: 1, pts: 3, name: 'Đòn cuối lúc còi vang', desc: 'Hạ trùm bằng đòn của những quả bóng còn trên sân lúc hết giờ.' },
+  { id: 'bossNoTap', g: 1, pts: 2, name: 'Khoanh tay đứng nhìn', desc: 'Hạ một ông trùm mà không gõ ném bồi lần nào.' },
+  { id: 'cannonBoss', g: 1, pts: 2, name: 'Bắn tỉa', desc: 'Đại bác bắn trúng một ông trùm.' },
+  { id: 'streak150', g: 1, pts: 2, name: 'Liên hoàn 150', desc: 'Nối 150 đòn liên hoàn lên một ông trùm ở chế độ Chơi.' },
+  { id: 'vault9', g: 1, pts: 2, name: 'Chìa khoá vạn năng', desc: 'Mở tổng cộng 9 rương trong một lượt.' },
+  { id: 'bonusX10k', g: 1, pts: 1, name: 'Phình to', desc: 'Ở bàn thưởng, một quả bóng lớn gấp 10.000 lần số lúc vào sân.' },
+  { id: 'bonusX1m', g: 1, pts: 3, name: 'Phình quá cỡ', desc: 'Ở bàn thưởng, một quả bóng lớn gấp 1 triệu lần số lúc vào sân.' },
+  { id: 'lob6', g: 1, pts: 2, name: 'Một mũi tên sáu đích', desc: 'Một cú gạt bổng lướt qua 6 món trên bàn.' },
+  { id: 'nodrain', g: 1, pts: 1, name: 'Sạch lưới', desc: 'Qua một màn từ 8 trở lên mà không rơi quả bóng nào.' },
+  { id: 'nodrain3', g: 1, pts: 3, name: 'Ba màn sạch lưới', desc: 'Qua 3 màn liền, từ màn 8 trở lên, mà không rơi quả bóng nào.' },
+  { id: 'oneball', g: 1, pts: 3, name: 'Một mình một ngựa', desc: 'Qua một màn từ 10 trở lên mà chỉ thả đúng một quả bóng.' },
+  { id: 'comeback', g: 1, pts: 2, name: 'Lội ngược dòng', desc: 'Qua màn trong hiệp phụ.' },
+  { id: 'fever5', g: 1, pts: 2, name: 'Sốt cao', desc: 'Lên Fever 5 lần trong một màn.' },
+  { id: 'ncrowd6', g: 1, pts: 2, name: 'Sáu bóng một lúc', desc: 'Có 6 quả bóng trên sân cùng lúc ở một màn thường.' },
+  { id: 'rare4', g: 1, pts: 3, name: 'Vận đỏ', desc: 'Có 4 thẻ Cực hiếm hoặc Huyền thoại trong một lượt.' },
 
   { id: 'j10', g: 2, pts: 1, name: 'Dạo chơi', desc: 'Tới màn 10.' },
   { id: 'j20', g: 2, pts: 2, name: 'Không muốn dừng', desc: 'Tới màn 20.' },
@@ -2662,6 +2752,11 @@ const ACH = [
   { id: 'x1m', g: 2, pts: 2, name: 'Gấp triệu', desc: 'Một quả bóng lớn gấp 1 triệu lần số gốc.' },
   { id: 'x1b', g: 2, pts: 3, name: 'Gấp tỷ', desc: 'Một quả bóng lớn gấp 1 tỷ lần số gốc.' },
   { id: 'crowd', g: 2, pts: 1, name: 'Sân chật', desc: 'Có 8 quả bóng trên sân cùng lúc.' },
+  { id: 'crowd12', g: 2, pts: 2, name: 'Hết chỗ đứng', desc: 'Có 12 quả bóng trên sân cùng lúc.' },
+  { id: 'j40', g: 2, pts: 4, name: 'Thiền định', desc: 'Tới màn 40.' },
+  { id: 'j50', g: 2, pts: 5, name: 'Vô tận', desc: 'Tới màn 50.' },
+  { id: 'x1t', g: 2, pts: 4, name: 'Gấp nghìn tỷ', desc: 'Một quả bóng lớn gấp 1 nghìn tỷ lần số gốc.' },
+  { id: 'x1qa', g: 2, pts: 5, name: 'Gấp triệu tỷ', desc: 'Một quả bóng lớn gấp 1 triệu tỷ lần số gốc.' },
 
   { id: 'balls3', g: 3, pts: 2, name: 'Đội hình đặc biệt', desc: 'Có 3 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'toybox', g: 3, pts: 2, name: 'Bàn đầy đồ chơi', desc: 'Có chong chóng, heo đất, đại bác và cổng nhân bản trong một lượt.' },
@@ -2671,6 +2766,23 @@ const ACH = [
   { id: 'song5', g: 3, pts: 1, name: 'Nhạc công', desc: 'Mở 5 bài hát.' },
   { id: 'song15', g: 3, pts: 2, name: 'Dàn nhạc', desc: 'Mở 15 bài hát.' },
   { id: 'song30', g: 3, pts: 3, name: 'Nhạc trưởng', desc: 'Mở 30 bài hát.' },
+  { id: 'song45', g: 3, pts: 3, name: 'Nhạc viện', desc: 'Mở 45 bài hát.' },
+  { id: 'song60', g: 3, pts: 3, name: 'Dàn nhạc giao hưởng', desc: 'Mở 60 bài hát.' },
+  { id: 'quads', g: 3, pts: 1, name: 'Tứ quý', desc: 'Có 4 số giống hệt nhau trong khay.' },
+  { id: 'n2048', g: 3, pts: 1, name: '2048', desc: 'Gộp ra đúng số 2048.' },
+  { id: 'fullhouse', g: 3, pts: 1, name: 'Kín khay', desc: 'Có 8 quả bóng trong khay.' },
+  { id: 'tile1k', g: 3, pts: 3, name: 'Số khổng lồ', desc: 'Gộp ra một số lớn gấp 1.024 lần số mua.' },
+  { id: 'balls5', g: 3, pts: 3, name: 'Đội hình trong mơ', desc: 'Có 5 loại bóng đặc biệt trong khay cùng lúc.' },
+  { id: 'allballs', g: 3, pts: 4, name: 'Đủ bộ bảy', desc: 'Có cả 7 loại bóng đặc biệt trong khay cùng lúc.' },
+  { id: 'ballMax', g: 3, pts: 2, name: 'Chuyên một môn', desc: 'Lấy đủ 2 thẻ riêng của một loại bóng đặc biệt.' },
+  { id: 'bZap', g: 3, pts: 3, name: 'Bão điện', desc: 'Một lượt có Bóng Sét, 2 thẻ Sét lan và 2 thẻ Thêm bumper nhân.' },
+  { id: 'bFire', g: 3, pts: 3, name: 'Lò lửa', desc: 'Một lượt có Bóng Lửa, 2 thẻ Lửa lớn và 3 thẻ Thêm bumper cộng.' },
+  { id: 'bGold', g: 3, pts: 3, name: 'Mỏ vàng', desc: 'Một lượt có Bóng Vàng, 2 thẻ Vàng ròng và 3 thẻ Rổ vàng.' },
+  { id: 'bHoop', g: 3, pts: 3, name: 'Vua rổ', desc: 'Một lượt có 3 thẻ Rổ rộng hơn, 4 thẻ Rổ nuôi bóng và Rổ thứ hai.' },
+  { id: 'pigs100', g: 3, pts: 2, name: 'Đại gia heo đất', desc: 'Đập vỡ 100 heo đất.', stat: 'pigs', goal: 100 },
+  { id: 'cannon100', g: 3, pts: 2, name: 'Pháo binh', desc: 'Ghi 100 cú đại bác.', stat: 'cannons', goal: 100 },
+  { id: 'chests50', g: 3, pts: 2, name: 'Thợ mở rương', desc: 'Mở 50 rương ở các bàn thưởng.', stat: 'chests', goal: 50 },
+  { id: 'chests200', g: 3, pts: 3, name: 'Vua mở rương', desc: 'Mở 200 rương ở các bàn thưởng.', stat: 'chests', goal: 200 },
 
   { id: 'dunks100', g: 4, pts: 1, name: 'Trăm cú úp', desc: 'Vào rổ 100 lần.', stat: 'dunks', goal: 100 },
   { id: 'dunks1k', g: 4, pts: 2, name: 'Nghìn cú úp', desc: 'Vào rổ 1.000 lần.', stat: 'dunks', goal: 1000 },
@@ -2681,7 +2793,64 @@ const ACH = [
   { id: 'bounce1m', g: 4, pts: 3, name: 'Triệu cú nảy', desc: '1 triệu cú nảy ghi điểm ở chế độ Chơi.', stat: 'bounces', goal: 1000000 },
   { id: 'runs10', g: 4, pts: 1, name: 'Chăm chỉ', desc: 'Chơi 10 lượt.', stat: 'runs', goal: 10 },
   { id: 'record', g: 4, pts: 1, name: 'Vượt chính mình', desc: 'Đi xa hơn kỷ lục cũ của chính bạn.' },
+  { id: 'runs50', g: 4, pts: 2, name: 'Khách ruột', desc: 'Chơi 50 lượt.', stat: 'runs', goal: 50 },
+  { id: 'runs200', g: 4, pts: 3, name: 'Người nhà', desc: 'Chơi 200 lượt.', stat: 'runs', goal: 200 },
+  { id: 'time5h', g: 4, pts: 3, name: 'Năm giờ trên sân', desc: 'Tổng thời gian trên sân đạt 5 giờ.' },
+  { id: 'time20h', g: 4, pts: 4, name: 'Hai mươi giờ trên sân', desc: 'Tổng thời gian trên sân đạt 20 giờ.' },
+  { id: 'dunks30k', g: 4, pts: 3, name: 'Ba vạn cú úp', desc: 'Vào rổ 30.000 lần.', stat: 'dunks', goal: 30000 },
+  { id: 'clutch100', g: 4, pts: 3, name: 'Sát thủ phút chót', desc: 'Ghi 100 cú chốt.', stat: 'clutch', goal: 100 },
+  { id: 'fevers500', g: 4, pts: 2, name: 'Hay lên cơn', desc: 'Lên Fever 500 lần.', stat: 'fevers', goal: 500 },
+  { id: 'merges500', g: 4, pts: 2, name: 'Thợ gộp', desc: 'Gộp số 500 lần.', stat: 'merges', goal: 500 },
+  { id: 'buys1k', g: 4, pts: 2, name: 'Khách sộp', desc: 'Mua 1.000 quả bóng.', stat: 'buys', goal: 1000 },
+  { id: 'lvBoss10', g: 4, pts: 2, name: 'Thợ săn trùm', desc: 'Hạ 10 ông trùm ở chế độ Chơi.', stat: 'lvBoss', goal: 10 },
+  { id: 'lvBoss50', g: 4, pts: 3, name: 'Khắc tinh của trùm', desc: 'Hạ 50 ông trùm ở chế độ Chơi.', stat: 'lvBoss', goal: 50 },
+  { id: 'bonus20', g: 4, pts: 2, name: 'Khách quen của két', desc: 'Chơi 20 bàn thưởng.', stat: 'bonus', goal: 20 },
+  { id: 'bonus100', g: 4, pts: 3, name: 'Ở luôn trong két', desc: 'Chơi 100 bàn thưởng.', stat: 'bonus', goal: 100 },
+
+  /* the biggest ball: the ladder of each mode is BALL_ACH below, whose entries are added to this list */
+  { id: 'nx100', g: 5, pts: 2, name: 'Nuôi lớn', desc: 'Chế độ Chơi: trong một màn, một quả bóng lớn gấp 100 lần số lúc thả.' },
+  { id: 'nx1k', g: 5, pts: 4, name: 'Nuôi khổng lồ', desc: 'Chế độ Chơi: trong một màn, một quả bóng lớn gấp 1.000 lần số lúc thả.' },
+  { id: 'pbBall', g: 5, pts: 1, name: 'Lớn hơn hôm qua', desc: 'Có quả bóng to hơn kỷ lục bóng cũ của bạn ở chế độ đang chơi.' },
+  { id: 'pbBall10', g: 5, pts: 2, name: 'Gấp mười hôm qua', desc: 'Có quả bóng to gấp 10 lần kỷ lục bóng cũ của bạn ở chế độ đang chơi.' },
+
+  { id: 'akill1', g: 6, pts: 1, name: 'Trùm đầu tiên', desc: 'Hạ một ông trùm ở Đấu Trùm.', stat: 'aKills', goal: 1 },
+  { id: 'akill50', g: 6, pts: 2, name: 'Dẹp loạn', desc: 'Hạ 50 ông trùm ở Đấu Trùm.', stat: 'aKills', goal: 50 },
+  { id: 'akill250', g: 6, pts: 3, name: 'Trùm của các trùm', desc: 'Hạ 250 ông trùm ở Đấu Trùm.', stat: 'aKills', goal: 250 },
+  { id: 'acup1', g: 6, pts: 1, name: 'Lấy lại sân đầu tiên', desc: 'Hạ trùm cuối của một sân.', stat: 'aCourts', goal: 1 },
+  { id: 'acup5', g: 6, pts: 2, name: 'Năm sân', desc: 'Lấy lại 5 sân.', stat: 'aCourts', goal: 5 },
+  { id: 'acup10', g: 6, pts: 3, name: 'Mười sân', desc: 'Lấy lại 10 sân.', stat: 'aCourts', goal: 10 },
+  { id: 'acup25', g: 6, pts: 4, name: 'Chủ giải đấu', desc: 'Lấy lại 25 sân.', stat: 'aCourts', goal: 25 },
+  { id: 'acup50', g: 6, pts: 5, name: 'Vô địch tuyệt đối', desc: 'Lấy lại 50 sân.', stat: 'aCourts', goal: 50 },
+  { id: 'abreak1', g: 6, pts: 1, name: 'Phá thủ', desc: 'Phá thủ của một ông trùm.', stat: 'breaks', goal: 1 },
+  { id: 'abreak10', g: 6, pts: 2, name: 'Thợ phá khiên', desc: 'Phá thủ của trùm 10 lần.', stat: 'breaks', goal: 10 },
+  { id: 'acut1', g: 6, pts: 1, name: 'Ngắt chiêu', desc: 'Ngắt một chiêu của trùm.', stat: 'cuts', goal: 1 },
+  { id: 'acut50', g: 6, pts: 2, name: 'Chặn họng', desc: 'Ngắt chiêu của trùm 50 lần.', stat: 'cuts', goal: 50 },
+  { id: 'ataps1k', g: 6, pts: 1, name: 'Tay ném', desc: 'Ném bồi 1.000 lần.', stat: 'taps', goal: 1000 },
+  { id: 'ataps10k', g: 6, pts: 2, name: 'Máy ném', desc: 'Ném bồi 10.000 lần.', stat: 'taps', goal: 10000 },
+  { id: 'astreak200', g: 6, pts: 1, name: 'Mưa đòn', desc: 'Nối 200 đòn liên hoàn ở Đấu Trùm.' },
+  { id: 'astreak500', g: 6, pts: 3, name: 'Bão đòn', desc: 'Nối 500 đòn liên hoàn ở Đấu Trùm.' },
+  { id: 'ahand10', g: 6, pts: 2, name: 'Tự tay hạ trùm', desc: 'Hạ 10 ông trùm ở Đấu Trùm khi đang TỰ GẠT.', stat: 'handKills', goal: 10 },
+  { id: 'afire100', g: 6, pts: 2, name: 'Người bốc lửa', desc: 'Vào BỐC LỬA 100 lần ở Đấu Trùm.', stat: 'aFevers', goal: 100 },
+
+  /* the biggest ball: each mode has its own scale of numbers, so each has its own ladder (BALL_ACH below) */
+
 ];
+const MODE_NAME = { normal: 'Chơi', joy: 'Sảng khoái', boss: 'Đấu Trùm' };
+/* the ladder of big-ball achievements of each mode, smallest first: [number, id, stars, name]. The modes do not share a
+   scale: a ball of the timed mode gains about a tenfold step every two or three levels, one of the joy mode two every
+   three levels, and in Đấu Trùm every court starts small again */
+const BALL_ACH = {
+  normal: [[1e3, 'nb1e3', 1, 'Bóng nghìn'], [1e6, 'nb1e6', 1, 'Bóng triệu'], [1e9, 'nb1e9', 2, 'Bóng tỷ'], [1e12, 'nb1e12', 3, 'Bóng nghìn tỷ'],
+    [1e15, 'nb1e15', 4, 'Bóng triệu tỷ'], [1e18, 'nb1e18', 5, 'Bóng tỷ tỷ'], [1e21, 'nb1e21', 6, 'Quả bóng không tưởng']],
+  joy: [[1e6, 'jb1e6', 1, 'Bong bóng triệu'], [1e12, 'jb1e12', 1, 'Bong bóng nghìn tỷ'], [1e18, 'jb1e18', 2, 'Bong bóng tỷ tỷ'],
+    [1e24, 'jb1e24', 3, 'Khinh khí cầu'], [1e30, 'jb1e30', 4, 'Mặt trăng'], [1e36, 'jb1e36', 5, 'Mặt trời']],
+  boss: [[1e4, 'ab1e4', 1, 'Bóng vạn'], [1e5, 'ab1e5', 2, 'Bóng mười vạn'], [1e6, 'ab1e6', 3, 'Bóng triệu sân trùm']],
+};
+{
+  const add = [];
+  for (const mode of ['normal', 'joy', 'boss']) for (const q of BALL_ACH[mode]) add.push({ id: q[1], g: 5, pts: q[2], name: q[3], desc: (mode === 'normal' ? 'Chế độ Chơi' : MODE_NAME[mode]) + ': một quả bóng đạt ' + fmt(q[0]) + '.' });
+  ACH.splice.apply(ACH, [ACH.findIndex((a) => a.id === 'nx100'), 0].concat(add));
+}
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;
 for (const a of ACH) {
@@ -2763,12 +2932,67 @@ function hsDate(d) {
   return t.getDate() + '/' + (t.getMonth() + 1);
 }
 
+/* ---------- the biggest ball ----------
+   run.maxBall is the biggest number any ball has reached in the run being played, over all its levels (bonus tables
+   aside: their numbers are a show). Each mode keeps its own best ever, because their numbers are not on one scale; a run
+   starts knowing the best there was before it (run.ballPb), which is what the little gauge in the top bar measures
+   against. run.ballNext is the next number at which something happens, so the game only asks once it is passed. */
+function ballRec(mode) { return S.prof.st['maxBall_' + (mode || run.mode)] || 0; }
+function ballBegin() {
+  /* (a run a test bot started stays a bot's run after the bot has left: nothing of it goes on record) */
+  run.real = live();
+  run.maxBall = 0; run.ballAch = 0; run.ballBeat = false;
+  run.ballPb = live() ? ballRec(run.mode) : 0;
+  run.ballNext = 0;
+  onBall(0);
+}
+function onBall(v) {
+  const list = BALL_ACH[run.mode] || [], pb = run.ballPb;
+  if (live() && run.real) {
+    while (run.ballAch < list.length && v >= list[run.ballAch][0]) award(list[run.ballAch++][1]);
+    if (!run.ballBeat && pb > 0 && v > pb) {
+      run.ballBeat = true; S.chipBump = 1;
+      toast('rec', 'Bóng ' + fmt(v), 'To hơn mọi quả bóng trước đây của bạn ở chế độ ' + MODE_NAME[run.mode]);
+      award('pbBall');
+    }
+    if (pb > 0 && v >= pb * 10) award('pbBall10');
+  }
+  /* the next number at which there is something to do: the next rung of the ladder, the old best, ten times the old best */
+  let next = run.ballAch < list.length ? list[run.ballAch][0] : Infinity;
+  if (pb > 0) { if (!run.ballBeat) next = Math.min(next, pb); else if (v < pb * 10) next = Math.min(next, pb * 10); }
+  run.ballNext = next;
+}
+/* a run read back from the save keeps its biggest ball and the record it set out against */
+function ballResume() {
+  run.real = true;
+  run.maxBall = Math.max(0, +run.maxBall || 0); run.ballPb = Math.max(0, +run.ballPb || 0); run.ballBeat = !!run.ballBeat;
+  const list = BALL_ACH[run.mode] || [];
+  run.ballAch = 0;
+  while (run.ballAch < list.length && S.prof.ach[list[run.ballAch][1]]) run.ballAch++;
+  onBall(run.maxBall);
+}
+/* what the saved records already prove is credited when a run starts (levels reached before these achievements existed) */
+function retroAwards() {
+  if (!live() || arena()) return;
+  const best = Math.max(hsBestLevel(run.mode, run.rid), (joy() ? S.best.joy : S.best.level) || 0);
+  if (joy()) { if (best >= 40) award('j40'); if (best >= 50) award('j50'); }
+  else { if (best >= 30) award('n30'); if (best >= 35) award('n35'); if (best >= 40) award('n40'); if (best >= 50) award('n50'); }
+  for (const s of ['pigs', 'cannons', 'chests', 'runs', 'dunks', 'clutch', 'bounces', 'fevers', 'merges', 'buys', 'lvBoss', 'bonus']) bump(s, 0);
+  if (songsOpen() >= 45) award('song45');
+  if (songsOpen() >= 60) award('song60');
+}
+/* put the run's biggest ball on record (asked for whenever a level ends, a boss falls or the player leaves) */
+function ballSave() {
+  if (!live() || !run || !run.real || !(run.maxBall > 0)) return;
+  peak('maxBall_' + run.mode, run.maxBall); peak('maxBall', run.maxBall);
+}
 /* called once per level reached */
 function onLevel(L) {
   if (!live()) return;
-  if (joy()) { if (L >= 10) award('j10'); if (L >= 20) award('j20'); if (L >= 30) award('j30'); }
+  if (joy()) { if (L >= 10) award('j10'); if (L >= 20) award('j20'); if (L >= 30) award('j30'); if (L >= 40) award('j40'); if (L >= 50) award('j50'); }
   else {
     if (L >= 5) award('n5'); if (L >= 10) award('n10'); if (L >= 15) award('n15'); if (L >= 20) award('n20'); if (L >= 25) award('n25');
+    if (L >= 30) award('n30'); if (L >= 35) award('n35'); if (L >= 40) award('n40'); if (L >= 50) award('n50');
     if (L >= 12 && !run.usedRevive) award('norevive');
   }
   if (!run.pbBeat && run.pb >= 2 && L > run.pb) {
@@ -2783,6 +3007,9 @@ function onMoney() {
   if (run.total >= 1e6) award('m1e6');
   if (run.total >= 1e9) award('m1e9');
   if (run.total >= 1e12) award('m1e12');
+  if (run.total >= 1e15) award('m1e15');
+  if (run.total >= 1e18) award('m1e18');
+  if (run.total >= 1e21) award('m1e21');
 }
 function onCard() {
   bump('cards');
@@ -2791,7 +3018,19 @@ function onCard() {
   let n = 0;
   for (const t of run.tiles) if (t && t.type !== 'norm' && !kinds[t.type]) { kinds[t.type] = 1; n++; }
   if (n >= 3) award('balls3');
+  if (n >= 5) award('balls5');
+  if (n >= 7) award('allballs');
   if (run.up.spin && run.up.pig && run.up.cannon && run.up.dup) award('toybox');
+  let rare = 0;
+  for (const id of run.upList) if (UP_BY_ID[id] && UP_BY_ID[id].rar >= 2) rare++;
+  if (rare >= 4) award('rare4');
+  const u = run.up;
+  for (const id of ['zapUp', 'fireUp', 'goldUp', 'ghostUp', 'bombUp', 'twinUp', 'magUp']) if (u[id] >= 2) award('ballMax');
+  /* builds: a ball, its own cards and the furniture that suits it */
+  if (u.zap && u.zapUp >= 2 && u.xmul >= 2) award('bZap');
+  if (u.fire && u.fireUp >= 2 && u.xadd >= 3) award('bFire');
+  if (u.gold && u.goldUp >= 2 && u.hoopMul >= 3) award('bGold');
+  if (u.hoopW >= 3 && u.dunkUp >= 4 && u.hoop2) award('bHoop');
 }
 /* ===================== songs: every bounce plays the next note of a tune =====================
    Only melodies old enough to belong to everyone: folk tunes and classical pieces first published before 1929.
@@ -2936,6 +3175,8 @@ function bounceNote(soft) {
       if (after >= 5) award('song5');
       if (after >= 15) award('song15');
       if (after >= 30) award('song30');
+      if (after >= 45) award('song45');
+      if (after >= 60) award('song60');
     }
   }
   const sg = songCur();
@@ -3281,6 +3522,7 @@ function arenaSpend(n) { run.money -= n; AR().c.money = run.money; S.dirty = tru
 function arenaBegin() {
   const A = AR();
   if (A.c.won) courtAdvance();
+  arenaSyncStats();
   run.level = 1; run.revives = 0; run.rid = 0;
   arenaApply();
   run.slots = ballsOwned();
@@ -3513,7 +3755,7 @@ function bossTouch(o, b) {
   if ((b.bossT || 0) > lvl.t) return;
   const d = Math.hypot(b.x - o.x, b.y - o.y) || 1;
   let k = 1, tag = '';
-  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) bump('cannons'); }
+  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) { bump('cannons'); award('cannonBoss'); } }
   if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') guardBreak(o); }
   /* the timed mode's golden ball pays double in a hoop: here it hits twice as hard */
   if (!arena() && b.type === 'gold') { k *= run.m.gold; tag = (tag ? tag + ' · ' : '') + 'VÀNG ×' + run.m.gold; }
@@ -3562,6 +3804,7 @@ function bossTap(x, y) {
   const d = Math.hypot(x - o.x, y - o.y) || 1, nx = d > 4 ? (x - o.x) / d : 0, ny = d > 4 ? (y - o.y) / d : 1;
   shotFx(FW / 2 + rnd(-30, 30), FH - 4, o.x + nx * Math.min(d, o.r), o.y + ny * Math.min(d, o.r));
   bossHurt(o, tapV(), { tap: true, nx, ny });
+  bump('taps');
   if (live() && arena() && !AR().flags.tapped) { AR().flags.tapped = 1; S.dirty = true; }
   return true;
 }
@@ -3608,6 +3851,8 @@ function bossHurt(o, v, h) {
   /* the fire line: Đấu Trùm fills its own; on a boss level of the timed mode a blow feeds that mode's fever like any bounce */
   if (!A) comboHit(tap ? 0.5 : crit ? 2 : 1);
   else if (run.feverT <= 0) { run.fever += tap ? AE.tapFever : crit ? 2 : 1; if (run.fever >= run.feverNeed) arenaFever(); }
+  if (A) { if (lvl.streak >= 200) { award('astreak200'); if (lvl.streak >= 500) award('astreak500'); } }
+  else if (lvl.streak >= 150) award('streak150');
   if (S.fxOn && !S.sim) {
     const n = lvl.streak;
     if (n === 10 || n === 25 || n === 50 || n === 100 || (n > 100 && n % 100 === 0)) { popup(FW / 2, 64, 'LIÊN HOÀN ×' + n + '!', SUN, 22, 1.3, 1); Sfx.tier(Math.min(5, Math.floor(n / 20) + 1)); }
@@ -3622,6 +3867,7 @@ function guardBreak(o) {
   ring(o.x, o.y, o.r, o.r + 60, 0.4, MINT, 6); ring(o.x, o.y, o.r * 0.6, o.r + 100, 0.55, PAPER, 4);
   spark(o.x, o.y - o.r * 0.4, '#aab4ff', 22, 420, 0.7); shake(9); flash(MINT, 0.3); slowmo(0.15, 0.22); Sfx.shatter();
   bossSay(o, 'Ối! Tay ta…', 1.4);
+  bump('breaks'); run.breaks = (run.breaks || 0) + 1;
   if (live() && !fightSeen('broke')) { say('PHÁ THỦ: trùm choáng ' + AE.dizzy + ' giây, mọi cú đánh lúc này mạnh gấp đôi', 4.5, true); }
 }
 /* enough hits while he winds up, and the move never happens */
@@ -3630,6 +3876,7 @@ function cutMove(o) {
   popup(o.x, o.y - o.r - 40, 'NGẮT CHIÊU!', MINT, 21, 1.2, 1);
   ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
   bossSay(o, 'Ơ…?', 1);
+  bump('cuts'); run.cuts = (run.cuts || 0) + 1;
   if (live() && !fightSeen('cut')) { say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
 }
 /* the first time the net saves a ball, say what it is and that it comes back */
@@ -3638,7 +3885,16 @@ function arenaNetSaved() {
   lvl.netSaves = (lvl.netSaves || 0) + 1;
   if (live() && !A.flags.net) { A.flags.net = 1; S.dirty = true; say('LƯỚI CỨU: lưới dưới tay gạt đỡ một quả bóng rơi, rồi ' + netCooldown() + ' giây sau mới hồi lại. Mua «Lưới hồi nhanh» để hồi sớm hơn', 5, true); }
 }
+/* kills and courts won before they were counted towards achievements are credited the next time the mode is opened */
+function arenaSyncStats() {
+  if (!live()) return;
+  const A = AR(), st = S.prof.st;
+  if ((st.aKills || 0) < A.kills) st.aKills = A.kills;
+  if ((st.aCourts || 0) < A.court) st.aCourts = A.court;
+  bump('aKills', 0); bump('aCourts', 0);
+}
 function arenaFever() {
+  bump('aFevers');
   run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
   if (!S.sim) banner('BỐC LỬA ×' + run.m.feverMul, 'Đồ cộng gấp đôi, đòn đánh gấp đôi trong ' + run.m.feverDur + ' giây', 1.5);
   flash(PUNCH, 0.4); Sfx.fever();
@@ -3648,6 +3904,9 @@ function bossDown(o, clutch) {
   o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x; o.stun = 0; o.guard = 0;
   for (const b of balls) if (b.fl) flurryEnd(b);
   A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;
+  bump('aKills'); if (o.last) bump('aCourts');
+  if (A.flags.manual) bump('handKills');
+  ballSave();
   if (o.last) { A.c.won = 1; lvl.courtDone = true; }
   lvl.nextT = 1.9; lvl.clutchT = 0; lvl.ko = 1.5; lvl.koBig = o.last;
   arenaPay(bounty, o.x, o.y, false);
@@ -4104,11 +4363,12 @@ function bonusFinish() {
   const B = lvl.bonus, L = run.level, got = B.got, n = B.marks.length;
   B.paid = true; run.inBonus = 0;
   const lines = bonusPrizes(got);
-  run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3) };
+  run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3), tier: lvl.maxTier };
   if (S.sim) (run.bonusLog = run.bonusLog || []).push(run.lastBonus);
   run.chests = (run.chests || 0) + got;
   bump('bonus'); bump('chests', got);
   if (got >= n) award('vault3');
+  if (run.chests >= 9) award('vault9');
   if (!lines.length) lines.push('Két chưa tới rương nào. Lần sau để bóng vào rổ nhiều hơn nhé.');
   else if (got < n) lines.push('Rương ' + (got + 1) + ' còn khoá: két cần đầy hơn nữa.');
   if (S.sim) { startLevel(L + 1); return; }
@@ -4261,6 +4521,10 @@ function lvBossDown(o, clutch) {
   bump('lvBoss');
   award('boss1');
   if (run.bossKills >= 3) award('boss3');
+  if (run.bossKills >= 4) award('boss4');
+  if (run.timeMax - run.timeLeft <= 12) award('bossQuick');
+  if (!(lvl.taps > 0)) award('bossNoTap');
+  ballSave();
   bossSay(o, o.def.out, 1.6);
   levelClear();
   if (!S.sim) banner('HẠ TRÙM!', o.def.name + ' · thêm 1 hiệp phụ', 2.6);
@@ -4470,6 +4734,7 @@ function updateFx(dt) {
   }
   /* the lit end of the boss's health bar: it waits a moment after a blow, then follows */
   if (S.hpBump > 0) S.hpBump = Math.max(0, S.hpBump - dt * 6);
+  if (S.chipBump > 0) S.chipBump = Math.max(0, S.chipBump - dt * 2.5);
   if (S.hpHold > 0) S.hpHold -= dt;
   else S.hpGhost += (S.progShown - S.hpGhost) * Math.min(1, dt * 5);
   if (S.hpGhost > S.progShown) S.hpGhost = S.progShown;
@@ -5118,9 +5383,12 @@ function drawHUD(c) {
 
   /* a bonus table shows its vault here, a boss level the boss's health */
   if (bonus()) { drawVault(c); return; }
-  if (lvl.boss) { drawHpBar(c, lvl.boss, ''); drawFeverLine(c); return; }
+  /* the biggest ball of the run has a gauge at the right end of the bar, which is that much shorter */
+  const chip = !S.demo, cw = chip ? CHIP_W + 6 : 0;
+  if (chip) drawBallChip(c);
+  if (lvl.boss) { drawHpBar(c, lvl.boss, '', LW - 24 - cw); drawFeverLine(c); return; }
   /* progress to the level target */
-  const px = 12, py = 31, pw = LW - 24, ph = 15;
+  const px = 12, py = 31, pw = LW - 24 - cw, ph = 15;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const f = clamp(S.progShown, 0, 1), fp = clamp(S.prevShown, f, 1);
   const lb = S.screen === 'play' && !S.demo ? leadBall() : null, hot = !!lb && lvl.clutchT > 0;
@@ -5146,11 +5414,35 @@ function drawHUD(c) {
   }
   const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
-  txt(c, hot ? 'VÀO RỔ LÀ QUA MÀN' : '$' + fmt(run.earned) + ' / $' + fmt(run.target), LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  txt(c, hot ? 'VÀO RỔ LÀ QUA MÀN' : '$' + fmt(run.earned) + ' / $' + fmt(run.target), px + pw / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
   /* the crown of the ball to watch sits on the bar where that ball would take it */
   if (lb && fp > f + 0.004) drawCrown(c, clamp(px + pw * fp, px + 9, px + pw - 9), py + 2.5, 0.92 + 0.22 * beat);
 
   drawFeverLine(c);
+}
+/* The biggest ball of this run, at the right end of the bar: a little ball and its number. The gold behind it shows
+   how far that is on the way to the biggest ball the player ever had in this mode before this run, counted in
+   tenfold steps (numbers here grow by multiplying), and the whole gauge turns gold once the old best is beaten. */
+const CHIP_W = 88;
+function ballGauge() {
+  const v = run.maxBall || 0, pb = run.ballPb || 0, beat = pb > 0 && v > pb;
+  return { v, pb, beat, f: beat ? 1 : pb > 0 && v > 0 ? clamp(Math.log10(1 + v) / Math.log10(1 + pb), 0.04, 1) : 0 };
+}
+function drawBallChip(c) {
+  const x = LW - 12 - CHIP_W, y = 31, h = 15, g = ballGauge(), v = g.v, beat = g.beat, f = g.f;
+  const pop = REDUCE ? 0 : S.chipBump || 0;
+  c.save();
+  if (pop > 0) { c.translate(x + CHIP_W / 2, y + h / 2); c.scale(1 + 0.18 * pop, 1 + 0.18 * pop); c.translate(-x - CHIP_W / 2, -y - h / 2); }
+  rr(c, x, y, CHIP_W, h, 7.5); c.fillStyle = '#232b78'; c.fill();
+  if (f > 0) {
+    c.save(); rr(c, x, y, CHIP_W, h, 7.5); c.clip();
+    c.fillStyle = beat ? SUN : 'rgba(255,201,40,.42)'; c.fillRect(x, y, CHIP_W * f, h);
+    c.restore();
+  }
+  rr(c, x, y, CHIP_W, h, 7.5); c.lineWidth = 2; c.strokeStyle = beat ? SUN : PAPER; c.stroke();
+  drawBall(c, x + 10, y + h / 2, 5.5, 'norm', '', 0.4, 1);
+  txt(c, v > 0 ? fmt(v) : '·', x + 18 + (CHIP_W - 22) / 2, y + h / 2, 11.5, beat ? INK : PAPER, beat ? null : INK, 3.2);
+  c.restore();
 }
 /* fever charge */
 function drawFeverLine(c) {
@@ -5610,7 +5902,8 @@ function drawArenaHUD(c) {
   if (Sfx.isMuted()) { c.strokeStyle = PUNCH; c.beginPath(); c.moveTo(x + 4, y - 4); c.lineTo(x + 9, y + 4); c.moveTo(x + 9, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); }
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
-  drawHpBar(c, o, cd.name);
+  drawHpBar(c, o, cd.name, LW - 24 - CHIP_W - 6);
+  drawBallChip(c);
   /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
   const pw = LW - 24, fy = 50, fh = 4.5, fx0 = 12;
   rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
@@ -5619,8 +5912,8 @@ function drawArenaHUD(c) {
 }
 /* a boss's health: it empties from the right; the pale end is what the ball to watch would take off now. `idle` is what
    the bar says while no boss is standing */
-function drawHpBar(c, o, idle) {
-  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = LW - 24, ph = 15 + bump * 2.4;
+function drawHpBar(c, o, idle, w) {
+  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = w || LW - 24, ph = 15 + bump * 2.4;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
   const hot = !!o && lvl.clutchT > 0 && S.screen === 'play';
@@ -5637,7 +5930,7 @@ function drawHpBar(c, o, idle) {
   const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
   const label = !o ? idle : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
-  txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  txt(c, label, px + pw / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
 }
 
 /* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */
@@ -6306,6 +6599,20 @@ function renderProf(tab) {
   const body = $('pfBody');
   body.textContent = ''; body.scrollTop = 0;
   if (tab === 'ach') {
+    const rh = el('h3', '', 'Các hạng');
+    rh.append(el('small', '', 'hạng ' + (t.ix + 1) + '/' + TIERS.length));
+    body.append(rh);
+    const all = !!S.tiersOpen, from = all ? 0 : Math.max(0, Math.min(t.ix - 1, TIERS.length - 5)), to = all ? TIERS.length - 1 : Math.min(TIERS.length - 1, from + 4);
+    for (let i = from; i <= to; i++) {
+      const x = TIERS[i], row = el('div', 'tl' + (i === t.ix ? ' cur' : i > t.ix ? ' off' : '')), dot = el('i');
+      dot.style.setProperty('--c', x.col);
+      row.append(dot, el('span', '', x.n + (i === t.ix ? ' (bạn đang ở đây)' : '')), el('span', '', i > t.ix ? 'còn ' + (x.at - t.n) + ' sao' : 'từ ' + x.at + ' sao'));
+      body.append(row);
+    }
+    const more = el('button', 'opt', all ? 'Thu gọn danh sách hạng' : 'Xem cả ' + TIERS.length + ' hạng');
+    more.type = 'button'; more.id = 'tiersAll';
+    more.addEventListener('click', () => { S.tiersOpen = !all; Sfx.ui(); renderProf('ach'); });
+    body.append(more);
     ACH_GROUP.forEach((gn, g) => {
       const list = ACH.filter((a) => a.g === g), h = el('h3', '', gn);
       h.append(el('small', '', list.filter((a) => S.prof.ach[a.id]).length + '/' + list.length));
@@ -6323,16 +6630,10 @@ function renderProf(tab) {
         body.append(row);
       }
     });
-    body.append(el('h3', '', 'Các hạng'));
-    TIERS.forEach((x, i) => {
-      const row = el('div', 'tl' + (i === t.ix ? ' cur' : '')), dot = el('i');
-      dot.style.setProperty('--c', x.col);
-      row.append(dot, el('span', '', x.n + (i === t.ix ? ' (bạn đang ở đây)' : '')), el('span', '', 'từ ' + x.at + ' sao'));
-      body.append(row);
-    });
   } else if (tab === 'hs') {
     for (const mode of ['normal', 'joy']) {
       body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Chơi'));
+      if (ballRec(mode) > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec(mode))));
       const list = hsList(mode);
       if (!list.length) { body.append(el('p', 'empty', 'Chưa có lượt nào. Lượt chơi được ghi lại từ khi tới màn 2.')); continue; }
       list.forEach((x, i) => {
@@ -6343,6 +6644,12 @@ function renderProf(tab) {
         row.append(el('span', 'n', '#' + (i + 1)), lv, el('span', '', x.t > 0 ? '$' + fmt(x.t) : ''), el('span', 'd', hsDate(x.d)));
         body.append(row);
       });
+    }
+    const AA = S.prof.arena;
+    if (AA || ballRec('boss') > 0) {
+      body.append(el('h3', '', 'Đấu Trùm'));
+      if (ballRec('boss') > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec('boss'))));
+      if (AA) body.append(el('p', 'empty', 'Đang ở sân ' + ((AA.court | 0) + 1) + ' · đã hạ ' + (AA.kills | 0) + ' trùm · ' + (AA.cups | 0) + ' cúp'));
     }
     body.append(el('p', 'empty', 'Kỷ lục được lưu trên máy này. Xếp theo màn tới được, rồi tới tổng tiền.'));
   } else if (tab === 'song') {
@@ -6390,7 +6697,11 @@ function renderProf(tab) {
     row('Số lần vào rổ', n('dunks'));
     row('Cú chốt', n('clutch'));
     row('Cú vào rổ lớn nhất', '$' + fmt(st.maxDunk || 0));
-    row('Quả bóng lớn nhất', fmt(st.maxBall || 0));
+    row('Bóng to nhất, chế độ Chơi', st.maxBall_normal > 0 ? fmt(st.maxBall_normal) : 'chưa có');
+    row('Bóng to nhất, Sảng khoái', st.maxBall_joy > 0 ? fmt(st.maxBall_joy) : 'chưa có');
+    row('Bóng to nhất, Đấu Trùm', st.maxBall_boss > 0 ? fmt(st.maxBall_boss) : 'chưa có');
+    /* (the one best there was before each mode kept its own is shown for as long as it is still the biggest) */
+    if ((st.maxBall || 0) > Math.max(st.maxBall_normal || 0, st.maxBall_joy || 0, st.maxBall_boss || 0)) row('Bóng to nhất trước đây (chung các chế độ)', fmt(st.maxBall));
     row('Combo dài nhất', '×' + n('maxCombo'));
     row('Lần lên Fever', n('fevers'));
     row('Bóng đã mua', n('buys'));
@@ -6459,11 +6770,21 @@ function renderSet() {
   if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : arena() ? 'TẮT (tự gạt, đòn ×' + trimNum(AE.handK) + ')' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
   $('bTut').textContent = 'Bật lại chỉ dẫn lúc chơi';
 }
+/* the run's biggest ball in words, beside the record of the mode: what the little gauge in the top bar shows */
+function ballLine() {
+  const v = run.maxBall || 0, pb = run.ballPb || 0;
+  return 'Bóng to nhất ' + (arena() ? 'sân này' : 'lượt này') + ': ' + (v > 0 ? fmt(v) : 'chưa có') + (v > pb && pb > 0 ? ' · kỷ lục mới' : pb > 0 ? ' · kỷ lục ' + fmt(pb) : '');
+}
 function renderPause() {
   const box = $('pBuild');
   box.textContent = '';
-  if (arena()) { box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp')); return; }
+  if (arena()) {
+    box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp'));
+    box.append(el('p', 'sub', ballLine()));
+    return;
+  }
   box.append(el('p', 'sub', 'Màn ' + run.level + ' · tổng thu $' + fmt(run.total) + ' · Hạng ' + tierInfo().cur.n));
+  box.append(el('p', 'sub', ballLine()));
   const ids = Object.keys(run.up);
   if (ids.length) {
     const wrap = el('div', 'chips');
@@ -6492,6 +6813,7 @@ function renderEnd(kind) {
     row('Tới màn', '' + run.level);
     row('Tổng thu', '$' + fmt(run.total));
     row('Cú vào rổ lớn nhất', '$' + fmt(run.bestDunk));
+    row('Bóng to nhất', fmt(run.maxBall || 0) + (run.maxBall > 0 && run.maxBall > run.ballPb ? ' · kỷ lục mới' : run.ballPb > 0 ? ' · kỷ lục ' + fmt(run.ballPb) : ''));
     row('Combo dài nhất', '×' + run.maxCombo);
     row('Số lần vào rổ', '' + run.dunks);
     row('Cú chốt', '' + (run.clutches || 0));
@@ -6504,6 +6826,7 @@ function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = JOY_AT;
+  $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
   const tray = $('helpTray'), ic = (a) => iconCanvas(a, 30, true), sign = (s) => el('span', '', s);
@@ -6527,7 +6850,8 @@ function renderHelp() {
 /* ---------- flow ---------- */
 function goMenu() {
   /* a run that is left is still a run: it stays on the record table */
-  if (run && run.rid && lvl && live() && S.screen !== 'over') { if (!bonus()) peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
+  if (run && lvl && live()) ballSave();
+  if (run && run.rid && lvl && live() && S.screen !== 'over') { if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
   if (S.prof) saveBest();
   S.demo = true; S.sim = false; S.bot = null; S.paused = false;
   releaseAll();
@@ -6738,6 +7062,7 @@ function bindUi() {
   /* sound may only start inside a real tap, click or key press, so every one of them tries */
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Sfx.init(), { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden && run && lvl && live()) ballSave();
     if (document.hidden && S.dirty) saveBest();
     if (document.hidden && !S.demo && S.screen === 'play' && !S.paused) setPaused(true);
   });
@@ -6778,6 +7103,7 @@ function frame(ts) {
 /* ---------- keep a run across a republish of the page ---------- */
 function snapshot() {
   if (!run || S.demo || S.sim || S.screen === 'over') return {};
+  if (lvl) ballSave();
   /* Đấu Trùm keeps itself in the save; all a reload needs to know is to go back there */
   if (arena()) { if (S.prof) saveBest(); return { v: 1, run: { mode: 'boss', m: {}, tiles: [] }, screen: 'play' }; }
   try { return { v: 1, run: JSON.parse(JSON.stringify(run)), screen: S.screen }; } catch (e) { return {}; }
@@ -6796,6 +7122,7 @@ function restore(data) {
     if (data.run.mode !== mode) { run.mode = mode; run.m.auto = true; run.level = Math.max(1, run.level | 0); run.target = targetFor(run.level); run.earned = 0; run.money = 0; run.feverNeed = blank.feverNeed; }
     for (const t of run.tiles) if (t && t.st !== 'ready') { t.st = 'ready'; t.cool = 0; }
     if (!run.rid) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); }
+    ballResume();
     S.coach = null; S.hintLock = 0; S.prevShown = 0;
     balls.length = 0; pend.length = 0; clearFx();
     run.clockOn = false; run.lastSec = -1;
@@ -6863,7 +7190,8 @@ function simRun(opt) {
       }
     } else if (S.screen === 'upgrade') {
       levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
-        mx: lvl.maxV, tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
+        mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
+        tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
       if (run.level >= maxL) break;
       let pickI = Math.floor(Math.random() * S.offer.length);
@@ -6974,7 +7302,9 @@ function start(data) {
   if (location.hash === '#dev') {
     window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
-      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
+      get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
+      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause };
   }
   requestAnimationFrame(frame);
 }

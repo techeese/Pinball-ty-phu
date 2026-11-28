@@ -167,11 +167,12 @@ function bonusFinish() {
   const B = lvl.bonus, L = run.level, got = B.got, n = B.marks.length;
   B.paid = true; run.inBonus = 0;
   const lines = bonusPrizes(got);
-  run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3) };
+  run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3), tier: lvl.maxTier };
   if (S.sim) (run.bonusLog = run.bonusLog || []).push(run.lastBonus);
   run.chests = (run.chests || 0) + got;
   bump('bonus'); bump('chests', got);
   if (got >= n) award('vault3');
+  if (run.chests >= 9) award('vault9');
   if (!lines.length) lines.push('Két chưa tới rương nào. Lần sau để bóng vào rổ nhiều hơn nhé.');
   else if (got < n) lines.push('Rương ' + (got + 1) + ' còn khoá: két cần đầy hơn nữa.');
   if (S.sim) { startLevel(L + 1); return; }
@@ -324,6 +325,10 @@ function lvBossDown(o, clutch) {
   bump('lvBoss');
   award('boss1');
   if (run.bossKills >= 3) award('boss3');
+  if (run.bossKills >= 4) award('boss4');
+  if (run.timeMax - run.timeLeft <= 12) award('bossQuick');
+  if (!(lvl.taps > 0)) award('bossNoTap');
+  ballSave();
   bossSay(o, o.def.out, 1.6);
   levelClear();
   if (!S.sim) banner('HẠ TRÙM!', o.def.name + ' · thêm 1 hiệp phụ', 2.6);

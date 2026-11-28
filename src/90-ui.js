@@ -166,6 +166,20 @@ function renderProf(tab) {
   const body = $('pfBody');
   body.textContent = ''; body.scrollTop = 0;
   if (tab === 'ach') {
+    const rh = el('h3', '', 'Các hạng');
+    rh.append(el('small', '', 'hạng ' + (t.ix + 1) + '/' + TIERS.length));
+    body.append(rh);
+    const all = !!S.tiersOpen, from = all ? 0 : Math.max(0, Math.min(t.ix - 1, TIERS.length - 5)), to = all ? TIERS.length - 1 : Math.min(TIERS.length - 1, from + 4);
+    for (let i = from; i <= to; i++) {
+      const x = TIERS[i], row = el('div', 'tl' + (i === t.ix ? ' cur' : i > t.ix ? ' off' : '')), dot = el('i');
+      dot.style.setProperty('--c', x.col);
+      row.append(dot, el('span', '', x.n + (i === t.ix ? ' (bạn đang ở đây)' : '')), el('span', '', i > t.ix ? 'còn ' + (x.at - t.n) + ' sao' : 'từ ' + x.at + ' sao'));
+      body.append(row);
+    }
+    const more = el('button', 'opt', all ? 'Thu gọn danh sách hạng' : 'Xem cả ' + TIERS.length + ' hạng');
+    more.type = 'button'; more.id = 'tiersAll';
+    more.addEventListener('click', () => { S.tiersOpen = !all; Sfx.ui(); renderProf('ach'); });
+    body.append(more);
     ACH_GROUP.forEach((gn, g) => {
       const list = ACH.filter((a) => a.g === g), h = el('h3', '', gn);
       h.append(el('small', '', list.filter((a) => S.prof.ach[a.id]).length + '/' + list.length));
@@ -183,16 +197,10 @@ function renderProf(tab) {
         body.append(row);
       }
     });
-    body.append(el('h3', '', 'Các hạng'));
-    TIERS.forEach((x, i) => {
-      const row = el('div', 'tl' + (i === t.ix ? ' cur' : '')), dot = el('i');
-      dot.style.setProperty('--c', x.col);
-      row.append(dot, el('span', '', x.n + (i === t.ix ? ' (bạn đang ở đây)' : '')), el('span', '', 'từ ' + x.at + ' sao'));
-      body.append(row);
-    });
   } else if (tab === 'hs') {
     for (const mode of ['normal', 'joy']) {
       body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Chơi'));
+      if (ballRec(mode) > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec(mode))));
       const list = hsList(mode);
       if (!list.length) { body.append(el('p', 'empty', 'Chưa có lượt nào. Lượt chơi được ghi lại từ khi tới màn 2.')); continue; }
       list.forEach((x, i) => {
@@ -203,6 +211,12 @@ function renderProf(tab) {
         row.append(el('span', 'n', '#' + (i + 1)), lv, el('span', '', x.t > 0 ? '$' + fmt(x.t) : ''), el('span', 'd', hsDate(x.d)));
         body.append(row);
       });
+    }
+    const AA = S.prof.arena;
+    if (AA || ballRec('boss') > 0) {
+      body.append(el('h3', '', 'Đấu Trùm'));
+      if (ballRec('boss') > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec('boss'))));
+      if (AA) body.append(el('p', 'empty', 'Đang ở sân ' + ((AA.court | 0) + 1) + ' · đã hạ ' + (AA.kills | 0) + ' trùm · ' + (AA.cups | 0) + ' cúp'));
     }
     body.append(el('p', 'empty', 'Kỷ lục được lưu trên máy này. Xếp theo màn tới được, rồi tới tổng tiền.'));
   } else if (tab === 'song') {
@@ -250,7 +264,11 @@ function renderProf(tab) {
     row('Số lần vào rổ', n('dunks'));
     row('Cú chốt', n('clutch'));
     row('Cú vào rổ lớn nhất', '$' + fmt(st.maxDunk || 0));
-    row('Quả bóng lớn nhất', fmt(st.maxBall || 0));
+    row('Bóng to nhất, chế độ Chơi', st.maxBall_normal > 0 ? fmt(st.maxBall_normal) : 'chưa có');
+    row('Bóng to nhất, Sảng khoái', st.maxBall_joy > 0 ? fmt(st.maxBall_joy) : 'chưa có');
+    row('Bóng to nhất, Đấu Trùm', st.maxBall_boss > 0 ? fmt(st.maxBall_boss) : 'chưa có');
+    /* (the one best there was before each mode kept its own is shown for as long as it is still the biggest) */
+    if ((st.maxBall || 0) > Math.max(st.maxBall_normal || 0, st.maxBall_joy || 0, st.maxBall_boss || 0)) row('Bóng to nhất trước đây (chung các chế độ)', fmt(st.maxBall));
     row('Combo dài nhất', '×' + n('maxCombo'));
     row('Lần lên Fever', n('fevers'));
     row('Bóng đã mua', n('buys'));
@@ -319,11 +337,21 @@ function renderSet() {
   if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : arena() ? 'TẮT (tự gạt, đòn ×' + trimNum(AE.handK) + ')' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
   $('bTut').textContent = 'Bật lại chỉ dẫn lúc chơi';
 }
+/* the run's biggest ball in words, beside the record of the mode: what the little gauge in the top bar shows */
+function ballLine() {
+  const v = run.maxBall || 0, pb = run.ballPb || 0;
+  return 'Bóng to nhất ' + (arena() ? 'sân này' : 'lượt này') + ': ' + (v > 0 ? fmt(v) : 'chưa có') + (v > pb && pb > 0 ? ' · kỷ lục mới' : pb > 0 ? ' · kỷ lục ' + fmt(pb) : '');
+}
 function renderPause() {
   const box = $('pBuild');
   box.textContent = '';
-  if (arena()) { box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp')); return; }
+  if (arena()) {
+    box.append(el('p', 'sub', 'Sân ' + (AR().court + 1) + ': ' + courtDef().name + ' · đã hạ ' + AR().kills + ' trùm · ' + AR().cups + ' cúp'));
+    box.append(el('p', 'sub', ballLine()));
+    return;
+  }
   box.append(el('p', 'sub', 'Màn ' + run.level + ' · tổng thu $' + fmt(run.total) + ' · Hạng ' + tierInfo().cur.n));
+  box.append(el('p', 'sub', ballLine()));
   const ids = Object.keys(run.up);
   if (ids.length) {
     const wrap = el('div', 'chips');
@@ -352,6 +380,7 @@ function renderEnd(kind) {
     row('Tới màn', '' + run.level);
     row('Tổng thu', '$' + fmt(run.total));
     row('Cú vào rổ lớn nhất', '$' + fmt(run.bestDunk));
+    row('Bóng to nhất', fmt(run.maxBall || 0) + (run.maxBall > 0 && run.maxBall > run.ballPb ? ' · kỷ lục mới' : run.ballPb > 0 ? ' · kỷ lục ' + fmt(run.ballPb) : ''));
     row('Combo dài nhất', '×' + run.maxCombo);
     row('Số lần vào rổ', '' + run.dunks);
     row('Cú chốt', '' + (run.clutches || 0));
@@ -364,6 +393,7 @@ function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = JOY_AT;
+  $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
   const tray = $('helpTray'), ic = (a) => iconCanvas(a, 30, true), sign = (s) => el('span', '', s);
@@ -387,7 +417,8 @@ function renderHelp() {
 /* ---------- flow ---------- */
 function goMenu() {
   /* a run that is left is still a run: it stays on the record table */
-  if (run && run.rid && lvl && live() && S.screen !== 'over') { if (!bonus()) peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
+  if (run && lvl && live()) ballSave();
+  if (run && run.rid && lvl && live() && S.screen !== 'over') { if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
   if (S.prof) saveBest();
   S.demo = true; S.sim = false; S.bot = null; S.paused = false;
   releaseAll();
@@ -598,6 +629,7 @@ function bindUi() {
   /* sound may only start inside a real tap, click or key press, so every one of them tries */
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Sfx.init(), { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden && run && lvl && live()) ballSave();
     if (document.hidden && S.dirty) saveBest();
     if (document.hidden && !S.demo && S.screen === 'play' && !S.paused) setPaused(true);
   });
@@ -638,6 +670,7 @@ function frame(ts) {
 /* ---------- keep a run across a republish of the page ---------- */
 function snapshot() {
   if (!run || S.demo || S.sim || S.screen === 'over') return {};
+  if (lvl) ballSave();
   /* Đấu Trùm keeps itself in the save; all a reload needs to know is to go back there */
   if (arena()) { if (S.prof) saveBest(); return { v: 1, run: { mode: 'boss', m: {}, tiles: [] }, screen: 'play' }; }
   try { return { v: 1, run: JSON.parse(JSON.stringify(run)), screen: S.screen }; } catch (e) { return {}; }
@@ -656,6 +689,7 @@ function restore(data) {
     if (data.run.mode !== mode) { run.mode = mode; run.m.auto = true; run.level = Math.max(1, run.level | 0); run.target = targetFor(run.level); run.earned = 0; run.money = 0; run.feverNeed = blank.feverNeed; }
     for (const t of run.tiles) if (t && t.st !== 'ready') { t.st = 'ready'; t.cool = 0; }
     if (!run.rid) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); }
+    ballResume();
     S.coach = null; S.hintLock = 0; S.prevShown = 0;
     balls.length = 0; pend.length = 0; clearFx();
     run.clockOn = false; run.lastSec = -1;
@@ -723,7 +757,8 @@ function simRun(opt) {
       }
     } else if (S.screen === 'upgrade') {
       levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
-        mx: lvl.maxV, tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
+        mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
+        tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
       if (run.level >= maxL) break;
       let pickI = Math.floor(Math.random() * S.offer.length);
@@ -834,7 +869,9 @@ function start(data) {
   if (location.hash === '#dev') {
     window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
-      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
+      get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
+      retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause };
   }
   requestAnimationFrame(frame);
 }

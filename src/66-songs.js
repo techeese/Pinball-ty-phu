@@ -141,6 +141,8 @@ function bounceNote(soft) {
       if (after >= 5) award('song5');
       if (after >= 15) award('song15');
       if (after >= 30) award('song30');
+      if (after >= 45) award('song45');
+      if (after >= 60) award('song60');
     }
   }
   const sg = songCur();

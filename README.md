@@ -33,7 +33,8 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 ## Có gì trong game
 
 - Nâng cấp, bóng đặc biệt và đồ chơi trên sân; mỗi màn một cách bày bàn khác.
-- 45 thành tích, 7 hạng từ Tập sự tới Huyền thoại, bảng kỷ lục. Tất cả lưu ngay trên máy người chơi.
+- 145 thành tích trong 7 nhóm (mỗi cái 1 đến 6 sao) và 21 hạng, từ Tập sự qua Huyền thoại tới Tối thượng; bảng kỷ
+  lục và kỷ lục quả bóng to nhất của từng chế độ. Tất cả lưu ngay trên máy người chơi.
 - Mỗi cú nảy phát một nốt nhạc: 67 bài dân ca và nhạc cổ điển đã thuộc về công chúng, mở dần theo
   số cú nảy ở chế độ Chơi; trong đó có 9 làn điệu dân ca Việt Nam (Trống cơm, Lý cây bông, Cò lả,
   Xoè hoa, Lý ngựa ô, Inh lả ơi, Lý cây đa, Qua cầu gió bay, Cây trúc xinh). Tắt được trong Cài đặt.
@@ -52,6 +53,24 @@ là 34 đến 66%.
 Mỗi loại bóng đặc biệt có một thẻ riêng (Sét lan, Lửa lớn, Vàng ròng, Ma lì, Ngòi ngắn, Thêm anh em, Nam châm
 mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách `UPS` trong `src/60-upgrades.js`.
 
+### Quả bóng to nhất, hạng và thành tích
+
+- Mỗi lượt chơi nhớ **quả bóng to nhất** của nó qua mọi màn (`run.maxBall`; bàn thưởng không tính vì số ở đó chỉ
+  để xem). Ô nhỏ bên phải thanh chỉ tiêu hiện số đó. Nền vàng của ô là quãng đường tới kỷ lục của chế độ đang chơi,
+  tính theo số lần nhân mười (`ballGauge` trong `src/80-render.js`); vượt kỷ lục thì cả ô chuyển vàng. Màn tạm
+  dừng và màn kết thúc ghi cùng con số đó bằng chữ.
+- Kỷ lục bóng giữ riêng cho từng chế độ (`maxBall_normal`, `maxBall_joy`, `maxBall_boss` trong hồ sơ), vì số ở ba
+  chế độ không cùng thang: bot chơi thử cho thấy bóng ở chế độ Chơi lên chừng 1M ở màn 13, 1B ở màn 20, 1T ở màn
+  25; Sảng khoái lên 1B ở màn 10 và 1No (1 và 30 số không) ở màn 40; còn Đấu Trùm thì sân nào cũng bắt đầu lại từ
+  số nhỏ và lên tới vài chục nghìn đến vài trăm nghìn.
+- Thành tích nằm trong `ACH` (`src/65-profile.js`). Loại đếm có `stat` và `goal`, tự mở khi `bump` đủ số; loại còn
+  lại được `award('id')` ngay chỗ việc đó xảy ra. Nấc bóng to của từng chế độ ở `BALL_ACH`. Mốc nào cũng đặt theo
+  số đo từ bot chơi cả lượt, để không có cái nào quá dễ hay không thể đạt.
+- Hạng ở `TIERS`: bảy hạng cũ giữ nguyên mốc sao nên không ai bị tụt; sau Huyền thoại cứ 16 đến 19 sao một hạng,
+  và hạng cao nhất cần 295 trong 343 sao.
+- `node test/ranks.cjs` kiểm 68 điều về ba phần này; `node test/chipshots.cjs` chụp ô bóng to nhất ở mọi chế độ,
+  màn kết thúc và hồ sơ (ảnh ra `test/out-chip`).
+
 ## Phát triển / Dev
 
 | Đường dẫn | Việc |
@@ -60,7 +79,7 @@ mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách 
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs` và `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) và `ranks.cjs` (hạng, thành tích, quả bóng to nhất) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

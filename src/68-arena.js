@@ -114,6 +114,7 @@ function arenaSpend(n) { run.money -= n; AR().c.money = run.money; S.dirty = tru
 function arenaBegin() {
   const A = AR();
   if (A.c.won) courtAdvance();
+  arenaSyncStats();
   run.level = 1; run.revives = 0; run.rid = 0;
   arenaApply();
   run.slots = ballsOwned();
@@ -346,7 +347,7 @@ function bossTouch(o, b) {
   if ((b.bossT || 0) > lvl.t) return;
   const d = Math.hypot(b.x - o.x, b.y - o.y) || 1;
   let k = 1, tag = '';
-  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) bump('cannons'); }
+  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) { bump('cannons'); award('cannonBoss'); } }
   if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') guardBreak(o); }
   /* the timed mode's golden ball pays double in a hoop: here it hits twice as hard */
   if (!arena() && b.type === 'gold') { k *= run.m.gold; tag = (tag ? tag + ' · ' : '') + 'VÀNG ×' + run.m.gold; }
@@ -395,6 +396,7 @@ function bossTap(x, y) {
   const d = Math.hypot(x - o.x, y - o.y) || 1, nx = d > 4 ? (x - o.x) / d : 0, ny = d > 4 ? (y - o.y) / d : 1;
   shotFx(FW / 2 + rnd(-30, 30), FH - 4, o.x + nx * Math.min(d, o.r), o.y + ny * Math.min(d, o.r));
   bossHurt(o, tapV(), { tap: true, nx, ny });
+  bump('taps');
   if (live() && arena() && !AR().flags.tapped) { AR().flags.tapped = 1; S.dirty = true; }
   return true;
 }
@@ -441,6 +443,8 @@ function bossHurt(o, v, h) {
   /* the fire line: Đấu Trùm fills its own; on a boss level of the timed mode a blow feeds that mode's fever like any bounce */
   if (!A) comboHit(tap ? 0.5 : crit ? 2 : 1);
   else if (run.feverT <= 0) { run.fever += tap ? AE.tapFever : crit ? 2 : 1; if (run.fever >= run.feverNeed) arenaFever(); }
+  if (A) { if (lvl.streak >= 200) { award('astreak200'); if (lvl.streak >= 500) award('astreak500'); } }
+  else if (lvl.streak >= 150) award('streak150');
   if (S.fxOn && !S.sim) {
     const n = lvl.streak;
     if (n === 10 || n === 25 || n === 50 || n === 100 || (n > 100 && n % 100 === 0)) { popup(FW / 2, 64, 'LIÊN HOÀN ×' + n + '!', SUN, 22, 1.3, 1); Sfx.tier(Math.min(5, Math.floor(n / 20) + 1)); }
@@ -455,6 +459,7 @@ function guardBreak(o) {
   ring(o.x, o.y, o.r, o.r + 60, 0.4, MINT, 6); ring(o.x, o.y, o.r * 0.6, o.r + 100, 0.55, PAPER, 4);
   spark(o.x, o.y - o.r * 0.4, '#aab4ff', 22, 420, 0.7); shake(9); flash(MINT, 0.3); slowmo(0.15, 0.22); Sfx.shatter();
   bossSay(o, 'Ối! Tay ta…', 1.4);
+  bump('breaks'); run.breaks = (run.breaks || 0) + 1;
   if (live() && !fightSeen('broke')) { say('PHÁ THỦ: trùm choáng ' + AE.dizzy + ' giây, mọi cú đánh lúc này mạnh gấp đôi', 4.5, true); }
 }
 /* enough hits while he winds up, and the move never happens */
@@ -463,6 +468,7 @@ function cutMove(o) {
   popup(o.x, o.y - o.r - 40, 'NGẮT CHIÊU!', MINT, 21, 1.2, 1);
   ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
   bossSay(o, 'Ơ…?', 1);
+  bump('cuts'); run.cuts = (run.cuts || 0) + 1;
   if (live() && !fightSeen('cut')) { say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
 }
 /* the first time the net saves a ball, say what it is and that it comes back */
@@ -471,7 +477,16 @@ function arenaNetSaved() {
   lvl.netSaves = (lvl.netSaves || 0) + 1;
   if (live() && !A.flags.net) { A.flags.net = 1; S.dirty = true; say('LƯỚI CỨU: lưới dưới tay gạt đỡ một quả bóng rơi, rồi ' + netCooldown() + ' giây sau mới hồi lại. Mua «Lưới hồi nhanh» để hồi sớm hơn', 5, true); }
 }
+/* kills and courts won before they were counted towards achievements are credited the next time the mode is opened */
+function arenaSyncStats() {
+  if (!live()) return;
+  const A = AR(), st = S.prof.st;
+  if ((st.aKills || 0) < A.kills) st.aKills = A.kills;
+  if ((st.aCourts || 0) < A.court) st.aCourts = A.court;
+  bump('aKills', 0); bump('aCourts', 0);
+}
 function arenaFever() {
+  bump('aFevers');
   run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
   if (!S.sim) banner('BỐC LỬA ×' + run.m.feverMul, 'Đồ cộng gấp đôi, đòn đánh gấp đôi trong ' + run.m.feverDur + ' giây', 1.5);
   flash(PUNCH, 0.4); Sfx.fever();
@@ -481,6 +496,9 @@ function bossDown(o, clutch) {
   o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x; o.stun = 0; o.guard = 0;
   for (const b of balls) if (b.fl) flurryEnd(b);
   A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;
+  bump('aKills'); if (o.last) bump('aCourts');
+  if (A.flags.manual) bump('handKills');
+  ballSave();
   if (o.last) { A.c.won = 1; lvl.courtDone = true; }
   lvl.nextT = 1.9; lvl.clutchT = 0; lvl.ko = 1.5; lvl.koBig = o.last;
   arenaPay(bounty, o.x, o.y, false);

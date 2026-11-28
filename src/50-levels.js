@@ -274,7 +274,7 @@ function joyWallPads(rng) {
 const EXTRA_ORDER = ['cannon', 'dup', 'spin', 'pig', 'bar', 'mul', 'add'];
 /* what every table starts from, whatever is then put on it */
 function blankLvl(L, name) {
-  return { L, name, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
+  return { L, name, drain0: run ? run.drains : 0, launch0: run ? run.launches : 0, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
 }
 function buildLevel(L, crowded) {
   /* every tenth level of the timed mode is a boss's table */
