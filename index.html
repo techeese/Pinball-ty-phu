@@ -166,6 +166,8 @@ body{
   border-top:2px dashed rgba(16,21,74,.14);padding:7px 0;cursor:pointer;touch-action:manipulation}
 div.sg{cursor:default}
 .sg .no{font:400 12px/1 var(--display);text-align:center}
+.sg.vn .no{background:#da251d;color:#ffcd00;border-radius:7px;padding:6px 0 5px}
+.sg.vn.off .no{background:transparent;color:inherit;padding:0}
 .sg b{display:block;font-weight:800;font-size:14.5px;line-height:1.15}
 .sg .tx span{font-size:12.5px;opacity:.75}
 .sg .tg{font:800 11px/1 var(--body);border:2px solid var(--ink);border-radius:8px;padding:5px 7px 4px;white-space:nowrap}
@@ -327,10 +329,12 @@ div.sg{cursor:default}
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
       <h3>Chế độ Đấu Trùm</h3>
-      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ở chỗ cái rổ là một ông trùm. Bóng chạm trùm thì trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
+      <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
       <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc.</p>
+      <p><b>Gõ vào trùm</b> để ném bồi: mỗi cú gõ là một đòn bằng một phần năm quả bóng lớn nhất. Không gõ cũng thắng, gõ thì nhanh hơn.</p>
+      <p><b>Liên hoàn:</b> các đòn nối nhau trong 2,5 giây thì mỗi đòn mạnh thêm 2%, tới gấp đôi. <b>Chí mạng:</b> cứ mười đòn có một đòn mạnh gấp 2,5. Đòn nào cũng làm đầy vạch lửa dưới thanh máu; đầy vạch là <b>BỐC LỬA</b>, 8 giây mọi thứ gấp đôi.</p>
       <p><b>Bốc đồ</b> đặt một món vào ô trống bất kỳ. Kéo để đổi ô, kéo hai món giống nhau vào nhau để gộp lên cấp, kéo xuống nút BÁN để bán. Chạm vào một món để xem nó làm gì.</p>
-      <p>Trùm đánh lại: chắn bóng, thổi phạt đồ, quát bóng bay, uống nước hồi máu. Các nút tròn ở góc sân là chiêu của bạn.</p>
+      <p>Trùm đánh lại: giơ tay thủ, thổi phạt đồ, quát bóng bay, uống nước hồi máu. Lúc hắn <b>thủ</b>, đòn chỉ còn một phần năm, nhưng đánh hết các vạch khiên là PHÁ THỦ: hắn choáng và ăn đòn gấp đôi. Lúc hắn hiện dấu <b>!</b>, đánh trúng đủ số chấm bên dưới là NGẮT CHIÊU. Các nút tròn ở góc sân là chiêu của bạn.</p>
       <p>Hạ hết trùm của một sân thì sang sân mới và bắt đầu lại từ nhỏ. Cúp và những gì mua bằng cúp thì giữ mãi; sân đã lấy lại tự góp cúp theo giờ.</p>
       <h3>Chế độ Sảng khoái</h3>
       <p>Chế độ này mở khi bạn tới <b>màn <span id="hJoyAt">5</span></b> ở chế độ Chơi.</p>
@@ -586,6 +590,32 @@ const Sfx = (() => {
     charge() { if (!ok('charge', 0.1)) return; tone(160, 0.5, 'sawtooth', 0.07, 1200); },
     fire() { if (!ok('fire', 0.1)) return; noise(0.35, 0.4, 900, 0.5, 120); tone(110, 0.3, 'sine', 0.3, 40); },
     zap() { if (!ok('zap', 0.05)) return; noise(0.1, 0.16, 5000, 3, 1500); tone(1400, 0.08, 'sawtooth', 0.05, 300); },
+    /* a blow on the boss: a short thump with a note on top that climbs as the streak grows */
+    punch(n, crit, tap, guard) {
+      if (!ok('punch', 0.045)) return;
+      const f = note(Math.min(n, 24) + (crit ? 5 : 0));
+      if (guard) { tone(240, 0.05, 'square', 0.06, 180); noise(0.04, 0.12, 2600, 3); return; }
+      noise(tap ? 0.035 : 0.06, tap ? 0.14 : 0.24, tap ? 1400 : 900, 0.9, 260);
+      tone(tap ? 300 : 210, tap ? 0.05 : 0.08, 'sine', tap ? 0.14 : 0.24, 90);
+      tone(f, 0.09, 'triangle', tap ? 0.1 : 0.15);
+      if (crit) { tone(f * 2, 0.16, 'square', 0.06, 0, 0.02); tone(f * 3, 0.2, 'triangle', 0.1, 0, 0.05); noise(0.12, 0.16, 5200, 2, 2400); }
+    },
+    /* a guard breaking (soft = a move spoilt): glass, then a low drop */
+    shatter(soft) {
+      if (!ok('shatter', 0.15)) return;
+      noise(soft ? 0.16 : 0.32, soft ? 0.2 : 0.32, 5200, 1.2, 1500);
+      for (let k = 0; k < (soft ? 3 : 6); k++) tone(1700 + Math.random() * 2200, 0.06, 'triangle', 0.07, 0, k * 0.028);
+      tone(soft ? 300 : 220, 0.3, 'sawtooth', 0.1, 70);
+    },
+    /* a boss goes down: the hit, a crowd, and a short fanfare */
+    ko(big) {
+      if (!ok('ko', 0.3)) return;
+      noise(0.5, 0.42, 700, 0.5, 90); tone(100, 0.4, 'sine', 0.34, 38);
+      noise(big ? 1.5 : 1, 0.1, 2400, 0.4, 3400, 0.18);
+      const up = big ? [0, 4, 7, 12, 16, 19, 24, 28] : [0, 4, 7, 12, 16];
+      up.forEach((s, k) => tone(261.63 * Math.pow(2, s / 12), 0.2, 'square', 0.07, 0, 0.22 + k * 0.075));
+      tone(261.63 * Math.pow(2, (up[up.length - 1] + 0) / 12), 0.5, 'triangle', 0.16, 0, 0.22 + up.length * 0.075);
+    },
     boom() { if (!ok('boom', 0.1)) return; noise(0.5, 0.45, 700, 0.4, 80); tone(90, 0.4, 'sine', 0.35, 35); },
     spin() { if (!ok('spin', 0.04)) return; tone(1320, 0.04, 'triangle', 0.1); },
     save() { if (!ok('save', 0.1)) return; tone(440, 0.12, 'triangle', 0.15, 880); tone(880, 0.2, 'triangle', 0.13, 1320, 0.1); },
@@ -643,6 +673,7 @@ const S = {
   hint: null, banner: null, offer: null, rerollN: 0, drag: null, uiLock: 0, helpFrom: 'menu', joyFree: false, lockT: 0,
   best: { level: 0, total: 0, joy: 0 }, autoT: 0, nudgeT: -9,
   prof: null, dirty: false, saveT: 0, coach: null, hintLock: 0, prevShown: 0, fdt: 0, melT: -9, melPos: 0,
+  hpGhost: 0, hpHold: 0, hpBump: 0,
 };
 let run = null, lvl = null, ballSeq = 1;
 const balls = [], pend = [];
@@ -702,7 +733,8 @@ function loadBest() {
         S.prof.ach = obj(p.ach); S.prof.st = obj(p.st); S.prof.tut = obj(p.tut);
         /* earlier saves counted notes inside the song record and used tune -1 for "no tune" */
         const sg = obj(p.song);
-        S.prof.song = { cur: sg.cur > 0 ? sg.cur | 0 : 0, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
+        const ci = songFromSave(sg);
+        S.prof.song = { cur: ci, id: SONGS[ci].id, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
         if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
         S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
         S.prof.arena = p.arena ? arenaLoad(p.arena) : null;
@@ -1172,7 +1204,11 @@ function gameOver() {
 
 /* ---------- the ball to watch ---------- */
 /* what a ball would pay if it went in right now */
-function payOf(b) { return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1)); }
+function payOf(b) {
+  /* Đấu Trùm: what the ball's next touch on the boss takes off him, a whole flurry of it */
+  if (arena()) return Math.floor(b.v * dmgK() * feverK() * streakK()) * flurryN();
+  return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1));
+}
 /* Finds the ball whose next basket is worth the most. The target bar shows that amount as a pale stretch ahead of what is
    banked, and when it reaches the end of the bar the level hangs on one shot: ball and hoops light up (the cú chốt) */
 function scanLead(dt) {
@@ -1472,7 +1508,18 @@ function hitFlip(b, f) {
   nx /= d; ny /= d;
   const rx = cx - f.px, ry = cy - f.py;
   const imp = resolve(b, nx, ny, rr - d, 0.12, f.w * f.side * -ry, f.w * f.side * rx, 0.004);
-  if (imp > 320 && f.w < 0) spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
+  if (imp > 320 && f.w < 0) { spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25); if (arena() && run.m.auto) aimAtBoss(b); }
+}
+/* Đấu Trùm with the flippers on automatic: the ball leaves the flipper towards the boss, the way a player who aims would
+   send it, instead of wherever the flipper happened to throw it */
+function aimAtBoss(b) {
+  const o = lvl.boss;
+  if (!o || o.off || b.vy > -420 || (b.aimT || 0) > lvl.t) return;
+  b.aimT = lvl.t + 0.3;
+  const s = Math.hypot(b.vx, b.vy), dx = o.x - b.x + rnd(-AE.aimErr, AE.aimErr), dy = o.y + o.r * 0.5 - b.y;
+  /* the straight shot that gets there at this speed, lifted by what gravity takes off on the way */
+  const T = Math.hypot(dx, dy) / s, vx = dx / T, vy = (dy - 0.5 * gravity() * T * T) / T, n = Math.hypot(vx, vy) || 1;
+  b.vx += ((vx * s) / n - b.vx) * AE.aim; b.vy += ((vy * s) / n - b.vy) * AE.aim;
 }
 
 function hitHoop(b, h, py) {
@@ -1640,7 +1687,7 @@ function hitObject(o, b, nx, ny, px, py) {
 }
 function triggerObj(o, b, primary) {
   o.pulse = 1; o.flash = 1;
-  if (o.kind === 'boss') { bossHit(o, b); return; }
+  if (o.kind === 'boss') { bossTouch(o, b); return; }
   if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
@@ -2485,6 +2532,8 @@ function onCard() {
 }
 /* ===================== songs: every bounce plays the next note of a tune =====================
    Only melodies old enough to belong to everyone: folk tunes and classical pieces first published before 1929.
+   A new tune goes at the END of the list, with a `need` of its own if it should open among the early ones: the list is
+   put in order of need below, and a tune without one keeps the need that its place in this list gives it.
    A tune is written as pitches only (C D E F G A B, # or b, ' up an octave, a comma down one); the bounces supply the
    rhythm. New tunes open as the player's bounces add up, counted in notes so that a long tune is worth as much as a short one. */
 const SONGS = [
@@ -2547,6 +2596,16 @@ const SONGS = [
   { id: 'jesu', need: 3000000, name: 'Jesu, niềm vui của nhân loại', by: 'Bach, 1723', n: "G A B D' C' C' E' D' D' G' F#' G' D' B G A B C' D' E' D' C' B A B G F# G A D F# A C' B A B G A B D' C' C' E' D' D' G' F#' G' D' B G A B E D' C' B A G D G F# G" },
   { id: 'cello', need: 4000000, name: 'Khúc dạo đầu cho cello', by: 'Bach, khoảng 1720', n: "G, D B A B D B D G, D B A B D B D G, E C' B C' E C' E G, E C' B C' E C' E G, F# C' B C' F# C' F# G, F# C' B C' F# C' F# G, G B A B G B G G, G B A B G B F#" },
   { id: 'moonlight', need: 5000000, name: 'Sonata Ánh trăng', by: 'Beethoven, 1801', n: "G#, C# E G#, C# E G#, C# E G#, C# E G#, C# E G#, C# E G#, C# E G#, C# E A, C# E A, C# E A, D F# A, D F# G#, C F# G#, C# E G#, C# D# F#, C D# G#, C# E G#, C# E" },
+  /* Việt Nam: làn điệu dân gian truyền từ đời này sang đời khác, không có tác giả. They open early, between the first tunes */
+  { id: 'trongcom', vn: 1, need: 60, name: 'Trống cơm', by: 'Dân ca quan họ Bắc Ninh', n: "G G C' C' C' G G G C' C' C' C' G F G G C' C' G F G G C' C' D' C' D' E' C' C' D' C' D' E' E' E' G A G A G A C' C' C' G F G A F A C' A G G G C' C' G A G A C' G G C' C' G A G A C'" },
+  { id: 'lycaybong', vn: 1, need: 240, name: 'Lý cây bông', by: 'Dân ca Nam Bộ', n: "D' C' D' D' C' D' F' A C' A C' D' C' A C' D' D' D' C' F C' A C' D' C' A C' D' G A C' A G F D F C D F G A G G A C' A G F D F C D F G A G" },
+  { id: 'cola', vn: 1, need: 480, name: 'Cò lả', by: 'Dân ca đồng bằng Bắc Bộ', n: "C' G G C' G C' D' C' G C' C' A G A A G F F C C G C' A A G A G A C' F F G C' A G A G C' F G F F G A G F G C F G A G C' A G F C F G A G C' A G F" },
+  { id: 'xoehoa', vn: 1, need: 800, name: 'Xoè hoa', by: 'Dân ca Thái, Tây Bắc', n: "C F A G G G A D F F G A G F D C C G A D F G F D G A G F D C F" },
+  { id: 'lynguao', vn: 1, need: 1200, name: 'Lý ngựa ô', by: 'Dân ca Nam Bộ', n: "E' D' C' G A C' D' E' D' C' G A C' D' A C' D' E' G' E' G' A C' D' E' D' C' E' D' D' D' E' G' A C' A A C' G D' D' E' G' A C' C' C' A G E' G' D' C' A G G D A D' C' A G D A G D A G F C G D A D' C' A G D A G D A G F C G" },
+  { id: 'inhlaoi', vn: 1, need: 1650, name: 'Inh lả ơi', by: 'Dân ca Thái, Tây Bắc', n: "A E G A G E D A E D E A A G E G D E A E G G E D A E G A G G E G" },
+  { id: 'lycayda', vn: 1, need: 2200, name: 'Lý cây đa', by: 'Dân ca quan họ Bắc Ninh', n: "C' D' D' C' D' E' D' C' D' E' E' D' C' D' C' C' D' C' D' E' E' D' C' D' C' C' D' C' D' E' G' E' D' C' D' C' C' E' D' C' E' D' C' G G C' C' G G C' G C' A G F F A G A C' C' A G A G G A G A C' C' A G A G" },
+  { id: 'quacau', vn: 1, need: 2800, name: 'Qua cầu gió bay', by: 'Dân ca quan họ Bắc Ninh', n: "G' G' F' G' A' G' F' G' A' G' F' D' C' D' D' C' D' F' G' F' D' D' G' F' G' A' G' C' D' F' D' C' D' F' G G G G D' C' D' F' D' G G G D' C' D' F' D'" },
+  { id: 'trucxinh', vn: 1, need: 3400, name: 'Cây trúc xinh', by: 'Dân ca quan họ Bắc Ninh', n: "D' F' D' D' D' C' A A C' D' D' C' A D' F' F' D' A F' D' C' D' A D' D' D' C' A A A B A D' D' B A D A D' E' B A G A D' D' B A D A D' E' B A G A" },
 ];
 /* note names to MIDI numbers, then moved by whole octaves so that every tune sits in the same bright register */
 function parseNotes(s) {
@@ -2562,14 +2621,27 @@ function parseNotes(s) {
   for (let i = 0; i < out.length; i++) out[i] += shift;
   return out;
 }
-for (const sg of SONGS) sg.notes = parseNotes(sg.n);
-/* scoring bounces needed in all before tune number i opens: a gentle curve for most, a fixed far-off figure for the last few */
-function songNeed(i) { const sg = SONGS[i]; return sg && sg.need ? sg.need : 35 * i * (i + 3); }
+/* the list as it stood when a save could only name its tune by number */
+const SONG_OLD = SONGS.slice(0, 58).map((sg) => sg.id);
+/* scoring bounces needed in all before a tune opens: a gentle curve for most, a fixed figure for the far-off last few and
+   for the ones slipped in later. Then the list is put in the order the tunes open */
+for (let i = 0; i < SONGS.length; i++) { const sg = SONGS[i]; if (!sg.need) sg.need = 35 * i * (i + 3); sg.notes = parseNotes(sg.n); }
+SONGS.sort((a, b) => a.need - b.need);
+function songNeed(i) { const sg = SONGS[i]; return sg ? sg.need : Infinity; }
+/* which tune a save means: by its id, or (older saves) by its number in the list of that time */
+function songFromSave(sg) {
+  const id = typeof sg.id === 'string' ? sg.id : sg.cur > 0 ? SONG_OLD[sg.cur | 0] : '';
+  const i = SONGS.findIndex((q) => q.id === id);
+  return i > 0 ? i : 0;
+}
 function songState() {
   const p = S.prof;
   if (!p.song || typeof p.song !== 'object') p.song = { cur: 0, auto: true, on: true };
+  if (!SONGS[p.song.cur]) p.song.cur = 0;
+  p.song.id = SONGS[p.song.cur].id;
   return p.song;
 }
+function songPick(i) { const st = songState(); st.cur = i; st.id = SONGS[i].id; S.dirty = true; }
 /* the count that opens tunes: scoring bounces made in the timed mode */
 function bounces() { return Math.floor(S.prof.st.bounces || 0); }
 function songsOpen() {
@@ -2614,7 +2686,7 @@ function bounceNote(soft) {
     /* end of the tune: the next one that is open takes over, unless the player wants this one on repeat */
     const open = songsOpen();
     S.melPos = 0;
-    if (st.auto !== false && open > 1) { st.cur = ((st.cur < open ? st.cur : 0) + 1) % open; S.dirty = true; nowPlaying(); }
+    if (st.auto !== false && open > 1) { songPick(((st.cur < open ? st.cur : 0) + 1) % open); nowPlaying(); }
   }
   return true;
 }
@@ -2662,33 +2734,35 @@ const GEAR = {
 };
 const ROLE_NAME = { grow: 'làm bóng lớn', pass: 'đưa bóng tới trùm', keep: 'giữ mạng bóng', cash: 'kiếm tiền' };
 
-/* ---- where gear can stand: every court has its own pattern; the first ARENA_SLOT0 entries are open from the start.
-   Centres are at least 84 apart and 62 from a wall, so a ball always fits between two pieces ---- */
+/* ---- where gear can stand: every court has its own pattern around the boss, who stands in the middle of it, so a ball
+   that is knocked about among the gear keeps running into him. The first ARENA_SLOT0 entries are open from the start.
+   Centres are at least 84 apart, 62 from a wall and 100 from the boss, so a ball always fits between two things ---- */
+const BOSS_AT = [210, 214];
 const SLOT_SETS = {
-  hex: [[166, 340], [254, 340], [210, 262], [210, 418], [122, 262], [298, 262], [122, 418], [298, 418], [78, 340], [342, 340]],
-  cols: [[210, 300], [96, 338], [324, 338], [210, 388], [96, 250], [324, 250], [96, 426], [324, 426], [210, 476]],
-  ring: [[210, 360], [98, 360], [322, 360], [210, 472], [131, 281], [289, 281], [131, 439], [289, 439], [210, 248]],
+  hex: [[158, 304], [262, 304], [106, 214], [314, 214], [210, 394], [158, 124], [262, 124], [106, 394], [314, 394], [210, 480]],
+  cols: [[210, 330], [100, 250], [320, 250], [210, 420], [100, 150], [320, 150], [100, 350], [320, 350], [100, 450], [320, 450]],
+  ring: [[210, 342], [82, 214], [338, 214], [120, 304], [300, 304], [120, 124], [300, 124], [210, 440], [120, 420], [300, 420]],
 };
 
 /* ---- what a boss can do back. `call` is what he shouts while winding up ---- */
 const MOVES = {
-  block: { name: 'CHẮN BÓNG', call: 'Chắn này!', tell: 'giơ tay chắn: bóng chạm lúc đó không gây sát thương và bị đập xuống' },
+  block: { name: 'GIƠ TAY THỦ', call: 'Thủ này!', tell: 'giơ tay thủ: đòn đánh chỉ còn một phần năm. Đánh cho hết các vạch khiên (hoặc ÚP RỔ) là PHÁ THỦ' },
   whistle: { name: 'TUÝT CÒI', call: 'Tuýt! Phạm lỗi!', tell: 'thổi phạt: món đồ xịn nhất bị cấm 6 giây (trùm sân phạt hai món)' },
   shout: { name: 'QUÁT', call: 'RA KHỎI SÂN!', tell: 'quát: mọi quả bóng bị thổi bay xuống dưới' },
-  heal: { name: 'UỐNG NƯỚC', call: 'Nghỉ uống nước đã.', tell: 'uống nước: hồi lại một ít máu' },
+  heal: { name: 'UỐNG NƯỚC', call: 'Nghỉ uống nước đã.', tell: 'uống nước: hồi lại một ít máu, mỗi lần một ít hơn' },
 };
 
 /* ---- skills: the player's own moves, on buttons in the bottom corners. `need` is how many bosses must be beaten ---- */
 const SKILLS = [
-  { id: 'dunk', name: 'ÚP RỔ', cd: 20, need: 1, tell: 'Quả bóng lớn nhất bay lên úp thẳng xuống đầu trùm: sát thương gấp 4, phá luôn thế chắn.' },
-  { id: 'timeout', name: 'HỘI Ý', cd: 40, need: 3, tell: 'Trùm đứng hình 6 giây, đồ bị phạt được trả lại, mọi quả bóng được cứu nếu rơi.' },
-  { id: 'fast', name: 'PHẢN CÔNG', cd: 35, need: 6, tell: '8 giây mọi thứ nhân đôi: đồ cộng gấp đôi, bóng đánh trùm gấp đôi.' },
+  { id: 'dunk', name: 'ÚP RỔ', cd: 20, need: 1, tell: 'Quả bóng lớn nhất bay lên úp thẳng xuống đầu trùm: cả loạt đòn mạnh gấp 4, phá luôn thế thủ.' },
+  { id: 'timeout', name: 'HỘI Ý', cd: 40, need: 3, tell: 'Trùm choáng 6 giây (ăn đòn gấp đôi), đồ bị phạt được trả lại, mọi quả bóng được cứu nếu rơi.' },
+  { id: 'fast', name: 'PHẢN CÔNG', cd: 35, need: 6, tell: 'BỐC LỬA ngay lập tức: 8 giây đồ cộng gấp đôi, đòn đánh gấp đôi.' },
 ];
 
 /* ---- upgrades bought with the court's own money: they start over on every new court ---- */
 const AUPS = [
-  { id: 'base', name: 'Bơm căng', max: 40, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
-  { id: 'ball', name: 'Thêm bóng', max: 4, c0: 300, r: 7, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
+  { id: 'base', name: 'Bơm căng', max: 60, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
+  { id: 'ball', name: 'Thêm bóng', max: 4, c0: 60, r: 5, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
   { id: 'slot', name: 'Mở thêm ô', max: 9, c0: 80, r: 2.3, tell: () => 'Mở thêm 1 ô đặt đồ (đang mở ' + slotsOpen() + '/' + courtDef().slots.length + ').' },
   { id: 'net', name: 'Lưới đỡ', max: 3, c0: 1000, r: 9, tell: () => 'Lưới dưới tay gạt hất bóng rơi lên lại, nghỉ ' + [20, 20, 13, 8][Math.min(3, upLv('net') + 1)] + ' giây giữa hai lần.' },
   { id: 'luck', name: 'Bốc xịn', max: 5, c0: 440, r: 3.2, tell: () => 'Bốc đồ có ' + (upLv('luck') + 1) * 12 + '% ra thẳng đồ cấp 2.' },
@@ -2696,6 +2770,7 @@ const AUPS = [
 /* ---- and the ones bought with trophies: these stay for good ---- */
 const ATREE = [
   { id: 'power', name: 'Uy tín', max: 60, c0: 2, step: 1, tell: () => 'Bóng đánh trùm mạnh thêm 20% ở mọi sân (đang +' + treeLv('power') * 20 + '%).' },
+  { id: 'combo', name: 'Nện nhồi', max: 3, c0: 4, step: 5, tell: () => 'Mỗi lần chạm trùm, bóng nện thêm 1 phát (đang ' + flurryN() + ' phát).' },
   { id: 'bag', name: 'Túi đồ', max: 4, c0: 3, step: 3, tell: () => 'Sân mới có sẵn thêm 1 món đồ (đang ' + treeLv('bag') + ').' },
   { id: 'away', name: 'Quản lý sân', max: 10, c0: 2, step: 2, tell: () => 'Lúc bạn vắng, sân được tính thêm 1 giờ (đang ' + awayHours() + ' giờ).' },
   { id: 'cool', name: 'Thể lực', max: 5, c0: 4, step: 4, tell: () => 'Chiêu hồi nhanh hơn 8% (đang ' + treeLv('cool') * 8 + '%).' },
@@ -2704,14 +2779,26 @@ const ATREE = [
 
 /* ---- the numbers of the mode, in one place for the balance bot to turn ---- */
 const AE = {
-  /* A boss's health is hp0 * k^i, the court's own boss hpLast times that. Every court starts as small as the first, so its
-     opening is as quick; what makes a later court longer is k, which is hpK on the first court and hpKc times bigger on each one after */
-  hp0: 15, hpK: 4, hpKc: 1.18, hpLast: 3.2, cash0: 60,
+  /* A boss's health is hp0 * k^i (in the court's money, see `u`), the court's own boss hpLast times that. k is hpK on the
+     first court and hpKc times bigger on each one after, which is what makes a later court longer */
+  hp0: 15, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
+  /* `u` is the size of the court's money: health, pocket money and every price above are counted in it. A ball starts at
+     base0, so u sets how many touches a boss takes */
+  u: 40, uC: 1.25, base0: 10,                         /* every court's money is uC times the size of the one before */
   pay: 1, bounty: 0.3,                                /* money for each point of damage; beating a boss pays this share of his health on top */
   draw0: 24, drawR: 1.3,                              /* the price ladder of drawing gear */
   baseR: 1.5,                                         /* what one "Bơm căng" does to the ball's own number */
   awayK: 0.5, awayH: 2, cupH: 1,                      /* time away: half the measured rate, for up to awayH hours; a finished court sends cupH trophies an hour */
-  swatV: 920, slam: 4, stun: 6, fastT: 8, blockT: 2.2, banT: 6, heal: 0.04,
+  slam: 4, stun: 6, fastT: 8, banT: 6, heal: 0.04, healK: 0.75, coolK: 0.4,
+  /* the fight: hits to a touch and the time between them, the same ball's rest, his kick */
+  flurry: 3, jab: 0.085, hitCd: 0.14, kick: 400,
+  streakT: 2.5, streakK: 0.02, streakMax: 50,         /* hits closer together than streakT build a streak; each adds streakK, up to streakMax of them */
+  crit: 0.1, critK: 2.5,
+  feverN: 40,                                         /* hits that fill the fire line */
+  tapK: 0.2, tapCd: 0.1, tapFever: 0.34,              /* a tap on the boss: this share of the biggest ball, at most every tapCd seconds */
+  blockT: 4.5, guard: 5, guardLast: 3, guardK: 0.2, dizzy: 4, dizzyK: 2,   /* his guard: seconds up, hits to break it, what gets through; then how long and how badly he reels */
+  tele: 1.1, cut: 4, cutStun: 1.2,                    /* his wind-up, and the hits during it that spoil the move */
+  aim: 0.7, aimErr: 44,                               /* flippers on automatic send the ball at him: how much of the correction, and how far off it may be */
 };
 
 /* ---- the story so far. A look is: body and trim colours, shape (round, box, tall), hat, eyes, and a jersey number or sign ---- */
@@ -2750,7 +2837,7 @@ const COURTS = [
       { name: 'Huấn Luyện Viên Quát', look: { body: '#d63b3b', trim: '#fff8ea', shape: 'round', hat: 'cap', eye: 'angry', num: 'HLV' },
         in: 'CHẠY! CHẠY NỮA! Chưa đủ!', out: '…Giỏi. Mai tập tiếp.', moves: ['shout', 'block', 'whistle'], every: 8, sway: 40 },
     ] },
-  { name: 'Sân thượng Chợ Đêm', set: 'ring', pool: ['cone', 'board', 'shoe', 'bottle', 'feed', 'pig', 'fan'], fixed: [['peg', 150, 206], ['peg', 270, 206]],
+  { name: 'Sân thượng Chợ Đêm', set: 'ring', pool: ['cone', 'board', 'shoe', 'bottle', 'feed', 'pig', 'fan'], fixed: [['peg', 58, 330], ['peg', 362, 330]],
     intro: ['Trên nóc chợ đêm có một cái sân chỉ sáng đèn sau mười giờ.', 'Ai thắng ở đây thì cả thành phố biết tên.', 'Đồ mới: Heo đất trả tiền, Quạt sân quật bóng.'],
     outro: 'Đèn chợ đêm tắt dần. Sáng mai cả thành phố sẽ nhắc tới đội bóng xóm Đình.',
     bosses: [
@@ -2805,7 +2892,7 @@ function genCourt(ix) {
   const name = 'Giải ' + place + (lap > 0 ? ' mùa ' + (lap + 1) : '');
   GEN_CACHE[ix] = {
     name, set: ['hex', 'cols', 'ring'][ix % 3], pool: Object.keys(GEAR), bosses, gen: true,
-    fixed: ix % 3 === 0 ? [] : ix % 3 === 1 ? [['peg', 58, 196], ['peg', 362, 196]] : [['peg', 150, 206], ['peg', 270, 206]],
+    fixed: ix % 3 === 0 ? [] : ix % 3 === 1 ? [['peg', 58, 196], ['peg', 362, 196]] : [['peg', 58, 330], ['peg', 362, 330]],
     intro: ['Tiếng tăm của đội bóng xóm Đình đã bay tới ' + place + '.', 'Ở đó có một giải đấu mà chưa đội khách nào thắng nổi.'],
     outro: 'Thêm một chiếc cúp nữa. Xe đội lại lên đường.',
   };
@@ -2816,12 +2903,14 @@ function genCourt(ix) {
    bounces and takes that number off the boss each time it touches him; when it falls it is back to its starting number.
    Everything here lives in S.prof.arena, so the game can be closed and picked up again. */
 const arena = () => !!run && run.mode === 'boss';
-const ARENA_SLOT0 = 4, BOSS_R = 46, BOSS_Y = 140, GEAR_R = 20;
+const ARENA_SLOT0 = 4, BOSS_R = 46, GEAR_R = 20;
 
 /* a court starts with pocket money for the first two pieces */
-function blankCourt() { return { boss: 0, hp: -1, money: AE.cash0, earned: 0, draws: 0, gear: [], up: {}, t: 0, won: 0 }; }
+function blankCourt(ix) { return { boss: 0, hp: -1, money: Math.round(AE.cash0 * cu(ix || 0)), earned: 0, draws: 0, gear: [], up: {}, t: 0, won: 0 }; }
+/* the size of a court's money: its bosses' health, its pocket money and its prices are all counted in it */
+function cu(ix) { return AE.u * Math.pow(AE.uC, ix === undefined ? AR().court : ix); }
 let gearSeq = 1;
-function blankArena() { return { v: 1, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
+function blankArena() { return { v: 2, court: 0, c: blankCourt(), done: [], cups: 0, tree: {}, kills: 0, rate: 0, seen: 0, frac: 0, flags: {} }; }
 /* a save is trusted only as far as its shape goes */
 function arenaLoad(p) {
   const A = blankArena();
@@ -2837,6 +2926,12 @@ function arenaLoad(p) {
   A.c.hp = typeof c.hp === 'number' && c.hp > 0 ? c.hp : -1;
   A.c.won = c.won ? 1 : 0;
   A.c.money = num(c.money, 0); A.c.earned = num(c.earned, 0); A.c.draws = Math.floor(num(c.draws, 0)); A.c.t = num(c.t, 0);
+  if (!(p.v >= 2)) {
+    /* a save from before the numbers were made bigger: money keeps its buying power, the boss keeps his share of health */
+    const n = cd.bosses.length, old = nice(15 * Math.pow(4 * Math.pow(1.18, A.court), A.c.boss) * (A.c.boss === n - 1 ? 3.2 : 1));
+    A.c.money *= cu(A.court); A.c.earned *= cu(A.court); A.rate *= cu(A.court);
+    if (A.c.hp > 0) A.c.hp = Math.max(1, Math.round(Math.min(1, A.c.hp / old) * bossHp(A.court, A.c.boss)));
+  }
   for (const u of AUPS) A.c.up[u.id] = Math.min(u.max, Math.floor(num(obj(c.up)[u.id], 0)));
   if (Array.isArray(c.gear)) for (let i = 0; i < cd.slots.length; i++) { const g = c.gear[i]; A.c.gear[i] = Array.isArray(g) && GEAR[g[0]] ? [g[0], clamp(g[1] | 0, 1, GEAR_MAX)] : null; }
   return A;
@@ -2852,7 +2947,7 @@ function courtDef(ix) {
 /* ---------- what the upgrades come to ---------- */
 function upLv(id) { return AR().c.up[id] | 0; }
 function treeLv(id) { return AR().tree[id] | 0; }
-function baseAt(n) { return Math.ceil(Math.pow(AE.baseR, n) - 1e-9); }
+function baseAt(n) { return Math.ceil(AE.base0 * Math.pow(AE.baseR, n) - 1e-9); }
 function ballBase() { return baseAt(upLv('base')); }
 function ballsOwned() { return 1 + upLv('ball'); }
 function slotsOpen() { return Math.min(courtDef().slots.length, ARENA_SLOT0 + upLv('slot')); }
@@ -2860,26 +2955,29 @@ function dmgK() { return 1 + 0.2 * treeLv('power'); }
 function awayHours() { return AE.awayH + treeLv('away'); }
 function bossHp(court, i) {
   const n = courtDef(court).bosses.length;
-  return nice(AE.hp0 * Math.pow(AE.hpK * Math.pow(AE.hpKc, court), i) * (i === n - 1 ? AE.hpLast : 1));
+  return nice(AE.hp0 * cu(court) * Math.pow(AE.hpK * Math.pow(AE.hpKc, court), i) * (i === n - 1 ? AE.hpLast : 1));
 }
-function drawCost() { return Math.max(1, Math.ceil(AE.draw0 * Math.pow(AE.drawR, AR().c.draws) * Math.pow(0.94, treeLv('cheap')))); }
+function drawCost() { return Math.max(1, Math.ceil(AE.draw0 * cu() * Math.pow(AE.drawR, AR().c.draws) * Math.pow(0.94, treeLv('cheap')))); }
 function upMax(u) { return u.id === 'slot' ? courtDef().slots.length - ARENA_SLOT0 : u.max; }
-function upCost(u) { return Math.ceil(u.c0 * Math.pow(u.r, upLv(u.id))); }
+function upCost(u) { return Math.ceil(u.c0 * cu() * Math.pow(u.r, upLv(u.id))); }
 function treeCost(u) { return u.c0 + u.step * treeLv(u.id); }
 function skillOpen(sk) { return AR().kills >= sk.need; }
 function skillCd(sk) { return sk.cd * Math.pow(0.92, treeLv('cool')); }
 /* the run's own modifiers that the rest of the game reads */
 function arenaApply() {
   run.m.add = ballBase(); run.m.net = upLv('net'); run.m.hoopMul = dmgK();
-  run.m.feverDur = AE.fastT; run.m.feverMul = 2; run.m.auto = !AR().flags.manual; run.m.maxBalls = 9; run.m.coolK = 0.8;
+  run.m.feverDur = AE.fastT; run.m.feverMul = 2; run.m.auto = !AR().flags.manual; run.m.maxBalls = 9; run.m.coolK = AE.coolK;
+  run.feverNeed = AE.feverN;
 }
 
 /* ---------- money ---------- */
-function arenaPay(n, x, y, show) {
+/* `own` marks money the player's own finger made: it is not part of what the court earns by itself while he is away */
+function arenaPay(n, x, y, show, own) {
   n = Math.floor(n);
   if (!(n > 0)) return 0;
   const A = AR();
-  run.money += n; run.total += n; A.c.money = run.money; A.c.earned = run.total; lvl.inc += n; S.dirty = true;
+  run.money += n; run.total += n; A.c.money = run.money; A.c.earned = run.total; S.dirty = true;
+  if (!own) lvl.inc += n;
   /* a boss is touched several times a second: coins fly for the big moments and now and then, not for every touch */
   if (show || lvl.t - lvl.coinT > 0.5) { lvl.coinT = lvl.t; coinsFx(x, y, n); }
   return n;
@@ -2901,10 +2999,19 @@ function arenaBegin() {
   if (S.sim) return;
   const cd = courtDef(), away = arenaAway();
   if (away) awayCard(away);
+  /* someone who played before the fight was reworked is told what changed, once */
+  if (!A.flags.v2) {
+    A.flags.v2 = 1;
+    if (A.kills > 0) storyCard({ cap: 'CÓ GÌ MỚI', title: 'Đánh trùm đã tay hơn', btn: 'VÀO SÂN', lines: [
+      'Trùm ra đứng giữa sân, đồ xếp quanh hắn. Bóng chạm trùm là nện liền ' + flurryN() + ' phát.',
+      'Gõ vào trùm để ném bồi. Đánh dồn dập thành LIÊN HOÀN, có CHÍ MẠNG, đầy vạch lửa thì BỐC LỬA.',
+      'Trùm giơ tay thủ thì đánh cho hết vạch khiên: PHÁ THỦ, hắn choáng và ăn đòn gấp đôi.',
+      'Các con số trên sân được nhân lên cho dễ nhìn; tiền của bạn vẫn mua được ngần ấy thứ.'] });
+  }
   if (!A.flags['in' + A.court]) {
     A.flags['in' + A.court] = 1;
     const lines = cd.intro.slice();
-    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân.');
+    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân, và gõ vào trùm để ném bồi.');
     storyCard({ cap: 'SÂN ' + (A.court + 1), title: cd.name, lines, btn: 'VÀO SÂN' });
   }
 }
@@ -2912,7 +3019,8 @@ function buildArena() {
   const A = AR(), cd = courtDef();
   lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
     miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
-    slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0 };
+    slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0,
+    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false };
   for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
   for (let i = 0; i < cd.slots.length; i++) {
     const g = A.c.gear[i];
@@ -3013,7 +3121,7 @@ function moveGear(from, to) {
   return 'swap';
 }
 /* what a piece sells for: always less than the cheapest draw, so buying to sell never pays */
-function gearRefund(g) { return Math.ceil(AE.draw0 * 0.5 * Math.pow(2, g[1] - 1)); }
+function gearRefund(g) { return Math.ceil(AE.draw0 * cu() * 0.5 * Math.pow(2, g[1] - 1)); }
 function sellGear(slot) {
   const g = AR().c.gear[slot], o = lvl.gearAt[slot];
   if (!g || !o) return false;
@@ -3076,64 +3184,170 @@ function gearHit(o, b, primary) {
 /* ---------- the boss ---------- */
 function spawnBoss() {
   const A = AR(), cd = courtDef(), i = clamp(A.c.boss, 0, cd.bosses.length - 1), def = cd.bosses[i];
-  const o = mkObj('boss', FW / 2, BOSS_Y, { r: BOSS_R, kick: 360, e: 0.5 });
+  const at = cd.boss || BOSS_AT, o = mkObj('boss', at[0], at[1], { r: BOSS_R, kick: AE.kick, e: 0.5 });
   o.def = def; o.ix = i; o.last = i === cd.bosses.length - 1;
   o.hpMax = bossHp(A.court, i); o.hp = A.c.hp > 0 ? Math.min(A.c.hp, o.hpMax) : o.hpMax;
-  o.st = 'in'; o.stT = 1; o.moveT = (def.every || 11) * 0.8; o.moveIx = 0; o.next = ''; o.hurt = 0; o.stun = 0; o.arm = 0; o.talk = null; o.blockN = 0;
-  if (def.sway) o.mv = { t: 'h', a: def.sway, p: def.swayP || 8, ph: 0 };
+  o.st = 'in'; o.stT = 1; o.moveT = (def.every || 11) * 0.8; o.moveIx = 0; o.next = ''; o.hurt = 0; o.stun = 0; o.arm = 0; o.talk = null;
+  o.guard = 0; o.guardMax = 0; o.cut = 0; o.cuts = 0; o.kx = 0; o.ky = 0; o.kvx = 0; o.kvy = 0; o.crack = 0; o.heals = 0;
+  /* he has gear all round him: a step to either side is all the room there is */
+  if (def.sway) o.mv = { t: 'h', a: Math.min(def.sway, cd.swayMax || 10), p: def.swayP || 8, ph: 0 };
   lvl.boss = o; lvl.objs.push(o);
   run.target = o.hpMax; run.earned = o.hpMax - o.hp;
-  lvl.clutchT = 0; lvl.clutchSaid = false; lvl.nextT = 0;
+  lvl.clutchT = 0; lvl.clutchSaid = false; lvl.nextT = 0; lvl.streak = 0; lvl.streakT = 0;
+  S.hpGhost = run.earned / run.target; S.hpHold = 0;
   bossSay(o, def.in, 3);
   if (!S.sim) banner((o.last ? 'TRÙM SÂN' : 'TRÙM ' + (i + 1) + '/' + cd.bosses.length), def.name, 1.8);
   return o;
 }
 function bossSay(o, text, dur) { if (!S.sim && text) o.talk = { text, t: dur || 2.2, d: dur || 2.2 }; }
 function bossBusy(o) { return !o || o.st === 'in' || o.st === 'out'; }
-/* a ball touches the boss: its number comes off his health and is paid out as money */
-function bossHit(o, b) {
-  if (bossBusy(o)) return;
+
+/* ---------- the fight ----------
+   A ball that touches the boss stays on him for a moment and lands a quick flurry: each hit takes the ball's number
+   off his health and pays it out as money. Hits that follow one another closely are a streak, and a streak hits harder;
+   every hit also fills the fire line under his health, and a full line doubles everything for a while. */
+function flurryN() { return AE.flurry + treeLv('combo'); }
+function streakK() { return 1 + AE.streakK * Math.min(lvl.streak || 0, AE.streakMax); }
+/* the biggest number in play: what a tap on the boss is measured against */
+function leadV() { let v = ballBase(); for (const b of balls) if (!b.dead && b.v > v) v = b.v; return v; }
+function tapV() { return Math.max(1, Math.floor(leadV() * AE.tapK)); }
+function guardN(o) { return AE.guard + (o.last ? AE.guardLast : 0); }
+function cutNeed(o) { return AE.cut + (o.last ? 2 : 0) + o.cuts; }
+
+/* first contact: the ball is held against him and the flurry starts */
+function bossTouch(o, b) {
+  if (bossBusy(o) || b.fl || b.held) return;
   if ((b.bossT || 0) > lvl.t) return;
-  b.bossT = lvl.t + 0.28;
-  lvl.hitsB++;
-  if (o.st === 'block' && !b.slam) { swatBall(o, b); return; }
-  let k = dmgK() * feverK(), tag = '';
+  const d = Math.hypot(b.x - o.x, b.y - o.y) || 1;
+  let k = 1, tag = '';
   if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = 'CHUYỀN ×' + trimNum(b.shotK); }
-  if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') { o.st = 'idle'; popup(o.x, o.y + o.r + 16, 'PHÁ CHẮN', MINT, 15, 1, 1); } }
+  if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') guardBreak(o); }
   b.shotK = 0; b.slam = 0; b.cannon = 0;
-  const dmg = Math.min(o.hp, Math.max(1, Math.floor(b.v * k))), frac = dmg / o.hpMax, kill = dmg >= o.hp;
-  const clutch = lvl.clutchT > 0.3 && b.id === lvl.lead;
-  o.hp -= dmg; run.earned = o.hpMax - o.hp; AR().c.hp = o.hp > 0 ? o.hp : -1; lvl.dmg += dmg;
-  o.hurt = 1;
-  if (dmg > run.bestDunk) run.bestDunk = dmg;
-  popup(o.x + rnd(-18, 18), o.y - o.r - 12, '-' + fmt(dmg), SUN, 15 + 13 * Math.min(1, frac * 5), 1, frac > 0.08 ? 1 : 0);
-  if (tag) popup(o.x, o.y - o.r - 40, tag, PAPER, 12, 1);
-  spark(b.x, b.y, SUN, 6 + Math.round(12 * Math.min(1, frac * 4)), 300, 0.45);
-  shake(1.5 + 6 * Math.min(1, frac * 4));
-  Sfx.dunk(frac > 0.12);
-  if (frac > 0.2 && !kill) slowmo(0.35, 0.2);
-  arenaPay(dmg * AE.pay, o.x, o.y, frac > 0.1);
-  if (kill) bossDown(o, clutch);
+  b.fl = { n: flurryN(), t: 0, nx: (b.x - o.x) / d, ny: (b.y - o.y) / d, k, i: 0 };
+  b.held = o; b.vx = 0; b.vy = 0; b.stuckT = 0;
+  lvl.touches++;
+  if (tag) popup(o.x, o.y - o.r - 44, tag, PAPER, 13, 1, 1);
+  flurryHit(o, b);
 }
-/* hands up: the ball does nothing and is slapped down towards the drain */
-function swatBall(o, b) {
-  b.vx = rnd(-140, 140); b.vy = AE.swatV; b.stuckT = 0; o.blockN++;
-  popup(o.x, o.y + o.r + 14, 'CHẮN!', PUNCH, 17, 0.9, 1);
-  ring(b.x, b.y, 6, 40, 0.3, PUNCH, 4); shake(4); Sfx.thud();
-  if (live() && !AR().flags.swat) { AR().flags.swat = 1; say('Trùm đang giơ tay chắn: bóng chạm lúc này bị đập xuống. Chiêu ÚP RỔ phá được thế chắn', 4, true); }
+function flurryHit(o, b) {
+  const f = b.fl;
+  f.n--; f.i++; f.t = 0;
+  bossHurt(o, b.v * f.k, { b, last: f.n <= 0, nx: f.nx, ny: f.ny });
+}
+/* the flurry is over: he knocks the ball away, a little upwards so a ball on his head comes down on it again */
+function flurryEnd(b) {
+  const f = b.fl;
+  b.fl = null; b.held = null;
+  if (!f) return;
+  b.vx = f.nx * AE.kick + rnd(-50, 50); b.vy = f.ny * AE.kick - 70; b.bossT = lvl.t + AE.hitCd; b.stuckT = 0;
+}
+function flurryStep(o, dt) {
+  for (const b of balls) {
+    const f = b.fl;
+    if (!f) continue;
+    if (b.dead || !o || b.held !== o || bossBusy(o)) { flurryEnd(b); continue; }
+    f.t += dt;
+    /* the ball draws back and comes in again for the next hit */
+    const off = Math.sin(Math.min(1, f.t / AE.jab) * Math.PI) * 8;
+    b.x = o.x + f.nx * (o.r + b.r + off); b.y = o.y + f.ny * (o.r + b.r + off);
+    if (f.t < AE.jab) continue;
+    if (f.n > 0) flurryHit(o, b);
+    if (b.fl && b.fl.n <= 0) flurryEnd(b);
+  }
+}
+/* a tap on the boss throws a quick extra ball at him: a share of the biggest ball's number, as often as the finger can go */
+function bossTap(x, y) {
+  const o = lvl.boss, now = S.sim ? lvl.t : S.rt;
+  if (!o || bossBusy(o) || S.screen !== 'play') return false;
+  if (now - lvl.tapT < AE.tapCd) return true;
+  lvl.tapT = now; lvl.taps++;
+  const d = Math.hypot(x - o.x, y - o.y) || 1, nx = d > 4 ? (x - o.x) / d : 0, ny = d > 4 ? (y - o.y) / d : 1;
+  shotFx(FW / 2 + rnd(-30, 30), FH - 4, o.x + nx * Math.min(d, o.r), o.y + ny * Math.min(d, o.r));
+  bossHurt(o, tapV(), { tap: true, nx, ny });
+  if (live() && !AR().flags.tapped) { AR().flags.tapped = 1; S.dirty = true; }
+  return true;
+}
+/* one hit, from a ball or from a tap. `v` is the number behind it */
+function bossHurt(o, v, h) {
+  const A = AR(), tap = !!h.tap, b = h.b || null;
+  lvl.streak++; lvl.streakT = AE.streakT; lvl.streakPop = 1; lvl.hitsB++;
+  if (lvl.streak > lvl.streakBest) lvl.streakBest = lvl.streak;
+  const crit = Math.random() < AE.crit, guard = o.st === 'block', dizzy = o.stun > 0;
+  let k = dmgK() * feverK() * streakK();
+  if (crit) k *= AE.critK;
+  if (dizzy) k *= AE.dizzyK;
+  if (guard) k *= AE.guardK;
+  const dmg = Math.min(o.hp, Math.max(1, Math.floor(v * k))), frac = dmg / o.hpMax, kill = dmg >= o.hp;
+  const clutch = !!b && lvl.clutchT > 0.3 && b.id === lvl.lead;
+  o.hp -= dmg; run.earned = o.hpMax - o.hp; A.c.hp = o.hp > 0 ? o.hp : -1; lvl.dmg += dmg;
+  if (dmg > run.bestDunk) run.bestDunk = dmg;
+  /* he is knocked back along the blow, harder the more it took off him */
+  const push = (tap ? 50 : 90) + 420 * Math.min(1, frac * 6) + (crit ? 120 : 0);
+  o.kvx -= h.nx * push; o.kvy -= h.ny * push; o.hurt = 1; o.pulse = 1;
+  const px = o.x + h.nx * o.r, py = o.y + h.ny * o.r;
+  if (S.fxOn) {
+    const big = crit || frac > 0.05, size = (tap ? 12 : 14) + 14 * Math.min(1, frac * 6) + (crit ? 7 : 0);
+    hitNum(o.x + h.nx * (o.r + 6) + rnd(-16, 16), o.y + h.ny * (o.r + 6) - 14 + rnd(-10, 6), '-' + fmt(dmg) + (crit ? '!' : ''), crit ? PUNCH : guard ? '#aab4ff' : tap ? PAPER : SUN, size, crit ? 2 : big ? 1 : 0);
+    spark(px, py, crit ? PUNCH : SUN, (tap ? 3 : 5) + Math.round(12 * Math.min(1, frac * 5)) + (crit ? 8 : 0), 300 + (crit ? 120 : 0), 0.45);
+    if (crit) { ring(px, py, 6, 58, 0.3, PUNCH, 5); popup(o.x, o.y - o.r - 34, 'CHÍ MẠNG', PUNCH, 17, 0.9, 1); }
+    else if (!tap && h.last) ring(px, py, 4, 30, 0.22, PAPER, 3);
+    shake((tap ? 0.9 : 1.6) + 6 * Math.min(1, frac * 5) + (crit ? 3 : 0));
+    /* the heavy ones stop the clock for an instant; not more than a couple of times a second, or the table would crawl */
+    if (!kill && (crit || frac > 0.06) && S.rt - lvl.stopT > 0.45) { lvl.stopT = S.rt; slowmo(0.1, crit ? 0.09 : 0.06); }
+    S.hpBump = 1; S.hpHold = 0.32;
+  }
+  Sfx.punch(lvl.streak, crit, tap, guard);
+  arenaPay(dmg * AE.pay, o.x, o.y, crit || frac > 0.05, tap);
+  if (kill) { bossDown(o, clutch); return dmg; }
+  if (guard) { o.guard -= crit ? 2 : 1; o.gflash = 1; if (o.guard <= 0) guardBreak(o); }
+  else if (o.st === 'tele' && ++o.cut >= cutNeed(o)) cutMove(o);
+  if (run.feverT <= 0) { run.fever += tap ? AE.tapFever : crit ? 2 : 1; if (run.fever >= run.feverNeed) arenaFever(); }
+  if (S.fxOn && !S.sim) {
+    const n = lvl.streak;
+    if (n === 10 || n === 25 || n === 50 || n === 100 || (n > 100 && n % 100 === 0)) { popup(FW / 2, 64, 'LIÊN HOÀN ×' + n + '!', SUN, 22, 1.3, 1); Sfx.tier(Math.min(5, Math.floor(n / 20) + 1)); }
+    if (live() && n >= 6 && !A.flags.streak) { A.flags.streak = 1; say('Đánh dồn dập thành LIÊN HOÀN: càng dài, mỗi cú càng mạnh. Hết ' + AE.streakT + ' giây không trúng là mất', 4.5, true); }
+  }
+  return dmg;
+}
+/* the guard is beaten down: he reels, cannot act, and everything that lands on him counts double */
+function guardBreak(o) {
+  o.st = 'idle'; o.guard = 0; o.stun = Math.max(o.stun, AE.dizzy); o.moveT = Math.max(o.moveT, 2.5); o.crack = 1;
+  popup(o.x, o.y - o.r - 40, 'PHÁ THỦ!', MINT, 25, 1.4, 1);
+  ring(o.x, o.y, o.r, o.r + 60, 0.4, MINT, 6); ring(o.x, o.y, o.r * 0.6, o.r + 100, 0.55, PAPER, 4);
+  spark(o.x, o.y - o.r * 0.4, '#aab4ff', 22, 420, 0.7); shake(9); flash(MINT, 0.3); slowmo(0.15, 0.22); Sfx.shatter();
+  bossSay(o, 'Ối! Tay ta…', 1.4);
+  if (live() && !AR().flags.broke) { AR().flags.broke = 1; say('PHÁ THỦ: trùm choáng ' + AE.dizzy + ' giây, mọi cú đánh lúc này mạnh gấp đôi', 4.5, true); }
+}
+/* enough hits while he winds up, and the move never happens */
+function cutMove(o) {
+  o.st = 'idle'; o.next = ''; o.cuts++; o.cut = 0; o.stun = Math.max(o.stun, AE.cutStun);
+  popup(o.x, o.y - o.r - 40, 'NGẮT CHIÊU!', MINT, 21, 1.2, 1);
+  ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
+  bossSay(o, 'Ơ…?', 1);
+  if (live() && !AR().flags.cut) { AR().flags.cut = 1; say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
+}
+function arenaFever() {
+  run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
+  if (!S.sim) banner('BỐC LỬA ×' + run.m.feverMul, 'Đồ cộng gấp đôi, đòn đánh gấp đôi trong ' + run.m.feverDur + ' giây', 1.5);
+  flash(PUNCH, 0.4); Sfx.fever();
 }
 function bossDown(o, clutch) {
   const A = AR(), cd = courtDef(), def = o.def, cups = o.last ? 3 : 1, bounty = Math.floor(o.hpMax * AE.bounty);
-  o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x;
+  o.st = 'out'; o.stT = 1.5; o.off = true; o.mv0 = o.x; o.stun = 0; o.guard = 0;
+  for (const b of balls) if (b.fl) flurryEnd(b);
   A.kills++; A.cups += cups; A.c.boss = o.ix + 1; A.c.hp = -1;
   if (o.last) { A.c.won = 1; lvl.courtDone = true; }
-  lvl.nextT = 1.7; lvl.clutchT = 0;
-  arenaPay(bounty, o.x, o.y, true);
-  popup(o.x, o.y - o.r - 30, 'THƯỞNG +$' + fmt(bounty), SUN, 17, 1.6, 1);
-  if (clutch) popup(o.x, o.y + o.r + 20, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1);
+  lvl.nextT = 1.9; lvl.clutchT = 0; lvl.ko = 1.5; lvl.koBig = o.last;
+  arenaPay(bounty, o.x, o.y, false);
+  /* the bounty pours out of him */
+  if (S.fxOn) for (let i = 0; i < (o.last ? 4 : 2); i++) coinsFx(o.x + rnd(-30, 30), o.y + rnd(-30, 30), bounty);
+  popup(o.x, o.y + o.r + 26, 'THƯỞNG +$' + fmt(bounty), SUN, 18, 1.8, 1);
+  if (clutch) popup(o.x, o.y + o.r + 52, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1);
+  if (lvl.streak >= 10) popup(o.x, o.y - o.r - 64, 'LIÊN HOÀN ×' + lvl.streak, PAPER, 15, 1.6, 1);
   bossSay(o, def.out, 1.6);
   if (!S.sim) banner(o.last ? 'LẤY LẠI SÂN!' : 'HẠ TRÙM!', def.name + ' · +' + cups + ' cúp', 2.2);
-  confetti(o.last ? 90 : 45); slowmo(0.3, 0.5); flash(PAPER, 0.4); shake(8); Sfx.clear();
+  confetti(o.last ? 110 : 60); slowmo(0.22, 0.75); flash(PAPER, 0.5); shake(12); Sfx.ko(o.last);
+  ring(o.x, o.y, o.r, 260, 0.6, PAPER, 8); ring(o.x, o.y, 10, 170, 0.45, SUN, 6); spark(o.x, o.y, SUN, 30, 520, 0.9); spark(o.x, o.y, PAPER, 18, 380, 0.8);
   for (const sk of SKILLS) if (A.kills === sk.need && !S.sim) toast('open', 'Chiêu ' + sk.name, sk.tell);
   S.dirty = true;
   if (!S.sim && S.prof) saveBest();
@@ -3149,7 +3363,7 @@ function arenaNext() {
 function courtAdvance() {
   const A = AR();
   A.done.push(Math.round(A.c.t));
-  A.court++; A.c = blankCourt(); A.rate = 0;
+  A.court++; A.c = blankCourt(A.court); A.rate = 0;
   const pool = courtDef().pool;
   for (let i = 0, n = Math.min(treeLv('bag'), ARENA_SLOT0); i < n; i++) A.c.gear[i] = [pool[i % Math.min(pool.length, 3)], 1];
   S.dirty = true;
@@ -3165,6 +3379,11 @@ function courtComplete() {
 /* what the boss does on his own */
 function bossThink(o, dt) {
   if (o.hurt > 0) o.hurt = Math.max(0, o.hurt - dt * 3.2);
+  if (o.crack > 0) o.crack = Math.max(0, o.crack - dt * 1.6);
+  if (o.gflash > 0) o.gflash = Math.max(0, o.gflash - dt * 6);
+  /* where the blows have pushed him: a spring pulls him back (drawing only; the ball meets him where he stands) */
+  o.kvx += (-260 * o.kx - 22 * o.kvx) * dt; o.kvy += (-260 * o.ky - 22 * o.kvy) * dt;
+  o.kx = clamp(o.kx + o.kvx * dt, -26, 26); o.ky = clamp(o.ky + o.kvy * dt, -26, 26);
   if (o.talk) { o.talk.t -= dt; if (o.talk.t <= 0) o.talk = null; }
   const up = o.st === 'block' || o.st === 'tele';
   o.arm += ((up ? 1 : 0) - o.arm) * Math.min(1, dt * 10);
@@ -3178,15 +3397,21 @@ function bossThink(o, dt) {
   o.moveT -= dt;
   if (o.moveT > 0) return;
   o.next = mv[o.moveIx++ % mv.length];
-  o.st = 'tele'; o.stT = 0.9; o.moveT = o.def.every || 11;
+  o.st = 'tele'; o.stT = AE.tele; o.cut = 0; o.moveT = o.def.every || 11;
   bossSay(o, MOVES[o.next].call, 1.5);
   if (!S.sim) Sfx.tock(3);
 }
 function bossMove(o, id) {
   o.st = 'idle';
   const A = AR();
-  if (live() && !A.flags['mv' + id]) { A.flags['mv' + id] = 1; say(o.def.name + ' ' + MOVES[id].tell, 4, true); }
-  if (id === 'block') { o.st = 'block'; o.stT = AE.blockT; popup(o.x, o.y + o.r + 14, MOVES.block.name, PUNCH, 15, 1.1, 1); return; }
+  /* the guard is not the block it used to be: players who met the old one are told again */
+  const seen = 'mv' + id + (id === 'block' ? '2' : '');
+  if (live() && !A.flags[seen]) { A.flags[seen] = 1; say(o.def.name + ' ' + MOVES[id].tell, id === 'block' ? 5 : 4, true); }
+  if (id === 'block') {
+    o.st = 'block'; o.stT = AE.blockT; o.guard = o.guardMax = guardN(o); o.gflash = 1;
+    popup(o.x, o.y + o.r + 14, MOVES.block.name, PUNCH, 15, 1.1, 1); ring(o.x, o.y, o.r + 30, o.r + 8, 0.3, '#aab4ff', 5); Sfx.thud();
+    return;
+  }
   if (id === 'whistle') {
     const list = lvl.gearAt.filter((g) => g && !(g.pen > 0)).sort((p, q) => q.tier - p.tier).slice(0, o.last ? 2 : 1);
     for (const g of list) { g.pen = AE.banT; g.flash = 1; popup(g.x, g.y - g.r - 10, 'PHẠT', PUNCH, 13, 1); ring(g.x, g.y, 8, 40, 0.3, PUNCH, 4); }
@@ -3206,8 +3431,10 @@ function bossMove(o, id) {
     return;
   }
   if (id === 'heal') {
-    const amt = Math.floor(Math.min(o.hpMax - o.hp, o.hpMax * AE.heal));
-    if (amt > 0) { o.hp += amt; run.earned = o.hpMax - o.hp; A.c.hp = o.hp; popup(o.x, o.y - o.r - 12, '+' + fmt(amt) + ' máu', MINT, 14, 1.1); }
+    /* every bottle is smaller than the one before: he cannot drink his way out of a fight for ever */
+    const amt = Math.floor(Math.min(o.hpMax - o.hp, o.hpMax * AE.heal * Math.pow(AE.healK, o.heals)));
+    o.heals++;
+    if (amt > 0) { o.hp += amt; run.earned = o.hpMax - o.hp; A.c.hp = o.hp; S.hpGhost = Math.min(S.hpGhost, run.earned / run.target); popup(o.x, o.y - o.r - 12, '+' + fmt(amt) + ' máu', MINT, 14, 1.1); }
     ring(o.x, o.y, o.r, o.r + 26, 0.4, MINT, 5); Sfx.save();
   }
 }
@@ -3231,12 +3458,10 @@ function useSkill(id) {
     if (o && !bossBusy(o)) { o.stun = AE.stun; o.st = 'idle'; }
     for (const g of lvl.gearAt) if (g) g.pen = 0;
     for (const b of balls) { b.saveT = Math.max(b.saveT, AE.stun); b.aid = lvl.t + AE.stun; }
-    if (!S.sim) banner(sk.name, 'Trùm đứng hình ' + AE.stun + ' giây', 1.5);
+    if (!S.sim) banner(sk.name, 'Trùm choáng ' + AE.stun + ' giây: đòn nào cũng gấp đôi', 1.5);
     flash(MINT, 0.3); Sfx.whistle();
   } else if (id === 'fast') {
-    run.feverT = run.m.feverDur; run.fever = run.feverNeed;
-    if (!S.sim) banner(sk.name, 'Mọi thứ nhân đôi trong ' + run.m.feverDur + ' giây', 1.5);
-    flash(PUNCH, 0.4); Sfx.fever();
+    arenaFever();
   }
   lvl.skill[id] = lvl.t + skillCd(sk);
   if (live()) AR().flags['sk' + id] = 1;
@@ -3311,6 +3536,10 @@ function arenaUpdate(dt) {
   }
   for (let i = 0; i < lvl.gearAt.length; i++) { const g = lvl.gearAt[i]; if (g && g.pen > 0) { g.pen -= dt; if (g.pen <= 0) { g.pen = 0; g.pulse = 1; } } }
   if (o) bossThink(o, dt);
+  flurryStep(o, dt);
+  if (lvl.streakT > 0) { lvl.streakT -= dt; if (lvl.streakT <= 0) { lvl.streak = 0; lvl.streakT = 0; } }
+  if (lvl.streakPop > 0) lvl.streakPop = Math.max(0, lvl.streakPop - dt * 5);
+  if (lvl.ko > 0) lvl.ko = Math.max(0, lvl.ko - dt);
   if (lvl.nextT > 0) { lvl.nextT -= dt; if (lvl.nextT <= 0) arenaNext(); }
   if (S.sim) return;
   /* the clock that time away is measured from; a long gap with the page open (a sleeping phone) counts as away too */
@@ -3333,6 +3562,8 @@ function arenaTutorial() {
     for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (canMergeGear(g[i], g[j])) { setHint('Kéo hai món giống nhau vào nhau để gộp lên cấp', 0.3, true); return; }
   }
   for (const sk of SKILLS) if (skillOpen(sk) && !f['sk' + sk.id] && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { setHint('Chiêu ' + sk.name + ' đã sẵn sàng: bấm nút tròn ở góc sân', 0.3, true); return; }
+  /* the lesson about tapping him is offered for a while each visit, not pressed on someone who would rather watch */
+  if (!f.tapped && f.drew && !bossBusy(lvl.boss) && A.c.t > 12 && (lvl.cT.tap = (lvl.cT.tap || 0) + S.fdt) < 25) { S.coach = { kind: 'boss' }; setHint('Gõ vào trùm để NÉM BỒI: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn', 0.3, true); return; }
 }
 
 /* ---------- a bot plays the mode with no rendering, to balance it (tests only) ---------- */
@@ -3349,7 +3580,7 @@ function arenaSim(opt) {
   const out = [], maxT = opt.maxTime || 3600, active = opt.active !== false;
   let wait = 0, T = 0, last = 0, lives0 = 0, court0 = AR().court, mark = lvl.boss.ix;
   const firstCourt = court0;
-  const order = opt.order || ['slot', 'base', 'ball', 'net', 'luck'];
+  const order = opt.order || ['ball', 'slot', 'base', 'net', 'luck'];
   for (let guard = 0; guard < 4e6 && T < maxT; guard++) {
     wait += 4 * STEP; T += 4 * STEP;
     if (wait > 0.5) {
@@ -3368,18 +3599,20 @@ function arenaSim(opt) {
           if (!did) break;
         }
       }
-      if (!opt.notree) for (const id of opt.treeOrder || ['power', 'bag', 'power', 'cheap', 'power', 'cool']) { const u = ATREE.find((q) => q.id === id); if (treeLv(id) < u.max && AR().cups >= treeCost(u)) { buyTree(id); break; } }
+      if (!opt.notree) for (const id of opt.treeOrder || ['combo', 'power', 'bag', 'power', 'cheap', 'power', 'cool']) { const u = ATREE.find((q) => q.id === id); if (treeLv(id) < u.max && AR().cups >= treeCost(u)) { buyTree(id); break; } }
       if (active) for (const sk of SKILLS) if (skillOpen(sk) && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { if (sk.id !== 'dunk' || lvl.boss.st === 'block' || Math.random() < 0.5) useSkill(sk.id); }
     }
+    /* a player who taps the boss `taps` times a second */
+    if (opt.taps > 0 && lvl.boss && Math.random() < opt.taps * 4 * STEP) bossTap(lvl.boss.x, lvl.boss.y + 10);
     for (let k = 0; k < 4; k++) tick(STEP);
     updateGame(4 * STEP, 4 * STEP);
     const b = lvl.boss;
     if (lvl.simWon || (b && b.ix !== mark)) {
       const won = !!lvl.simWon;
       /* the state of the court the boss was beaten on; once a court is won the save has already moved on to the next */
-      out.push({ court: court0, boss: mark, t: +(T - last).toFixed(1), nudges: run.nudges, lives: lvl.lives - lives0, hits: lvl.hitsB, money: Math.floor(run.money), hp: bossHp(court0, mark),
+      out.push({ court: court0, boss: mark, t: +(T - last).toFixed(1), nudges: run.nudges, lives: lvl.lives - lives0, hits: lvl.hitsB, touches: lvl.touches, streak: lvl.streakBest, fevers: run.fevers, money: Math.floor(run.money), hp: bossHp(court0, mark),
         draws: won ? -1 : AR().c.draws, gear: won ? '' : AR().c.gear.filter(Boolean).map((q) => q[0][0] + q[1]).join(' '), up: won ? '' : Object.keys(AR().c.up).filter((k) => AR().c.up[k]).map((k) => k + AR().c.up[k]).join(' '), rate: +AR().rate.toFixed(1) });
-      last = T; lives0 = lvl.lives; lvl.hitsB = 0;
+      last = T; lives0 = lvl.lives; lvl.hitsB = 0; lvl.touches = 0; lvl.streakBest = 0; run.fevers = 0;
       if (won) { if (opt.courts && AR().court - firstCourt >= opt.courts) break; court0 = AR().court; newRun('boss'); lives0 = 0; }
       mark = lvl.boss.ix;
     }
@@ -3421,6 +3654,17 @@ function popup(x, y, text, col, size, life, big) {
   if (POP.length > 44) POP.shift();
   POP.push({ x, y, text, col, size, life: life || 0.8, t: 0, big: !!big });
 }
+/* a damage number on the boss: it jumps out bigger than it ends, and drifts off to a side. w: 0 light, 1 heavy, 2 critical */
+function hitNum(x, y, text, col, size, w) {
+  if (!S.fxOn) return;
+  if (POP.length > 44) POP.shift();
+  POP.push({ x, y, text, col, size, life: w === 2 ? 1.05 : w ? 0.85 : 0.62, t: 0, big: w > 0, hit: 1 + w, vx: rnd(-34, 34) });
+}
+/* a small ball thrown from the tray at the boss: a streak of light with the ball at its head (the hit has already landed) */
+function shotFx(x0, y0, x1, y1) {
+  if (!S.fxOn || BOLTS.length > 12) return;
+  BOLTS.push({ shot: 1, pts: [x0, y0, x1, y1], t: 0, life: 0.16 });
+}
 function bolt(x1, y1, x2, y2) {
   if (!S.fxOn) return;
   const pts = [x1, y1], n = 5;
@@ -3445,6 +3689,8 @@ function banner(a, b, dur) { if (S.sim) return; S.banner = { a, b, t: 0, dur }; 
 
 /* trails that belong to a special ball */
 function ballFx(b, dt) {
+  /* Đấu Trùm, BỐC LỬA: every ball burns */
+  if (run.feverT > 0 && arena() && Math.random() < dt * 34) puff(b.x + rnd(-6, 6), b.y + rnd(-6, 6), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7.5), 0.34, rnd(-20, 20), rnd(-80, -24));
   switch (b.type) {
     case 'fire': if (Math.random() < dt * 40) puff(b.x + rnd(-5, 5), b.y + rnd(-5, 5), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7), 0.35, rnd(-20, 20), rnd(-70, -20)); break;
     case 'gold': if (Math.random() < dt * 14) puff(b.x + rnd(-11, 11), b.y + rnd(-11, 11), PAPER, rnd(2, 3.5), 0.4, 0, 0); break;
@@ -3499,6 +3745,11 @@ function updateFx(dt) {
     const pv = pf > 0 || (lvl && lvl.leadPay > 0) ? (S.screen === 'play' && lvl && lvl.leadPay > 0 && isFinite(run.target) ? progOf(run.earned + lvl.leadPay) : pf) : 0;
     S.prevShown += (pv - S.prevShown) * Math.min(1, dt * 8);
   }
+  /* the lit end of the boss's health bar: it waits a moment after a blow, then follows */
+  if (S.hpBump > 0) S.hpBump = Math.max(0, S.hpBump - dt * 6);
+  if (S.hpHold > 0) S.hpHold -= dt;
+  else S.hpGhost += (S.progShown - S.hpGhost) * Math.min(1, dt * 5);
+  if (S.hpGhost > S.progShown) S.hpGhost = S.progShown;
   if (S.banner) { S.banner.t += dt; if (S.banner.t >= S.banner.dur) S.banner = null; }
   if (S.hint) { S.hint.t += dt; S.hint.hold -= dt; if (S.hint.hold <= -0.25) S.hint = null; }
 }
@@ -3924,6 +4175,16 @@ function drawBolts(c) {
   if (!BOLTS.length) return;
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   for (const b of BOLTS) {
+    if (b.shot) {
+      /* the thrown ball: it is at the far end almost at once, the streak behind it fades */
+      const u = Math.min(1, b.t / (b.life * 0.45)), x = lerp(b.pts[0], b.pts[2], u), y = lerp(b.pts[1], b.pts[3], u);
+      const tx = lerp(b.pts[0], b.pts[2], Math.max(0, u - 0.4)), ty = lerp(b.pts[1], b.pts[3], Math.max(0, u - 0.4));
+      c.globalAlpha = 0.75 * (1 - b.t / b.life);
+      c.strokeStyle = PAPER; c.lineWidth = 5; c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke();
+      c.globalAlpha = 1 - Math.max(0, b.t / b.life - 0.6) / 0.4;
+      circ(c, x, y, 7); c.fillStyle = CORAL; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      continue;
+    }
     c.globalAlpha = 1 - b.t / b.life;
     for (let pass = 0; pass < 2; pass++) {
       c.strokeStyle = pass ? '#d9fbff' : INK; c.lineWidth = pass ? 3 : 7;
@@ -3974,7 +4235,12 @@ function drawField(c) {
      the hoops light up */
   const lb = S.demo || S.screen !== 'play' ? null : leadBall(), hot = !!lb && lvl.clutchT > 0;
   if (hot && !lb.launch) drawClutchGlow(c, lb);
-  for (const b of balls) drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4), b.launch ? 0.8 : 1);
+  /* Đấu Trùm: a fresh ball is thrown high over the boss and the gear, so it is drawn nearer the eye, with its shadow on the court */
+  const lob = arena();
+  for (const b of balls) {
+    if (lob && b.launch) { c.fillStyle = 'rgba(8,10,40,.26)'; c.beginPath(); c.ellipse(b.x + 10, b.y + 20, b.r * 0.95, b.r * 0.55, 0, 0, TAU); c.fill(); }
+    drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4) + (lob && b.launch ? 0.26 : 0), b.launch && !lob ? 0.8 : 1);
+  }
   if (lb && !lb.launch && (hot || balls.length > 1)) drawCrown(c, lb.x, lb.y - lb.r * (1 + 0.045 * Math.min(lb.tier, 4)) - (hot ? 7 : 5), hot ? 1.25 : 1);
   for (const h of lvl.hoops) drawHoopFront(c, h);
   if (hot) for (const h of lvl.hoops) drawHoopCall(c, h);
@@ -4011,11 +4277,14 @@ function drawParticles(c) {
 }
 function drawPopups(c) {
   for (const p of POP) {
-    const u = p.t / p.life, sc = u < 0.14 ? eob(u / 0.14) : 1, a = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    const u = p.t / p.life, a = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    /* a blow on the boss lands big and shrinks to its size; other numbers grow into theirs */
+    const sc = p.hit ? 1 + (0.5 + 0.35 * p.hit) * Math.max(0, 1 - u / 0.22) : u < 0.14 ? eob(u / 0.14) : 1;
     const half = p.text.length * p.size * 0.33;
     c.save();
     c.globalAlpha = a;
-    c.translate(clamp(p.x, half + 6, FW - half - 6), p.y - 30 * eoc(u));
+    c.translate(clamp(p.x + (p.vx || 0) * eoc(u), half + 6, FW - half - 6), p.y - (p.hit ? 38 + 10 * p.hit : 30) * eoc(u));
+    if (p.hit === 3 && !REDUCE) c.rotate(Math.sin(p.t * 40) * 0.08 * Math.max(0, 1 - u * 3));
     c.scale(sc, sc);
     txt(c, p.text, 0, 0, p.size, p.col, INK, p.size * 0.28 + 2, p.big ? FD : FB, p.big ? 400 : 800);
     c.restore();
@@ -4249,7 +4518,8 @@ function drawBanner(c) {
   const size = b.a.length > 14 ? 25 : b.a.length > 9 ? 32 : 44;
   c.save();
   c.globalAlpha = Math.min(1, tin * 2) * (1 - tout);
-  c.translate(LW / 2, HUD_H + 232); c.rotate(-0.05); c.scale(sc, sc);
+  /* in Đấu Trùm the boss stands in the middle of the court: the banner goes above his head */
+  c.translate(LW / 2, HUD_H + (arena() ? 82 : 232)); c.rotate(-0.05); c.scale(sc, sc);
   txt(c, b.a, 3, 5, size, PUNCH, PUNCH, 9, FD, 400);
   txt(c, b.a, 0, 0, size, PAPER, INK, 9, FD, 400);
   if (b.b) {
@@ -4345,7 +4615,7 @@ function render() {
   drawTray(c);
   c.save();
   c.translate(S.shx, HUD_H + S.shy);
-  drawParticles(c); drawPopups(c); if (!arena()) drawCombo(c);
+  drawParticles(c); drawPopups(c); if (arena()) drawStreak(c); else drawCombo(c);
   c.restore();
   drawPend(c); drawFly(c); drawCoach(c); drawDrag(c); drawBanner(c); drawHint(c);
   if (S.flash > 0) { c.globalAlpha = S.flash; c.fillStyle = S.flashCol; c.fillRect(0, HUD_H, LW, FH); c.globalAlpha = 1; }
@@ -4527,11 +4797,14 @@ function drawArenaHUD(c) {
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
   /* the boss's health: it empties from the right; the pale end is what the ball to watch would take off now */
-  const px = 12, py = 31, pw = LW - 24, ph = 15;
+  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = LW - 24, ph = 15 + bump * 2.4;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
   const hot = !!o && lvl.clutchT > 0 && S.screen === 'play';
   c.save(); rr(c, px, py, pw, ph, 7.5); c.clip();
+  /* what the last blows took: it stays lit for a moment before it drains away */
+  const was = 1 - clamp(S.hpGhost, 0, gone);
+  if (o && was - left > 0.003) { c.fillStyle = SUN; c.fillRect(px + pw * left, py, pw * (was - left), ph); }
   if (o && left > 0.002) {
     c.fillStyle = PUNCH; c.fillRect(px, py, pw * left, ph);
     c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(px, py + 2, pw * left, 3);
@@ -4542,10 +4815,11 @@ function drawArenaHUD(c) {
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
   const label = !o ? cd.name : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
   txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
-  /* a thin line under it while PHẢN CÔNG runs */
-  const fy = 50, fh = 4.5;
-  rr(c, px, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
-  if (run.feverT > 0) { rr(c, px, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+  /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
+  const fy = 50, fh = 4.5, fx0 = 12;
+  rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
+  if (run.feverT > 0) { rr(c, fx0, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+  else if (run.fever > 0.5) { rr(c, fx0, fy, pw * clamp(run.fever / run.feverNeed, 0, 1), fh, 2.2); c.fillStyle = CORAL; c.fill(); }
 }
 
 /* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */
@@ -4644,8 +4918,11 @@ function drawBoss(c, o) {
   let ox = 0, oy = REDUCE ? 0 : Math.sin(t * 2.2) * 2, rot = 0, sx = 1, sy = 1, alpha = 1;
   if (o.st === 'in') { const u = clamp(o.stT / 1, 0, 1); oy -= u * u * 230; }
   else if (o.st === 'out') { const u = 1 - clamp(o.stT / 1.5, 0, 1); ox = u * 250; oy = -u * 330 + u * u * 120; rot = u * 9; sx = sy = 1 - u * 0.5; alpha = 1 - Math.max(0, u - 0.7) / 0.3; }
-  else if (o.hurt > 0) { sx = 1 + 0.12 * o.hurt; sy = 1 - 0.1 * o.hurt; ox = REDUCE ? 0 : Math.sin(t * 60) * 3 * o.hurt; }
+  else if (o.hurt > 0) { sx = 1 + 0.17 * o.hurt; sy = 1 - 0.15 * o.hurt; ox = REDUCE ? 0 : Math.sin(t * 60) * 3 * o.hurt; }
   if (o.st === 'tele' && !REDUCE) ox += Math.sin(t * 46) * 2.2;
+  /* reeling: he sways on his feet */
+  if (o.stun > 0 && o.st !== 'out' && !REDUCE) rot = Math.sin(t * 5) * 0.12;
+  if (o.st !== 'in' && o.st !== 'out' && !REDUCE) { ox += o.kx || 0; oy += o.ky || 0; }
   c.save();
   c.translate(o.x + ox, o.y + oy);
   c.globalAlpha = alpha;
@@ -4755,12 +5032,62 @@ function drawBoss(c, o) {
     for (const q of [0, 1]) { const u = (t * 1.3 + q * 0.5) % 1; c.globalAlpha = alpha * (1 - u); c.beginPath(); c.ellipse((q ? 1 : -1) * (r * 0.9 + u * 6), -r * 0.4 + u * 22, 3, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
     c.globalAlpha = alpha;
   }
-  /* blocking: a wall of hands is drawn above; here the warning line under him */
-  if (o.st === 'block') { c.strokeStyle = PUNCH; c.lineWidth = 4; c.setLineDash([8, 6]); c.lineDashOffset = -t * 30; circ(c, 0, 0, r + 9); c.stroke(); c.setLineDash([]); }
+  /* on guard: a shield round him, one bright stretch for every hit it can still take */
+  if (o.st === 'block') {
+    const n = Math.max(1, o.guardMax | 0), gap = 0.1, seg = TAU / n, gf = o.gflash || 0, R = r + 13 + gf * 3;
+    c.save();
+    c.rotate(REDUCE ? 0 : t * 0.5);
+    c.globalAlpha = alpha * (0.16 + 0.2 * gf); c.fillStyle = '#aab4ff'; circ(c, 0, 0, R); c.fill();
+    c.globalAlpha = alpha; c.lineCap = 'butt';
+    for (let i = 0; i < n; i++) {
+      const on = i < o.guard;
+      c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, R, i * seg + gap, (i + 1) * seg - gap); c.stroke();
+      c.strokeStyle = on ? (gf > 0.5 ? '#fff' : '#aab4ff') : '#3a4391'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R, i * seg + gap, (i + 1) * seg - gap); c.stroke();
+    }
+    c.restore();
+  }
   if (stun && !REDUCE) { c.fillStyle = SUN; for (let q = 0; q < 3; q++) { const an = t * 5 + (q * TAU) / 3; circ(c, Math.cos(an) * 24, top - 10 + Math.sin(an) * 6, 4); c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); } }
   c.restore();
-  /* an exclamation mark while he winds up */
-  if (o.st === 'tele') { const k = 1 + 0.2 * Math.sin(t * 20); txt(c, '!', o.x + r + 14, o.y - r - 2, 30 * k, PUNCH, PAPER, 5, FD, 400); }
+  /* an exclamation mark while he winds up, and how many more hits would spoil the move */
+  if (o.st === 'tele') {
+    const k = 1 + 0.2 * Math.sin(t * 20), need = cutNeed(o);
+    txt(c, '!', o.x + r + 14, o.y - r - 2, 30 * k, PUNCH, PAPER, 5, FD, 400);
+    for (let i = 0; i < need; i++) { circ(c, o.x - (need - 1) * 6 + i * 12, o.y + r + 13, 4); c.fillStyle = i < o.cut ? MINT : 'rgba(16,21,74,.55)'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = PAPER; c.stroke(); }
+  }
+  if (o.st === 'block') txt(c, 'PHÁ THỦ: ' + Math.max(0, o.guard), o.x, o.y + r + 30, 12.5, PAPER, INK, 4, FB, 800);
+  else if (o.stun > 0 && o.st !== 'out') txt(c, 'CHOÁNG ×' + AE.dizzyK + ' · ' + Math.ceil(o.stun) + 's', o.x, o.y + r + 16, 12.5, MINT, INK, 4, FB, 800);
+}
+/* the running streak, in the top left corner of the court: the count jumps with every hit, the bar under it is the time left to land the next one */
+function drawStreak(c) {
+  const n = lvl.streak | 0;
+  if (n < 3 || S.demo || S.screen !== 'play') return;
+  const pop = REDUCE ? 0 : lvl.streakPop, left = clamp(lvl.streakT / AE.streakT, 0, 1), col = n >= 50 ? PUNCH : n >= 10 ? SUN : PAPER;
+  c.save();
+  c.translate(52, 106); c.rotate(-0.1);
+  c.globalAlpha = Math.min(1, lvl.streakT / 0.25);
+  txt(c, 'LIÊN HOÀN', 0, -25, 10.5, PAPER, INK, 3.5, FB, 800);
+  c.save(); c.scale(1 + 0.4 * pop, 1 + 0.4 * pop); txt(c, '' + n, 0, 0, n >= 100 ? 26 : 33, col, INK, 7, FD, 400); c.restore();
+  txt(c, '+' + Math.round((streakK() - 1) * 100) + '%', 0, 23, 12, MINT, INK, 3.5, FB, 800);
+  rr(c, -22, 33, 44, 5, 2.5); c.fillStyle = 'rgba(16,21,74,.7)'; c.fill();
+  if (left > 0.02) { rr(c, -22, 33, 44 * left, 5, 2.5); c.fillStyle = left < 0.3 ? PUNCH : PAPER; c.fill(); }
+  c.restore();
+}
+/* a boss has just gone down: the stamp lands on the spot where he stood */
+function drawKO(c) {
+  if (!(lvl.ko > 0) || S.demo) return;
+  const u = 1 - lvl.ko / 1.5, at = courtDef().boss || BOSS_AT;
+  const sc = REDUCE ? 1 : 1 + 2.4 * Math.max(0, 1 - u / 0.13), a = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : Math.min(1, u / 0.05);
+  c.save();
+  c.globalAlpha = a;
+  c.translate(at[0], at[1] + 4); c.rotate(-0.14); c.scale(sc, sc);
+  /* a burst behind the letters */
+  c.fillStyle = SUN; c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round';
+  c.beginPath();
+  for (let i = 0; i < 24; i++) { const an = (i * TAU) / 24 + (REDUCE ? 0 : S.rt * 0.6), rad = i % 2 ? 62 : 92; if (i) c.lineTo(Math.cos(an) * rad, Math.sin(an) * rad * 0.72); else c.moveTo(Math.cos(an) * rad, Math.sin(an) * rad * 0.72); }
+  c.closePath(); c.fill(); c.stroke();
+  txt(c, 'K.O.!', 3, 5, lvl.koBig ? 62 : 54, INK, INK, 10, FD, 400);
+  txt(c, 'K.O.!', 0, 0, lvl.koBig ? 62 : 54, PUNCH, PAPER, 9, FD, 400);
+  c.restore();
 }
 function wrapText(c, s, maxW) {
   const words = s.split(' '), out = [];
@@ -4823,6 +5150,18 @@ function drawArenaOver(c) {
   if (S.demo) return;
   drawSkills(c);
   if (lvl.boss) drawBossTalk(c, lvl.boss);
+  drawKO(c);
+  /* the lesson about tapping him: a ring that closes on him and a fingertip */
+  const k = S.coach, o = lvl.boss;
+  if (k && k.kind === 'boss' && o && S.screen === 'play' && !S.paused) {
+    const u = REDUCE ? 0.5 : (S.rt * 1.6) % 1;
+    c.save();
+    c.globalAlpha = 1 - u; c.strokeStyle = SUN; c.lineWidth = 4; circ(c, o.x, o.y, o.r + 30 - 22 * u); c.stroke();
+    c.globalAlpha = 1; c.translate(o.x + 26, o.y + 30 + (u < 0.5 ? 0 : 5));
+    c.fillStyle = 'rgba(16,21,74,.35)'; circ(c, 1.5, 3, 10.5); c.fill();
+    c.fillStyle = PAPER; circ(c, 0, 0, u < 0.5 ? 8.5 : 10.5); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    c.restore();
+  }
 }
 /* the piece being carried, a little above the finger */
 function drawArenaDrag(c) {
@@ -4857,6 +5196,12 @@ function arenaDown(e, p) {
     if (!o) continue;
     const d = Math.hypot(fx - o.x, fy - o.y);
     if (d <= Math.max(o.r, GEAR_R) + 10 && d < bd) { bd = d; best = i; }
+  }
+  /* the boss himself: every tap on him is a quick extra throw */
+  const B = lvl.boss;
+  if (B && !bossBusy(B) && Math.hypot(fx - B.x, fy - B.y) <= B.r + 12 && (best < 0 || bd > Math.hypot(fx - B.x, fy - B.y) - B.r)) {
+    if (S.screen === 'play') { bossTap(fx, fy); ring(fx, fy, 4, 24, 0.2, PAPER, 3); }
+    return true;
   }
   if (best < 0) return false;
   ptrs.set(e.pointerId, { kind: 'gear', i: best, sx: p.x, sy: p.y });
@@ -5182,18 +5527,18 @@ function renderProf(tab) {
     body.append(auto);
     const curIx = sst.cur < open ? sst.cur : 0;
     const pickRow = (i, title, by, lockNote) => {
-      const cur = curIx === i, locked = !!lockNote, row = el(locked ? 'div' : 'button', 'sg' + (cur ? ' me' : '') + (locked ? ' off' : '')), tx = el('span', 'tx');
+      const cur = curIx === i, locked = !!lockNote, row = el(locked ? 'div' : 'button', 'sg' + (cur ? ' me' : '') + (locked ? ' off' : '') + (SONGS[i].vn ? ' vn' : '')), tx = el('span', 'tx');
       tx.append(el('b', '', title), el('span', '', by));
       row.append(el('span', 'no', locked ? 'khoá' : '' + (i + 1)), tx, el('span', 'tg', cur ? (songsOn ? 'đang chọn' : 'đã chọn') : locked ? lockNote : 'chọn'));
       if (!locked) {
         row.type = 'button'; row.id = 'sg' + i;
         /* picking a tune is also asking to hear tunes */
-        row.addEventListener('click', () => { const keep = body.scrollTop; sst.cur = i; sst.on = true; S.melPos = 0; saveBest(); renderProf('song'); $('pfBody').scrollTop = keep; previewSong(i); });
+        row.addEventListener('click', () => { const keep = body.scrollTop; songPick(i); sst.on = true; S.melPos = 0; saveBest(); renderProf('song'); $('pfBody').scrollTop = keep; previewSong(i); });
       }
       body.append(row);
     };
     for (let i = 0; i < SONGS.length; i++) pickRow(i, SONGS[i].name, SONGS[i].by, i < open ? '' : 'còn ' + left(songNeed(i) - have) + ' cú nảy');
-    body.append(el('p', 'empty', 'Toàn bộ là dân ca và nhạc cổ điển đã thuộc về công chúng. Mấy bài cuối cần hàng triệu cú nảy: dành cho ai chơi thật lâu.'));
+    body.append(el('p', 'empty', 'Toàn bộ là dân ca và nhạc cổ điển đã thuộc về công chúng; số đỏ sao vàng là dân ca Việt Nam. Mấy bài cuối cần hàng triệu cú nảy: dành cho ai chơi thật lâu.'));
   } else {
     const dl = el('dl'), row = (k, v) => { dl.append(el('dt', '', k), el('dd', '', v)); };
     const n = (k) => Math.floor(st[k] || 0).toLocaleString('vi-VN');
@@ -5476,6 +5821,7 @@ function onKey(e, down) {
   else if (arena() && (k === 'w' || k === 'W')) useSkill('timeout');
   else if (arena() && (k === 'e' || k === 'E')) useSkill('fast');
   else if (arena() && (k === 'u' || k === 'U')) openSheet();
+  else if (arena() && (k === 'f' || k === 'F') && lvl.boss && S.screen === 'play' && !S.paused) bossTap(lvl.boss.x, lvl.boss.y + 8);
   else if (k === 'Enter') {
     let bi = -1;
     for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
@@ -5691,7 +6037,7 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossHit, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, SONG_OLD, songFromSave, songPick, songState, songCur, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }) };
   }
   requestAnimationFrame(frame);
 }

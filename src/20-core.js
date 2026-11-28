@@ -27,6 +27,7 @@ const S = {
   hint: null, banner: null, offer: null, rerollN: 0, drag: null, uiLock: 0, helpFrom: 'menu', joyFree: false, lockT: 0,
   best: { level: 0, total: 0, joy: 0 }, autoT: 0, nudgeT: -9,
   prof: null, dirty: false, saveT: 0, coach: null, hintLock: 0, prevShown: 0, fdt: 0, melT: -9, melPos: 0,
+  hpGhost: 0, hpHold: 0, hpBump: 0,
 };
 let run = null, lvl = null, ballSeq = 1;
 const balls = [], pend = [];
@@ -86,7 +87,8 @@ function loadBest() {
         S.prof.ach = obj(p.ach); S.prof.st = obj(p.st); S.prof.tut = obj(p.tut);
         /* earlier saves counted notes inside the song record and used tune -1 for "no tune" */
         const sg = obj(p.song);
-        S.prof.song = { cur: sg.cur > 0 ? sg.cur | 0 : 0, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
+        const ci = songFromSave(sg);
+        S.prof.song = { cur: ci, id: SONGS[ci].id, auto: sg.auto !== false, on: sg.on !== false && !(sg.cur < 0) };
         if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
         S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
         S.prof.arena = p.arena ? arenaLoad(p.arena) : null;
@@ -556,7 +558,11 @@ function gameOver() {
 
 /* ---------- the ball to watch ---------- */
 /* what a ball would pay if it went in right now */
-function payOf(b) { return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1)); }
+function payOf(b) {
+  /* Đấu Trùm: what the ball's next touch on the boss takes off him, a whole flurry of it */
+  if (arena()) return Math.floor(b.v * dmgK() * feverK() * streakK()) * flurryN();
+  return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1));
+}
 /* Finds the ball whose next basket is worth the most. The target bar shows that amount as a pale stretch ahead of what is
    banked, and when it reaches the end of the bar the level hangs on one shot: ball and hoops light up (the cú chốt) */
 function scanLead(dt) {

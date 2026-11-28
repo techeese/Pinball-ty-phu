@@ -93,7 +93,18 @@ function hitFlip(b, f) {
   nx /= d; ny /= d;
   const rx = cx - f.px, ry = cy - f.py;
   const imp = resolve(b, nx, ny, rr - d, 0.12, f.w * f.side * -ry, f.w * f.side * rx, 0.004);
-  if (imp > 320 && f.w < 0) spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
+  if (imp > 320 && f.w < 0) { spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25); if (arena() && run.m.auto) aimAtBoss(b); }
+}
+/* Đấu Trùm with the flippers on automatic: the ball leaves the flipper towards the boss, the way a player who aims would
+   send it, instead of wherever the flipper happened to throw it */
+function aimAtBoss(b) {
+  const o = lvl.boss;
+  if (!o || o.off || b.vy > -420 || (b.aimT || 0) > lvl.t) return;
+  b.aimT = lvl.t + 0.3;
+  const s = Math.hypot(b.vx, b.vy), dx = o.x - b.x + rnd(-AE.aimErr, AE.aimErr), dy = o.y + o.r * 0.5 - b.y;
+  /* the straight shot that gets there at this speed, lifted by what gravity takes off on the way */
+  const T = Math.hypot(dx, dy) / s, vx = dx / T, vy = (dy - 0.5 * gravity() * T * T) / T, n = Math.hypot(vx, vy) || 1;
+  b.vx += ((vx * s) / n - b.vx) * AE.aim; b.vy += ((vy * s) / n - b.vy) * AE.aim;
 }
 
 function hitHoop(b, h, py) {

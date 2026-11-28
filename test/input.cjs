@@ -317,15 +317,24 @@ const LOG = [];
   await oldSave({ cur: -1, auto: false, n: 5000.7 });
   await page.reload(); await page.waitForTimeout(600);
   const mg1 = await st(() => [__pb.bounces(), __pb.songState().on, __pb.songState().cur, __pb.songState().auto, __pb.songCur(), __pb.songsOpen(), __pb.stars() > 0]);
-  check('an older save keeps its note count as bounces and its choice of plain sounds', JSON.stringify(mg1) === JSON.stringify([5000, false, 0, false, null, 11, true]), mg1);
+  check('an older save keeps its note count as bounces and its choice of plain sounds', JSON.stringify(mg1) === JSON.stringify([5000, false, 0, false, null, 20, true]), mg1);
   await oldSave({ cur: 2, auto: true, n: 700 });
   await page.reload(); await page.waitForTimeout(600);
   const mg2 = await st(() => [__pb.bounces(), __pb.songState().on, __pb.songState().cur, __pb.songCur().id, __pb.songsOpen()]);
-  check('and an older save with a tune chosen keeps playing that tune', JSON.stringify(mg2) === JSON.stringify([700, true, 2, await st(() => __pb.SONGS[2].id), 4]), mg2);
+  /* tune number 2 of the old list was «Chúc mừng sinh nhật»; Vietnamese tunes have since been slipped in before it */
+  check('and an older save with a tune chosen keeps playing that tune, wherever it now stands in the list', JSON.stringify(mg2) === JSON.stringify([700, true, await st(() => __pb.SONGS.findIndex((g) => g.id === 'birthday')), 'birthday', 7]) && mg2[2] > 2, mg2);
   await page.click('#bPlay'); await page.waitForTimeout(300);
   await st(() => { __pb.S.melT = -9; __pb.bounceNote(false); __pb.saveBest(); });
-  const mg3 = await st(() => { const d = JSON.parse(localStorage.getItem('pinball-ty-phu-v1')); return [d.prof.st.bounces, d.prof.song.n === undefined, d.prof.song.on, d.prof.song.cur]; });
-  check('the next save is in the new shape: bounces in the stats, no count in the song record', JSON.stringify(mg3) === JSON.stringify([701, true, true, 2]), mg3);
+  const mg3 = await st(() => { const d = JSON.parse(localStorage.getItem('pinball-ty-phu-v1')); return [d.prof.st.bounces, d.prof.song.n === undefined, d.prof.song.on, d.prof.song.id]; });
+  check('the next save is in the new shape: bounces in the stats, no count in the song record, the tune by name', JSON.stringify(mg3) === JSON.stringify([701, true, true, 'birthday']), mg3);
+  /* a save that names its tune is believed over the number beside it */
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pinball-ty-phu-v1')); d.prof.song = { cur: 1, id: 'cola', auto: true, on: true }; d.prof.st.bounces = 700; localStorage.setItem('pinball-ty-phu-v1', JSON.stringify(d)); __pb.S.dirty = false; });
+  await page.reload(); await page.waitForTimeout(600);
+  const mg4 = await st(() => [__pb.songCur().id, __pb.songState().cur === __pb.SONGS.findIndex((g) => g.id === 'cola')]);
+  check('a save that names its tune gets that tune back', JSON.stringify(mg4) === JSON.stringify(['cola', true]), mg4);
+  const vn = await st(() => { const P = __pb, v = P.SONGS.filter((g) => g.vn); return [v.length, v.map((g) => g.id).join(','), P.SONGS[1].id, P.songNeed(1), P.SONGS[0].id, P.SONGS.slice(0, 58).every((g, i) => i === 0 || g.need >= P.SONGS[i - 1].need), P.SONG_OLD.every((id, i) => { const g = P.SONGS.find((q) => q.id === id); return g && (i >= 51 || g.need === 35 * i * (i + 3)); })]; });
+  check('Vietnamese folk tunes sit among the first to open, and no older tune has moved its opening point', vn[0] >= 9 && vn[2] === 'trongcom' && vn[3] === 60 && vn[4] === 'twinkle' && vn[5] && vn[6], vn);
+  await page.click('#bPlay'); await page.waitForTimeout(300);
 
   /* ---- a first-time player opens Sảng khoái by reaching level 5 of the timed mode ---- */
   await page.evaluate(() => { __pb.S.dirty = false; localStorage.clear(); });

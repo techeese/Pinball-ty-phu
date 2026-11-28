@@ -173,6 +173,32 @@ const Sfx = (() => {
     charge() { if (!ok('charge', 0.1)) return; tone(160, 0.5, 'sawtooth', 0.07, 1200); },
     fire() { if (!ok('fire', 0.1)) return; noise(0.35, 0.4, 900, 0.5, 120); tone(110, 0.3, 'sine', 0.3, 40); },
     zap() { if (!ok('zap', 0.05)) return; noise(0.1, 0.16, 5000, 3, 1500); tone(1400, 0.08, 'sawtooth', 0.05, 300); },
+    /* a blow on the boss: a short thump with a note on top that climbs as the streak grows */
+    punch(n, crit, tap, guard) {
+      if (!ok('punch', 0.045)) return;
+      const f = note(Math.min(n, 24) + (crit ? 5 : 0));
+      if (guard) { tone(240, 0.05, 'square', 0.06, 180); noise(0.04, 0.12, 2600, 3); return; }
+      noise(tap ? 0.035 : 0.06, tap ? 0.14 : 0.24, tap ? 1400 : 900, 0.9, 260);
+      tone(tap ? 300 : 210, tap ? 0.05 : 0.08, 'sine', tap ? 0.14 : 0.24, 90);
+      tone(f, 0.09, 'triangle', tap ? 0.1 : 0.15);
+      if (crit) { tone(f * 2, 0.16, 'square', 0.06, 0, 0.02); tone(f * 3, 0.2, 'triangle', 0.1, 0, 0.05); noise(0.12, 0.16, 5200, 2, 2400); }
+    },
+    /* a guard breaking (soft = a move spoilt): glass, then a low drop */
+    shatter(soft) {
+      if (!ok('shatter', 0.15)) return;
+      noise(soft ? 0.16 : 0.32, soft ? 0.2 : 0.32, 5200, 1.2, 1500);
+      for (let k = 0; k < (soft ? 3 : 6); k++) tone(1700 + Math.random() * 2200, 0.06, 'triangle', 0.07, 0, k * 0.028);
+      tone(soft ? 300 : 220, 0.3, 'sawtooth', 0.1, 70);
+    },
+    /* a boss goes down: the hit, a crowd, and a short fanfare */
+    ko(big) {
+      if (!ok('ko', 0.3)) return;
+      noise(0.5, 0.42, 700, 0.5, 90); tone(100, 0.4, 'sine', 0.34, 38);
+      noise(big ? 1.5 : 1, 0.1, 2400, 0.4, 3400, 0.18);
+      const up = big ? [0, 4, 7, 12, 16, 19, 24, 28] : [0, 4, 7, 12, 16];
+      up.forEach((s, k) => tone(261.63 * Math.pow(2, s / 12), 0.2, 'square', 0.07, 0, 0.22 + k * 0.075));
+      tone(261.63 * Math.pow(2, (up[up.length - 1] + 0) / 12), 0.5, 'triangle', 0.16, 0, 0.22 + up.length * 0.075);
+    },
     boom() { if (!ok('boom', 0.1)) return; noise(0.5, 0.45, 700, 0.4, 80); tone(90, 0.4, 'sine', 0.35, 35); },
     spin() { if (!ok('spin', 0.04)) return; tone(1320, 0.04, 'triangle', 0.1); },
     save() { if (!ok('save', 0.1)) return; tone(440, 0.12, 'triangle', 0.15, 880); tone(880, 0.2, 'triangle', 0.13, 1320, 0.1); },

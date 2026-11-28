@@ -420,6 +420,16 @@ function drawBolts(c) {
   if (!BOLTS.length) return;
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   for (const b of BOLTS) {
+    if (b.shot) {
+      /* the thrown ball: it is at the far end almost at once, the streak behind it fades */
+      const u = Math.min(1, b.t / (b.life * 0.45)), x = lerp(b.pts[0], b.pts[2], u), y = lerp(b.pts[1], b.pts[3], u);
+      const tx = lerp(b.pts[0], b.pts[2], Math.max(0, u - 0.4)), ty = lerp(b.pts[1], b.pts[3], Math.max(0, u - 0.4));
+      c.globalAlpha = 0.75 * (1 - b.t / b.life);
+      c.strokeStyle = PAPER; c.lineWidth = 5; c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke();
+      c.globalAlpha = 1 - Math.max(0, b.t / b.life - 0.6) / 0.4;
+      circ(c, x, y, 7); c.fillStyle = CORAL; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      continue;
+    }
     c.globalAlpha = 1 - b.t / b.life;
     for (let pass = 0; pass < 2; pass++) {
       c.strokeStyle = pass ? '#d9fbff' : INK; c.lineWidth = pass ? 3 : 7;
@@ -470,7 +480,12 @@ function drawField(c) {
      the hoops light up */
   const lb = S.demo || S.screen !== 'play' ? null : leadBall(), hot = !!lb && lvl.clutchT > 0;
   if (hot && !lb.launch) drawClutchGlow(c, lb);
-  for (const b of balls) drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4), b.launch ? 0.8 : 1);
+  /* Đấu Trùm: a fresh ball is thrown high over the boss and the gear, so it is drawn nearer the eye, with its shadow on the court */
+  const lob = arena();
+  for (const b of balls) {
+    if (lob && b.launch) { c.fillStyle = 'rgba(8,10,40,.26)'; c.beginPath(); c.ellipse(b.x + 10, b.y + 20, b.r * 0.95, b.r * 0.55, 0, 0, TAU); c.fill(); }
+    drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4) + (lob && b.launch ? 0.26 : 0), b.launch && !lob ? 0.8 : 1);
+  }
   if (lb && !lb.launch && (hot || balls.length > 1)) drawCrown(c, lb.x, lb.y - lb.r * (1 + 0.045 * Math.min(lb.tier, 4)) - (hot ? 7 : 5), hot ? 1.25 : 1);
   for (const h of lvl.hoops) drawHoopFront(c, h);
   if (hot) for (const h of lvl.hoops) drawHoopCall(c, h);
@@ -507,11 +522,14 @@ function drawParticles(c) {
 }
 function drawPopups(c) {
   for (const p of POP) {
-    const u = p.t / p.life, sc = u < 0.14 ? eob(u / 0.14) : 1, a = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    const u = p.t / p.life, a = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    /* a blow on the boss lands big and shrinks to its size; other numbers grow into theirs */
+    const sc = p.hit ? 1 + (0.5 + 0.35 * p.hit) * Math.max(0, 1 - u / 0.22) : u < 0.14 ? eob(u / 0.14) : 1;
     const half = p.text.length * p.size * 0.33;
     c.save();
     c.globalAlpha = a;
-    c.translate(clamp(p.x, half + 6, FW - half - 6), p.y - 30 * eoc(u));
+    c.translate(clamp(p.x + (p.vx || 0) * eoc(u), half + 6, FW - half - 6), p.y - (p.hit ? 38 + 10 * p.hit : 30) * eoc(u));
+    if (p.hit === 3 && !REDUCE) c.rotate(Math.sin(p.t * 40) * 0.08 * Math.max(0, 1 - u * 3));
     c.scale(sc, sc);
     txt(c, p.text, 0, 0, p.size, p.col, INK, p.size * 0.28 + 2, p.big ? FD : FB, p.big ? 400 : 800);
     c.restore();
@@ -745,7 +763,8 @@ function drawBanner(c) {
   const size = b.a.length > 14 ? 25 : b.a.length > 9 ? 32 : 44;
   c.save();
   c.globalAlpha = Math.min(1, tin * 2) * (1 - tout);
-  c.translate(LW / 2, HUD_H + 232); c.rotate(-0.05); c.scale(sc, sc);
+  /* in Đấu Trùm the boss stands in the middle of the court: the banner goes above his head */
+  c.translate(LW / 2, HUD_H + (arena() ? 82 : 232)); c.rotate(-0.05); c.scale(sc, sc);
   txt(c, b.a, 3, 5, size, PUNCH, PUNCH, 9, FD, 400);
   txt(c, b.a, 0, 0, size, PAPER, INK, 9, FD, 400);
   if (b.b) {
@@ -841,7 +860,7 @@ function render() {
   drawTray(c);
   c.save();
   c.translate(S.shx, HUD_H + S.shy);
-  drawParticles(c); drawPopups(c); if (!arena()) drawCombo(c);
+  drawParticles(c); drawPopups(c); if (arena()) drawStreak(c); else drawCombo(c);
   c.restore();
   drawPend(c); drawFly(c); drawCoach(c); drawDrag(c); drawBanner(c); drawHint(c);
   if (S.flash > 0) { c.globalAlpha = S.flash; c.fillStyle = S.flashCol; c.fillRect(0, HUD_H, LW, FH); c.globalAlpha = 1; }

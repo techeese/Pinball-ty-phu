@@ -31,6 +31,17 @@ function popup(x, y, text, col, size, life, big) {
   if (POP.length > 44) POP.shift();
   POP.push({ x, y, text, col, size, life: life || 0.8, t: 0, big: !!big });
 }
+/* a damage number on the boss: it jumps out bigger than it ends, and drifts off to a side. w: 0 light, 1 heavy, 2 critical */
+function hitNum(x, y, text, col, size, w) {
+  if (!S.fxOn) return;
+  if (POP.length > 44) POP.shift();
+  POP.push({ x, y, text, col, size, life: w === 2 ? 1.05 : w ? 0.85 : 0.62, t: 0, big: w > 0, hit: 1 + w, vx: rnd(-34, 34) });
+}
+/* a small ball thrown from the tray at the boss: a streak of light with the ball at its head (the hit has already landed) */
+function shotFx(x0, y0, x1, y1) {
+  if (!S.fxOn || BOLTS.length > 12) return;
+  BOLTS.push({ shot: 1, pts: [x0, y0, x1, y1], t: 0, life: 0.16 });
+}
 function bolt(x1, y1, x2, y2) {
   if (!S.fxOn) return;
   const pts = [x1, y1], n = 5;
@@ -55,6 +66,8 @@ function banner(a, b, dur) { if (S.sim) return; S.banner = { a, b, t: 0, dur }; 
 
 /* trails that belong to a special ball */
 function ballFx(b, dt) {
+  /* Đấu Trùm, BỐC LỬA: every ball burns */
+  if (run.feverT > 0 && arena() && Math.random() < dt * 34) puff(b.x + rnd(-6, 6), b.y + rnd(-6, 6), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7.5), 0.34, rnd(-20, 20), rnd(-80, -24));
   switch (b.type) {
     case 'fire': if (Math.random() < dt * 40) puff(b.x + rnd(-5, 5), b.y + rnd(-5, 5), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7), 0.35, rnd(-20, 20), rnd(-70, -20)); break;
     case 'gold': if (Math.random() < dt * 14) puff(b.x + rnd(-11, 11), b.y + rnd(-11, 11), PAPER, rnd(2, 3.5), 0.4, 0, 0); break;
@@ -109,6 +122,11 @@ function updateFx(dt) {
     const pv = pf > 0 || (lvl && lvl.leadPay > 0) ? (S.screen === 'play' && lvl && lvl.leadPay > 0 && isFinite(run.target) ? progOf(run.earned + lvl.leadPay) : pf) : 0;
     S.prevShown += (pv - S.prevShown) * Math.min(1, dt * 8);
   }
+  /* the lit end of the boss's health bar: it waits a moment after a blow, then follows */
+  if (S.hpBump > 0) S.hpBump = Math.max(0, S.hpBump - dt * 6);
+  if (S.hpHold > 0) S.hpHold -= dt;
+  else S.hpGhost += (S.progShown - S.hpGhost) * Math.min(1, dt * 5);
+  if (S.hpGhost > S.progShown) S.hpGhost = S.progShown;
   if (S.banner) { S.banner.t += dt; if (S.banner.t >= S.banner.dur) S.banner = null; }
   if (S.hint) { S.hint.t += dt; S.hint.hold -= dt; if (S.hint.hold <= -0.25) S.hint = null; }
 }

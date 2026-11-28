@@ -78,7 +78,7 @@ function hitObject(o, b, nx, ny, px, py) {
 }
 function triggerObj(o, b, primary) {
   o.pulse = 1; o.flash = 1;
-  if (o.kind === 'boss') { bossHit(o, b); return; }
+  if (o.kind === 'boss') { bossTouch(o, b); return; }
   if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;

@@ -111,11 +111,14 @@ function drawArenaHUD(c) {
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
   /* the boss's health: it empties from the right; the pale end is what the ball to watch would take off now */
-  const px = 12, py = 31, pw = LW - 24, ph = 15;
+  const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = LW - 24, ph = 15 + bump * 2.4;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
   const hot = !!o && lvl.clutchT > 0 && S.screen === 'play';
   c.save(); rr(c, px, py, pw, ph, 7.5); c.clip();
+  /* what the last blows took: it stays lit for a moment before it drains away */
+  const was = 1 - clamp(S.hpGhost, 0, gone);
+  if (o && was - left > 0.003) { c.fillStyle = SUN; c.fillRect(px + pw * left, py, pw * (was - left), ph); }
   if (o && left > 0.002) {
     c.fillStyle = PUNCH; c.fillRect(px, py, pw * left, ph);
     c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(px, py + 2, pw * left, 3);
@@ -126,10 +129,11 @@ function drawArenaHUD(c) {
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
   const label = !o ? cd.name : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
   txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
-  /* a thin line under it while PHẢN CÔNG runs */
-  const fy = 50, fh = 4.5;
-  rr(c, px, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
-  if (run.feverT > 0) { rr(c, px, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+  /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
+  const fy = 50, fh = 4.5, fx0 = 12;
+  rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
+  if (run.feverT > 0) { rr(c, fx0, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+  else if (run.fever > 0.5) { rr(c, fx0, fy, pw * clamp(run.fever / run.feverNeed, 0, 1), fh, 2.2); c.fillStyle = CORAL; c.fill(); }
 }
 
 /* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */
@@ -228,8 +232,11 @@ function drawBoss(c, o) {
   let ox = 0, oy = REDUCE ? 0 : Math.sin(t * 2.2) * 2, rot = 0, sx = 1, sy = 1, alpha = 1;
   if (o.st === 'in') { const u = clamp(o.stT / 1, 0, 1); oy -= u * u * 230; }
   else if (o.st === 'out') { const u = 1 - clamp(o.stT / 1.5, 0, 1); ox = u * 250; oy = -u * 330 + u * u * 120; rot = u * 9; sx = sy = 1 - u * 0.5; alpha = 1 - Math.max(0, u - 0.7) / 0.3; }
-  else if (o.hurt > 0) { sx = 1 + 0.12 * o.hurt; sy = 1 - 0.1 * o.hurt; ox = REDUCE ? 0 : Math.sin(t * 60) * 3 * o.hurt; }
+  else if (o.hurt > 0) { sx = 1 + 0.17 * o.hurt; sy = 1 - 0.15 * o.hurt; ox = REDUCE ? 0 : Math.sin(t * 60) * 3 * o.hurt; }
   if (o.st === 'tele' && !REDUCE) ox += Math.sin(t * 46) * 2.2;
+  /* reeling: he sways on his feet */
+  if (o.stun > 0 && o.st !== 'out' && !REDUCE) rot = Math.sin(t * 5) * 0.12;
+  if (o.st !== 'in' && o.st !== 'out' && !REDUCE) { ox += o.kx || 0; oy += o.ky || 0; }
   c.save();
   c.translate(o.x + ox, o.y + oy);
   c.globalAlpha = alpha;
@@ -339,12 +346,62 @@ function drawBoss(c, o) {
     for (const q of [0, 1]) { const u = (t * 1.3 + q * 0.5) % 1; c.globalAlpha = alpha * (1 - u); c.beginPath(); c.ellipse((q ? 1 : -1) * (r * 0.9 + u * 6), -r * 0.4 + u * 22, 3, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
     c.globalAlpha = alpha;
   }
-  /* blocking: a wall of hands is drawn above; here the warning line under him */
-  if (o.st === 'block') { c.strokeStyle = PUNCH; c.lineWidth = 4; c.setLineDash([8, 6]); c.lineDashOffset = -t * 30; circ(c, 0, 0, r + 9); c.stroke(); c.setLineDash([]); }
+  /* on guard: a shield round him, one bright stretch for every hit it can still take */
+  if (o.st === 'block') {
+    const n = Math.max(1, o.guardMax | 0), gap = 0.1, seg = TAU / n, gf = o.gflash || 0, R = r + 13 + gf * 3;
+    c.save();
+    c.rotate(REDUCE ? 0 : t * 0.5);
+    c.globalAlpha = alpha * (0.16 + 0.2 * gf); c.fillStyle = '#aab4ff'; circ(c, 0, 0, R); c.fill();
+    c.globalAlpha = alpha; c.lineCap = 'butt';
+    for (let i = 0; i < n; i++) {
+      const on = i < o.guard;
+      c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, R, i * seg + gap, (i + 1) * seg - gap); c.stroke();
+      c.strokeStyle = on ? (gf > 0.5 ? '#fff' : '#aab4ff') : '#3a4391'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R, i * seg + gap, (i + 1) * seg - gap); c.stroke();
+    }
+    c.restore();
+  }
   if (stun && !REDUCE) { c.fillStyle = SUN; for (let q = 0; q < 3; q++) { const an = t * 5 + (q * TAU) / 3; circ(c, Math.cos(an) * 24, top - 10 + Math.sin(an) * 6, 4); c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); } }
   c.restore();
-  /* an exclamation mark while he winds up */
-  if (o.st === 'tele') { const k = 1 + 0.2 * Math.sin(t * 20); txt(c, '!', o.x + r + 14, o.y - r - 2, 30 * k, PUNCH, PAPER, 5, FD, 400); }
+  /* an exclamation mark while he winds up, and how many more hits would spoil the move */
+  if (o.st === 'tele') {
+    const k = 1 + 0.2 * Math.sin(t * 20), need = cutNeed(o);
+    txt(c, '!', o.x + r + 14, o.y - r - 2, 30 * k, PUNCH, PAPER, 5, FD, 400);
+    for (let i = 0; i < need; i++) { circ(c, o.x - (need - 1) * 6 + i * 12, o.y + r + 13, 4); c.fillStyle = i < o.cut ? MINT : 'rgba(16,21,74,.55)'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = PAPER; c.stroke(); }
+  }
+  if (o.st === 'block') txt(c, 'PHÁ THỦ: ' + Math.max(0, o.guard), o.x, o.y + r + 30, 12.5, PAPER, INK, 4, FB, 800);
+  else if (o.stun > 0 && o.st !== 'out') txt(c, 'CHOÁNG ×' + AE.dizzyK + ' · ' + Math.ceil(o.stun) + 's', o.x, o.y + r + 16, 12.5, MINT, INK, 4, FB, 800);
+}
+/* the running streak, in the top left corner of the court: the count jumps with every hit, the bar under it is the time left to land the next one */
+function drawStreak(c) {
+  const n = lvl.streak | 0;
+  if (n < 3 || S.demo || S.screen !== 'play') return;
+  const pop = REDUCE ? 0 : lvl.streakPop, left = clamp(lvl.streakT / AE.streakT, 0, 1), col = n >= 50 ? PUNCH : n >= 10 ? SUN : PAPER;
+  c.save();
+  c.translate(52, 106); c.rotate(-0.1);
+  c.globalAlpha = Math.min(1, lvl.streakT / 0.25);
+  txt(c, 'LIÊN HOÀN', 0, -25, 10.5, PAPER, INK, 3.5, FB, 800);
+  c.save(); c.scale(1 + 0.4 * pop, 1 + 0.4 * pop); txt(c, '' + n, 0, 0, n >= 100 ? 26 : 33, col, INK, 7, FD, 400); c.restore();
+  txt(c, '+' + Math.round((streakK() - 1) * 100) + '%', 0, 23, 12, MINT, INK, 3.5, FB, 800);
+  rr(c, -22, 33, 44, 5, 2.5); c.fillStyle = 'rgba(16,21,74,.7)'; c.fill();
+  if (left > 0.02) { rr(c, -22, 33, 44 * left, 5, 2.5); c.fillStyle = left < 0.3 ? PUNCH : PAPER; c.fill(); }
+  c.restore();
+}
+/* a boss has just gone down: the stamp lands on the spot where he stood */
+function drawKO(c) {
+  if (!(lvl.ko > 0) || S.demo) return;
+  const u = 1 - lvl.ko / 1.5, at = courtDef().boss || BOSS_AT;
+  const sc = REDUCE ? 1 : 1 + 2.4 * Math.max(0, 1 - u / 0.13), a = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : Math.min(1, u / 0.05);
+  c.save();
+  c.globalAlpha = a;
+  c.translate(at[0], at[1] + 4); c.rotate(-0.14); c.scale(sc, sc);
+  /* a burst behind the letters */
+  c.fillStyle = SUN; c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round';
+  c.beginPath();
+  for (let i = 0; i < 24; i++) { const an = (i * TAU) / 24 + (REDUCE ? 0 : S.rt * 0.6), rad = i % 2 ? 62 : 92; if (i) c.lineTo(Math.cos(an) * rad, Math.sin(an) * rad * 0.72); else c.moveTo(Math.cos(an) * rad, Math.sin(an) * rad * 0.72); }
+  c.closePath(); c.fill(); c.stroke();
+  txt(c, 'K.O.!', 3, 5, lvl.koBig ? 62 : 54, INK, INK, 10, FD, 400);
+  txt(c, 'K.O.!', 0, 0, lvl.koBig ? 62 : 54, PUNCH, PAPER, 9, FD, 400);
+  c.restore();
 }
 function wrapText(c, s, maxW) {
   const words = s.split(' '), out = [];
@@ -407,6 +464,18 @@ function drawArenaOver(c) {
   if (S.demo) return;
   drawSkills(c);
   if (lvl.boss) drawBossTalk(c, lvl.boss);
+  drawKO(c);
+  /* the lesson about tapping him: a ring that closes on him and a fingertip */
+  const k = S.coach, o = lvl.boss;
+  if (k && k.kind === 'boss' && o && S.screen === 'play' && !S.paused) {
+    const u = REDUCE ? 0.5 : (S.rt * 1.6) % 1;
+    c.save();
+    c.globalAlpha = 1 - u; c.strokeStyle = SUN; c.lineWidth = 4; circ(c, o.x, o.y, o.r + 30 - 22 * u); c.stroke();
+    c.globalAlpha = 1; c.translate(o.x + 26, o.y + 30 + (u < 0.5 ? 0 : 5));
+    c.fillStyle = 'rgba(16,21,74,.35)'; circ(c, 1.5, 3, 10.5); c.fill();
+    c.fillStyle = PAPER; circ(c, 0, 0, u < 0.5 ? 8.5 : 10.5); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    c.restore();
+  }
 }
 /* the piece being carried, a little above the finger */
 function drawArenaDrag(c) {
@@ -441,6 +510,12 @@ function arenaDown(e, p) {
     if (!o) continue;
     const d = Math.hypot(fx - o.x, fy - o.y);
     if (d <= Math.max(o.r, GEAR_R) + 10 && d < bd) { bd = d; best = i; }
+  }
+  /* the boss himself: every tap on him is a quick extra throw */
+  const B = lvl.boss;
+  if (B && !bossBusy(B) && Math.hypot(fx - B.x, fy - B.y) <= B.r + 12 && (best < 0 || bd > Math.hypot(fx - B.x, fy - B.y) - B.r)) {
+    if (S.screen === 'play') { bossTap(fx, fy); ring(fx, fy, 4, 24, 0.2, PAPER, 3); }
+    return true;
   }
   if (best < 0) return false;
   ptrs.set(e.pointerId, { kind: 'gear', i: best, sx: p.x, sy: p.y });

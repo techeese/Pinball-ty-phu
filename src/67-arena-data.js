@@ -28,33 +28,35 @@ const GEAR = {
 };
 const ROLE_NAME = { grow: 'làm bóng lớn', pass: 'đưa bóng tới trùm', keep: 'giữ mạng bóng', cash: 'kiếm tiền' };
 
-/* ---- where gear can stand: every court has its own pattern; the first ARENA_SLOT0 entries are open from the start.
-   Centres are at least 84 apart and 62 from a wall, so a ball always fits between two pieces ---- */
+/* ---- where gear can stand: every court has its own pattern around the boss, who stands in the middle of it, so a ball
+   that is knocked about among the gear keeps running into him. The first ARENA_SLOT0 entries are open from the start.
+   Centres are at least 84 apart, 62 from a wall and 100 from the boss, so a ball always fits between two things ---- */
+const BOSS_AT = [210, 214];
 const SLOT_SETS = {
-  hex: [[166, 340], [254, 340], [210, 262], [210, 418], [122, 262], [298, 262], [122, 418], [298, 418], [78, 340], [342, 340]],
-  cols: [[210, 300], [96, 338], [324, 338], [210, 388], [96, 250], [324, 250], [96, 426], [324, 426], [210, 476]],
-  ring: [[210, 360], [98, 360], [322, 360], [210, 472], [131, 281], [289, 281], [131, 439], [289, 439], [210, 248]],
+  hex: [[158, 304], [262, 304], [106, 214], [314, 214], [210, 394], [158, 124], [262, 124], [106, 394], [314, 394], [210, 480]],
+  cols: [[210, 330], [100, 250], [320, 250], [210, 420], [100, 150], [320, 150], [100, 350], [320, 350], [100, 450], [320, 450]],
+  ring: [[210, 342], [82, 214], [338, 214], [120, 304], [300, 304], [120, 124], [300, 124], [210, 440], [120, 420], [300, 420]],
 };
 
 /* ---- what a boss can do back. `call` is what he shouts while winding up ---- */
 const MOVES = {
-  block: { name: 'CHẮN BÓNG', call: 'Chắn này!', tell: 'giơ tay chắn: bóng chạm lúc đó không gây sát thương và bị đập xuống' },
+  block: { name: 'GIƠ TAY THỦ', call: 'Thủ này!', tell: 'giơ tay thủ: đòn đánh chỉ còn một phần năm. Đánh cho hết các vạch khiên (hoặc ÚP RỔ) là PHÁ THỦ' },
   whistle: { name: 'TUÝT CÒI', call: 'Tuýt! Phạm lỗi!', tell: 'thổi phạt: món đồ xịn nhất bị cấm 6 giây (trùm sân phạt hai món)' },
   shout: { name: 'QUÁT', call: 'RA KHỎI SÂN!', tell: 'quát: mọi quả bóng bị thổi bay xuống dưới' },
-  heal: { name: 'UỐNG NƯỚC', call: 'Nghỉ uống nước đã.', tell: 'uống nước: hồi lại một ít máu' },
+  heal: { name: 'UỐNG NƯỚC', call: 'Nghỉ uống nước đã.', tell: 'uống nước: hồi lại một ít máu, mỗi lần một ít hơn' },
 };
 
 /* ---- skills: the player's own moves, on buttons in the bottom corners. `need` is how many bosses must be beaten ---- */
 const SKILLS = [
-  { id: 'dunk', name: 'ÚP RỔ', cd: 20, need: 1, tell: 'Quả bóng lớn nhất bay lên úp thẳng xuống đầu trùm: sát thương gấp 4, phá luôn thế chắn.' },
-  { id: 'timeout', name: 'HỘI Ý', cd: 40, need: 3, tell: 'Trùm đứng hình 6 giây, đồ bị phạt được trả lại, mọi quả bóng được cứu nếu rơi.' },
-  { id: 'fast', name: 'PHẢN CÔNG', cd: 35, need: 6, tell: '8 giây mọi thứ nhân đôi: đồ cộng gấp đôi, bóng đánh trùm gấp đôi.' },
+  { id: 'dunk', name: 'ÚP RỔ', cd: 20, need: 1, tell: 'Quả bóng lớn nhất bay lên úp thẳng xuống đầu trùm: cả loạt đòn mạnh gấp 4, phá luôn thế thủ.' },
+  { id: 'timeout', name: 'HỘI Ý', cd: 40, need: 3, tell: 'Trùm choáng 6 giây (ăn đòn gấp đôi), đồ bị phạt được trả lại, mọi quả bóng được cứu nếu rơi.' },
+  { id: 'fast', name: 'PHẢN CÔNG', cd: 35, need: 6, tell: 'BỐC LỬA ngay lập tức: 8 giây đồ cộng gấp đôi, đòn đánh gấp đôi.' },
 ];
 
 /* ---- upgrades bought with the court's own money: they start over on every new court ---- */
 const AUPS = [
-  { id: 'base', name: 'Bơm căng', max: 40, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
-  { id: 'ball', name: 'Thêm bóng', max: 4, c0: 300, r: 7, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
+  { id: 'base', name: 'Bơm căng', max: 60, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
+  { id: 'ball', name: 'Thêm bóng', max: 4, c0: 60, r: 5, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
   { id: 'slot', name: 'Mở thêm ô', max: 9, c0: 80, r: 2.3, tell: () => 'Mở thêm 1 ô đặt đồ (đang mở ' + slotsOpen() + '/' + courtDef().slots.length + ').' },
   { id: 'net', name: 'Lưới đỡ', max: 3, c0: 1000, r: 9, tell: () => 'Lưới dưới tay gạt hất bóng rơi lên lại, nghỉ ' + [20, 20, 13, 8][Math.min(3, upLv('net') + 1)] + ' giây giữa hai lần.' },
   { id: 'luck', name: 'Bốc xịn', max: 5, c0: 440, r: 3.2, tell: () => 'Bốc đồ có ' + (upLv('luck') + 1) * 12 + '% ra thẳng đồ cấp 2.' },
@@ -62,6 +64,7 @@ const AUPS = [
 /* ---- and the ones bought with trophies: these stay for good ---- */
 const ATREE = [
   { id: 'power', name: 'Uy tín', max: 60, c0: 2, step: 1, tell: () => 'Bóng đánh trùm mạnh thêm 20% ở mọi sân (đang +' + treeLv('power') * 20 + '%).' },
+  { id: 'combo', name: 'Nện nhồi', max: 3, c0: 4, step: 5, tell: () => 'Mỗi lần chạm trùm, bóng nện thêm 1 phát (đang ' + flurryN() + ' phát).' },
   { id: 'bag', name: 'Túi đồ', max: 4, c0: 3, step: 3, tell: () => 'Sân mới có sẵn thêm 1 món đồ (đang ' + treeLv('bag') + ').' },
   { id: 'away', name: 'Quản lý sân', max: 10, c0: 2, step: 2, tell: () => 'Lúc bạn vắng, sân được tính thêm 1 giờ (đang ' + awayHours() + ' giờ).' },
   { id: 'cool', name: 'Thể lực', max: 5, c0: 4, step: 4, tell: () => 'Chiêu hồi nhanh hơn 8% (đang ' + treeLv('cool') * 8 + '%).' },
@@ -70,14 +73,26 @@ const ATREE = [
 
 /* ---- the numbers of the mode, in one place for the balance bot to turn ---- */
 const AE = {
-  /* A boss's health is hp0 * k^i, the court's own boss hpLast times that. Every court starts as small as the first, so its
-     opening is as quick; what makes a later court longer is k, which is hpK on the first court and hpKc times bigger on each one after */
-  hp0: 15, hpK: 4, hpKc: 1.18, hpLast: 3.2, cash0: 60,
+  /* A boss's health is hp0 * k^i (in the court's money, see `u`), the court's own boss hpLast times that. k is hpK on the
+     first court and hpKc times bigger on each one after, which is what makes a later court longer */
+  hp0: 15, hpK: 4.5, hpKc: 1.06, hpLast: 3.2, cash0: 60,
+  /* `u` is the size of the court's money: health, pocket money and every price above are counted in it. A ball starts at
+     base0, so u sets how many touches a boss takes */
+  u: 40, uC: 1.25, base0: 10,                         /* every court's money is uC times the size of the one before */
   pay: 1, bounty: 0.3,                                /* money for each point of damage; beating a boss pays this share of his health on top */
   draw0: 24, drawR: 1.3,                              /* the price ladder of drawing gear */
   baseR: 1.5,                                         /* what one "Bơm căng" does to the ball's own number */
   awayK: 0.5, awayH: 2, cupH: 1,                      /* time away: half the measured rate, for up to awayH hours; a finished court sends cupH trophies an hour */
-  swatV: 920, slam: 4, stun: 6, fastT: 8, blockT: 2.2, banT: 6, heal: 0.04,
+  slam: 4, stun: 6, fastT: 8, banT: 6, heal: 0.04, healK: 0.75, coolK: 0.4,
+  /* the fight: hits to a touch and the time between them, the same ball's rest, his kick */
+  flurry: 3, jab: 0.085, hitCd: 0.14, kick: 400,
+  streakT: 2.5, streakK: 0.02, streakMax: 50,         /* hits closer together than streakT build a streak; each adds streakK, up to streakMax of them */
+  crit: 0.1, critK: 2.5,
+  feverN: 40,                                         /* hits that fill the fire line */
+  tapK: 0.2, tapCd: 0.1, tapFever: 0.34,              /* a tap on the boss: this share of the biggest ball, at most every tapCd seconds */
+  blockT: 4.5, guard: 5, guardLast: 3, guardK: 0.2, dizzy: 4, dizzyK: 2,   /* his guard: seconds up, hits to break it, what gets through; then how long and how badly he reels */
+  tele: 1.1, cut: 4, cutStun: 1.2,                    /* his wind-up, and the hits during it that spoil the move */
+  aim: 0.7, aimErr: 44,                               /* flippers on automatic send the ball at him: how much of the correction, and how far off it may be */
 };
 
 /* ---- the story so far. A look is: body and trim colours, shape (round, box, tall), hat, eyes, and a jersey number or sign ---- */
@@ -116,7 +131,7 @@ const COURTS = [
       { name: 'Huấn Luyện Viên Quát', look: { body: '#d63b3b', trim: '#fff8ea', shape: 'round', hat: 'cap', eye: 'angry', num: 'HLV' },
         in: 'CHẠY! CHẠY NỮA! Chưa đủ!', out: '…Giỏi. Mai tập tiếp.', moves: ['shout', 'block', 'whistle'], every: 8, sway: 40 },
     ] },
-  { name: 'Sân thượng Chợ Đêm', set: 'ring', pool: ['cone', 'board', 'shoe', 'bottle', 'feed', 'pig', 'fan'], fixed: [['peg', 150, 206], ['peg', 270, 206]],
+  { name: 'Sân thượng Chợ Đêm', set: 'ring', pool: ['cone', 'board', 'shoe', 'bottle', 'feed', 'pig', 'fan'], fixed: [['peg', 58, 330], ['peg', 362, 330]],
     intro: ['Trên nóc chợ đêm có một cái sân chỉ sáng đèn sau mười giờ.', 'Ai thắng ở đây thì cả thành phố biết tên.', 'Đồ mới: Heo đất trả tiền, Quạt sân quật bóng.'],
     outro: 'Đèn chợ đêm tắt dần. Sáng mai cả thành phố sẽ nhắc tới đội bóng xóm Đình.',
     bosses: [
@@ -171,7 +186,7 @@ function genCourt(ix) {
   const name = 'Giải ' + place + (lap > 0 ? ' mùa ' + (lap + 1) : '');
   GEN_CACHE[ix] = {
     name, set: ['hex', 'cols', 'ring'][ix % 3], pool: Object.keys(GEAR), bosses, gen: true,
-    fixed: ix % 3 === 0 ? [] : ix % 3 === 1 ? [['peg', 58, 196], ['peg', 362, 196]] : [['peg', 150, 206], ['peg', 270, 206]],
+    fixed: ix % 3 === 0 ? [] : ix % 3 === 1 ? [['peg', 58, 196], ['peg', 362, 196]] : [['peg', 58, 330], ['peg', 362, 330]],
     intro: ['Tiếng tăm của đội bóng xóm Đình đã bay tới ' + place + '.', 'Ở đó có một giải đấu mà chưa đội khách nào thắng nổi.'],
     outro: 'Thêm một chiếc cúp nữa. Xe đội lại lên đường.',
   };

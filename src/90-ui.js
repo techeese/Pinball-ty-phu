@@ -227,18 +227,18 @@ function renderProf(tab) {
     body.append(auto);
     const curIx = sst.cur < open ? sst.cur : 0;
     const pickRow = (i, title, by, lockNote) => {
-      const cur = curIx === i, locked = !!lockNote, row = el(locked ? 'div' : 'button', 'sg' + (cur ? ' me' : '') + (locked ? ' off' : '')), tx = el('span', 'tx');
+      const cur = curIx === i, locked = !!lockNote, row = el(locked ? 'div' : 'button', 'sg' + (cur ? ' me' : '') + (locked ? ' off' : '') + (SONGS[i].vn ? ' vn' : '')), tx = el('span', 'tx');
       tx.append(el('b', '', title), el('span', '', by));
       row.append(el('span', 'no', locked ? 'khoá' : '' + (i + 1)), tx, el('span', 'tg', cur ? (songsOn ? 'đang chọn' : 'đã chọn') : locked ? lockNote : 'chọn'));
       if (!locked) {
         row.type = 'button'; row.id = 'sg' + i;
         /* picking a tune is also asking to hear tunes */
-        row.addEventListener('click', () => { const keep = body.scrollTop; sst.cur = i; sst.on = true; S.melPos = 0; saveBest(); renderProf('song'); $('pfBody').scrollTop = keep; previewSong(i); });
+        row.addEventListener('click', () => { const keep = body.scrollTop; songPick(i); sst.on = true; S.melPos = 0; saveBest(); renderProf('song'); $('pfBody').scrollTop = keep; previewSong(i); });
       }
       body.append(row);
     };
     for (let i = 0; i < SONGS.length; i++) pickRow(i, SONGS[i].name, SONGS[i].by, i < open ? '' : 'còn ' + left(songNeed(i) - have) + ' cú nảy');
-    body.append(el('p', 'empty', 'Toàn bộ là dân ca và nhạc cổ điển đã thuộc về công chúng. Mấy bài cuối cần hàng triệu cú nảy: dành cho ai chơi thật lâu.'));
+    body.append(el('p', 'empty', 'Toàn bộ là dân ca và nhạc cổ điển đã thuộc về công chúng; số đỏ sao vàng là dân ca Việt Nam. Mấy bài cuối cần hàng triệu cú nảy: dành cho ai chơi thật lâu.'));
   } else {
     const dl = el('dl'), row = (k, v) => { dl.append(el('dt', '', k), el('dd', '', v)); };
     const n = (k) => Math.floor(st[k] || 0).toLocaleString('vi-VN');
@@ -521,6 +521,7 @@ function onKey(e, down) {
   else if (arena() && (k === 'w' || k === 'W')) useSkill('timeout');
   else if (arena() && (k === 'e' || k === 'E')) useSkill('fast');
   else if (arena() && (k === 'u' || k === 'U')) openSheet();
+  else if (arena() && (k === 'f' || k === 'F') && lvl.boss && S.screen === 'play' && !S.paused) bossTap(lvl.boss.x, lvl.boss.y + 8);
   else if (k === 'Enter') {
     let bi = -1;
     for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
@@ -736,7 +737,7 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossHit, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, SONG_OLD, songFromSave, songPick, songState, songCur, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }) };
   }
   requestAnimationFrame(frame);
 }

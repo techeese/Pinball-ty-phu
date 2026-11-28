@@ -15,17 +15,20 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   3 nâng cấp.
 - **Sảng khoái**: bóng không rơi, tay gạt tự đánh, không tính giờ. Mở khi bạn tới màn 5 ở chế độ
   Chơi.
-- **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ở chỗ cái rổ là một ông
-  trùm. Bóng tự chơi, lớn dần nhờ đồ trên sân và trừ máu trùm bằng số của nó; rơi xuống là về số
-  gốc. Bốc đồ vào các ô đặt sẵn, kéo để đổi chỗ, gộp hai món giống nhau lên cấp. Có chiêu bấm tay,
-  nâng cấp, cúp giữ mãi, và sân vẫn kiếm tiền lúc bạn không mở game.
+- **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ông trùm đứng ngay
+  giữa sân và đồ xếp quanh hắn. Bóng tự chơi, lớn dần nhờ đồ trên sân; chạm trùm là nện liền mấy
+  phát, mỗi phát trừ máu bằng số trên bóng. Rơi xuống là về số gốc. Bốc đồ vào các ô đặt sẵn, kéo
+  để đổi chỗ, gộp hai món giống nhau lên cấp. Gõ vào trùm để ném bồi. Đòn nối nhau thành liên
+  hoàn, có chí mạng, BỐC LỬA, phá thủ và ngắt chiêu. Có chiêu bấm tay, nâng cấp, cúp giữ mãi, và
+  sân vẫn kiếm tiền lúc bạn không mở game.
 
 ## Có gì trong game
 
 - Nâng cấp, bóng đặc biệt và đồ chơi trên sân; mỗi màn một cách bày bàn khác.
 - 45 thành tích, 7 hạng từ Tập sự tới Huyền thoại, bảng kỷ lục. Tất cả lưu ngay trên máy người chơi.
-- Mỗi cú nảy phát một nốt nhạc: 58 bài dân ca và nhạc cổ điển đã thuộc về công chúng, mở dần theo
-  số cú nảy ở chế độ Chơi. Tắt được trong Cài đặt.
+- Mỗi cú nảy phát một nốt nhạc: 67 bài dân ca và nhạc cổ điển đã thuộc về công chúng, mở dần theo
+  số cú nảy ở chế độ Chơi; trong đó có 9 làn điệu dân ca Việt Nam (Trống cơm, Lý cây bông, Cò lả,
+  Xoè hoa, Lý ngựa ô, Inh lả ơi, Lý cây đa, Qua cầu gió bay, Cây trúc xinh). Tắt được trong Cài đặt.
 - Chỉ dẫn ngay lúc chơi cho việc mua bóng, gộp số và bán số.
 - Hình vẽ bằng Canvas, âm thanh tổng hợp bằng WebAudio: không có file ảnh hay file âm thanh nào.
 
@@ -37,7 +40,7 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs` và `arena.cjs` kiểm thử tương tác; `run.cjs sim`, `joy.cjs`, `arenasim.cjs` cho bot chơi thử để cân bằng |
+| `test/` | kịch bản Playwright: `input.cjs` và `arena.cjs` kiểm thử tương tác; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3
@@ -51,7 +54,15 @@ Mỗi sân là một mục trong `COURTS` (`src/67-arena-data.js`): tên, lời 
 (`SLOT_SETS`), những món đồ bốc được ở sân đó, và dàn trùm. Mỗi trùm có tên, hình dáng (`look`),
 câu chào, câu thua và các đòn lấy từ `MOVES`. Sau sân viết tay cuối cùng, game tự ghép sân và trùm
 từ các danh sách trong `GEN`, nên đường đi không bao giờ hết. Đồ mới thêm vào `GEAR`, chiêu mới
-vào `SKILLS`; luật của chúng nằm ở `gearHit` và `useSkill` trong `src/68-arena.js`.
+vào `SKILLS`; luật của chúng nằm ở `gearHit` và `useSkill` trong `src/68-arena.js`. Trùm đứng ở
+`BOSS_AT` (một sân có thể ghi `boss: [x, y]` của riêng nó); mọi con số của trận đấu (số phát mỗi
+lần chạm, liên hoàn, chí mạng, thủ, giá cả theo từng sân) nằm trong `AE`.
+
+### Thêm một bài hát
+
+Thêm một mục vào CUỐI danh sách `SONGS` (`src/66-songs.js`): tên, xuất xứ và các nốt (C D E F G A B,
+`#`/`b`, dấu `'` lên một quãng tám, dấu `,` xuống một quãng tám). Ghi `need` nếu muốn bài mở ở một
+mốc riêng. Chỉ dùng giai điệu dân gian hoặc đã công bố trước năm 1929.
 
 Sửa gì trong `src/` thì chạy lại `./build.sh` rồi commit cả `index.html`.
 Thêm `#dev` vào cuối địa chỉ trang để có `window.__pb`, cửa cho các kịch bản kiểm thử.
