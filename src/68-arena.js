@@ -51,7 +51,23 @@ function baseAt(n) { return Math.ceil(AE.base0 * Math.pow(AE.baseR, n) - 1e-9); 
 function ballBase() { return baseAt(upLv('base')); }
 function ballsOwned() { return 1 + upLv('ball'); }
 function slotsOpen() { return Math.min(courtDef().slots.length, ARENA_SLOT0 + upLv('slot')); }
-function dmgK() { return 1 + 0.2 * treeLv('power'); }
+function dmgK() { return (1 + 0.2 * treeLv('power')) * (AR().flags.manual ? AE.handK : 1); }
+/* who works the flippers: the game (and it aims at the boss), or the player, whose blows then count for more */
+function handOn() { return !!AR().flags.manual; }
+function setHand(on, quiet) {
+  const A = AR();
+  if (on) A.flags.manual = 1; else delete A.flags.manual;
+  A.flags.handTold = 1;
+  arenaApply();
+  for (const f of flips) f.auto = 0;
+  S.dirty = true;
+  if (!quiet && !S.sim) {
+    S.hintLock = 0;
+    if (on) say('TỰ GẠT: bấm nửa trái hoặc nửa phải màn hình để gạt, gõ thẳng vào trùm để ném bồi. Tự tay gạt thì mọi đòn mạnh gấp rưỡi', 6, true);
+    else say('AUTO: tay gạt tự đánh và tự nhắm vào trùm. Gõ chỗ nào trên sân cũng là ném bồi', 4, true);
+    if (S.prof) saveBest();
+  }
+}
 function awayHours() { return AE.awayH + treeLv('away'); }
 function bossHp(court, i) {
   const n = courtDef(court).bosses.length;
@@ -112,7 +128,7 @@ function arenaBegin() {
   if (!A.flags['in' + A.court]) {
     A.flags['in' + A.court] = 1;
     const lines = cd.intro.slice();
-    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân, và gõ vào trùm để ném bồi.');
+    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân, và gõ lên sân để ném bồi vào trùm.');
     storyCard({ cap: 'SÂN ' + (A.court + 1), title: cd.name, lines, btn: 'VÀO SÂN' });
   }
 }
@@ -121,7 +137,7 @@ function buildArena() {
   lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
     miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
     slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0,
-    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false };
+    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null };
   for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
   for (let i = 0; i < cd.slots.length; i++) {
     const g = A.c.gear[i];
@@ -669,8 +685,10 @@ function arenaTutorial() {
     for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (canMergeGear(g[i], g[j])) { setHint('Kéo hai món giống nhau vào nhau để gộp lên cấp', 0.3, true); return; }
   }
   for (const sk of SKILLS) if (skillOpen(sk) && !f['sk' + sk.id] && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { setHint('Chiêu ' + sk.name + ' đã sẵn sàng: bấm nút tròn ở góc sân', 0.3, true); return; }
+  /* once, to someone who has settled in: the flippers can be taken over */
+  if (!f.handTold && f.tapped && A.c.t > 20 && !bossBusy(lvl.boss)) { f.handTold = 1; S.dirty = true; say('Tay gạt đang tự đánh, gõ lên sân chỉ để ném bồi. Muốn tự tay gạt (mọi đòn mạnh gấp rưỡi) thì bấm công tắc AUTO ở trên cùng', 6.5, true); return; }
   /* the lesson about tapping him is offered for a while each visit, not pressed on someone who would rather watch */
-  if (!f.tapped && f.drew && !bossBusy(lvl.boss) && A.c.t > 12 && (lvl.cT.tap = (lvl.cT.tap || 0) + S.fdt) < 25) { S.coach = { kind: 'boss' }; setHint('Gõ vào trùm để NÉM BỒI: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn', 0.3, true); return; }
+  if (!f.tapped && f.drew && !bossBusy(lvl.boss) && A.c.t > 12 && (lvl.cT.tap = (lvl.cT.tap || 0) + S.fdt) < 25) { S.coach = { kind: 'boss' }; setHint(run.m.auto ? 'Gõ lên sân để NÉM BỒI vào trùm: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn' : 'Gõ vào trùm để NÉM BỒI: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn', 0.3, true); return; }
 }
 
 /* ---------- a bot plays the mode with no rendering, to balance it (tests only) ---------- */

@@ -334,10 +334,11 @@ div.sg{cursor:default}
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
       <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc. Dưới tay gạt có <b>lưới</b>: nó cứu một quả bóng rơi rồi 20 giây sau mới hồi lại.</p>
-      <p><b>Gõ vào trùm</b> để ném bồi: mỗi cú gõ là một đòn bằng một phần năm quả bóng lớn nhất. Không gõ cũng thắng, gõ thì nhanh hơn.</p>
+      <p><b>Gõ lên sân</b> để ném bồi vào trùm: mỗi cú gõ là một đòn bằng một phần năm quả bóng lớn nhất. Không gõ cũng thắng, gõ thì nhanh hơn.</p>
       <p><b>Liên hoàn:</b> các đòn nối nhau trong 2,5 giây thì mỗi đòn mạnh thêm 2%, tới gấp đôi. <b>Chí mạng:</b> cứ mười đòn có một đòn mạnh gấp 2,5. Đòn nào cũng làm đầy vạch lửa dưới thanh máu; đầy vạch là <b>BỐC LỬA</b>, 8 giây mọi thứ gấp đôi.</p>
       <p><b>Bốc đồ</b> đặt một món vào ô trống bất kỳ. Kéo để đổi ô, kéo hai món giống nhau vào nhau để gộp lên cấp, kéo xuống nút BÁN để bán. Chạm vào một món để xem nó làm gì.</p>
       <p>Trùm đánh lại: giơ tay thủ, thổi phạt đồ, quát bóng bay, uống nước hồi máu. Lúc hắn <b>thủ</b>, đòn chỉ còn một phần năm, nhưng đánh hết các vạch khiên là PHÁ THỦ: hắn choáng và ăn đòn gấp đôi. Lúc hắn hiện dấu <b>!</b>, đánh trúng đủ số chấm bên dưới là NGẮT CHIÊU. Các nút tròn ở góc sân là chiêu của bạn.</p>
+      <p>Công tắc <b>AUTO</b> ở trên cùng, cạnh chữ TRÙM: tay gạt tự đánh và tự nhắm vào trùm, bạn chạm vào sân cũng không làm tay gạt động. Bấm công tắc để <b>tự tay gạt</b> bằng nửa trái và nửa phải màn hình: khi đó mọi đòn mạnh gấp rưỡi, còn ném bồi thì phải gõ thẳng vào trùm. Bấm lần nữa là về tự động.</p>
       <p>Hạ hết trùm của một sân thì sang sân mới và bắt đầu lại từ nhỏ. Cúp và những gì mua bằng cúp thì giữ mãi; sân đã lấy lại tự góp cúp theo giờ.</p>
       <h3>Chế độ Sảng khoái</h3>
       <p>Chế độ này mở khi bạn tới <b>màn <span id="hJoyAt">5</span></b> ở chế độ Chơi.</p>
@@ -2806,6 +2807,7 @@ const AE = {
   blockT: 4.5, guard: 5, guardLast: 3, guardK: 0.2, dizzy: 4, dizzyK: 2,   /* his guard: seconds up, hits to break it, what gets through; then how long and how badly he reels */
   tele: 1.1, cut: 4, cutStun: 1.2,                    /* his wind-up, and the hits during it that spoil the move */
   aim: 0.7, aimErr: 44,                               /* flippers on automatic send the ball at him: how much of the correction, and how far off it may be */
+  handK: 1.5,                                         /* a player who works the flippers himself hits this much harder */
 };
 
 /* ---- the story so far. A look is: body and trim colours, shape (round, box, tall), hat, eyes, and a jersey number or sign ---- */
@@ -2958,7 +2960,23 @@ function baseAt(n) { return Math.ceil(AE.base0 * Math.pow(AE.baseR, n) - 1e-9); 
 function ballBase() { return baseAt(upLv('base')); }
 function ballsOwned() { return 1 + upLv('ball'); }
 function slotsOpen() { return Math.min(courtDef().slots.length, ARENA_SLOT0 + upLv('slot')); }
-function dmgK() { return 1 + 0.2 * treeLv('power'); }
+function dmgK() { return (1 + 0.2 * treeLv('power')) * (AR().flags.manual ? AE.handK : 1); }
+/* who works the flippers: the game (and it aims at the boss), or the player, whose blows then count for more */
+function handOn() { return !!AR().flags.manual; }
+function setHand(on, quiet) {
+  const A = AR();
+  if (on) A.flags.manual = 1; else delete A.flags.manual;
+  A.flags.handTold = 1;
+  arenaApply();
+  for (const f of flips) f.auto = 0;
+  S.dirty = true;
+  if (!quiet && !S.sim) {
+    S.hintLock = 0;
+    if (on) say('TỰ GẠT: bấm nửa trái hoặc nửa phải màn hình để gạt, gõ thẳng vào trùm để ném bồi. Tự tay gạt thì mọi đòn mạnh gấp rưỡi', 6, true);
+    else say('AUTO: tay gạt tự đánh và tự nhắm vào trùm. Gõ chỗ nào trên sân cũng là ném bồi', 4, true);
+    if (S.prof) saveBest();
+  }
+}
 function awayHours() { return AE.awayH + treeLv('away'); }
 function bossHp(court, i) {
   const n = courtDef(court).bosses.length;
@@ -3019,7 +3037,7 @@ function arenaBegin() {
   if (!A.flags['in' + A.court]) {
     A.flags['in' + A.court] = 1;
     const lines = cd.intro.slice();
-    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân, và gõ vào trùm để ném bồi.');
+    if (A.court === 0) lines.push('Bấm BỐC ĐỒ để đặt đồ lên sân, kéo hai món giống nhau vào nhau để gộp. Bóng tự chơi; bạn lo xếp sân, và gõ lên sân để ném bồi vào trùm.');
     storyCard({ cap: 'SÂN ' + (A.court + 1), title: cd.name, lines, btn: 'VÀO SÂN' });
   }
 }
@@ -3028,7 +3046,7 @@ function buildArena() {
   lvl = { L: 1, name: cd.name, objs: [], hoops: [], t: 0, t0: run.time, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [],
     miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {},
     slots: cd.slots, gearAt: [], boss: null, skill: {}, nextT: 0, courtDone: false, inc: 0, incT: 0, coinT: -9, lives: 0, hitsB: 0, dmg: 0,
-    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false };
+    streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: false, handBtn: null };
   for (const d of cd.fixed || []) lvl.objs.push(mkObj(d[0], d[1], d[2], d[3]));
   for (let i = 0; i < cd.slots.length; i++) {
     const g = A.c.gear[i];
@@ -3576,8 +3594,10 @@ function arenaTutorial() {
     for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (canMergeGear(g[i], g[j])) { setHint('Kéo hai món giống nhau vào nhau để gộp lên cấp', 0.3, true); return; }
   }
   for (const sk of SKILLS) if (skillOpen(sk) && !f['sk' + sk.id] && skillLeft(sk) <= 0 && !bossBusy(lvl.boss)) { setHint('Chiêu ' + sk.name + ' đã sẵn sàng: bấm nút tròn ở góc sân', 0.3, true); return; }
+  /* once, to someone who has settled in: the flippers can be taken over */
+  if (!f.handTold && f.tapped && A.c.t > 20 && !bossBusy(lvl.boss)) { f.handTold = 1; S.dirty = true; say('Tay gạt đang tự đánh, gõ lên sân chỉ để ném bồi. Muốn tự tay gạt (mọi đòn mạnh gấp rưỡi) thì bấm công tắc AUTO ở trên cùng', 6.5, true); return; }
   /* the lesson about tapping him is offered for a while each visit, not pressed on someone who would rather watch */
-  if (!f.tapped && f.drew && !bossBusy(lvl.boss) && A.c.t > 12 && (lvl.cT.tap = (lvl.cT.tap || 0) + S.fdt) < 25) { S.coach = { kind: 'boss' }; setHint('Gõ vào trùm để NÉM BỒI: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn', 0.3, true); return; }
+  if (!f.tapped && f.drew && !bossBusy(lvl.boss) && A.c.t > 12 && (lvl.cT.tap = (lvl.cT.tap || 0) + S.fdt) < 25) { S.coach = { kind: 'boss' }; setHint(run.m.auto ? 'Gõ lên sân để NÉM BỒI vào trùm: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn' : 'Gõ vào trùm để NÉM BỒI: mỗi cú gõ là một đòn, gõ nhanh thì thành liên hoàn', 0.3, true); return; }
 }
 
 /* ---------- a bot plays the mode with no rendering, to balance it (tests only) ---------- */
@@ -4792,7 +4812,18 @@ function drawArenaHUD(c) {
   c.fillText(lv, 12, 18);
   const lw = c.measureText(lv).width;
   c.font = '800 12px ' + FB; c.fillStyle = MINT;
-  c.fillText('TRÙM ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length, 20 + lw, 19);
+  const bl = 'TRÙM ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length;
+  c.fillText(bl, 20 + lw, 19);
+  /* who works the flippers: a small switch up here, out of the way of fingers that are busy on the court */
+  const man = !run.m.auto, hl = man ? 'TỰ GẠT ×' + trimNum(AE.handK) : 'AUTO', hx = 30 + lw + c.measureText(bl).width;
+  c.font = '800 10.5px ' + FB;
+  const hb = { x: hx, y: 7, w: Math.ceil(c.measureText(hl).width) + 37, h: 22 }, cy = hb.y + hb.h / 2;
+  rr(c, hb.x, hb.y, hb.w, hb.h, 11); c.fillStyle = man ? PAPER : '#232b78'; c.fill();
+  c.lineWidth = 1.6; c.strokeStyle = man ? MINT : 'rgba(255,248,234,.5)'; c.stroke();
+  rr(c, hb.x + 7, cy - 5, 18, 10, 5); c.fillStyle = man ? '#aab0d6' : MINT; c.fill();
+  circ(c, hb.x + (man ? 12 : 20), cy, 3.8); c.fillStyle = man ? INK : PAPER; c.fill();
+  c.fillStyle = man ? INK : PAPER; c.fillText(hl, hb.x + 30, cy + 1);
+  lvl.handBtn = hb;
   /* money, sound, pause: where every mode has them */
   c.save();
   c.translate(BTN_SND.x - 8, 18);
@@ -5191,14 +5222,32 @@ function drawArenaDrag(c) {
 
 /* ---------- touch ---------- */
 /* true when the press was for the bar, a skill or a piece of gear; false lets it through to the flippers */
+/* a press on free ground. With the flippers on automatic it is never a flipper press: it is a throw at the boss, wherever
+   on the court or the tray the finger lands. With the player working the flippers it flips, and only a tap on the boss
+   himself is a throw */
+function courtTap(x, y) {
+  const B = lvl.boss;
+  if (S.screen !== 'play' || !B || bossBusy(B)) return;
+  bossTap(x, y); ring(x, Math.min(y, FH - 6), 4, 24, 0.2, PAPER, 3);
+}
+function arenaFlip(e, p) {
+  const side = p.x < LW / 2 ? 0 : 1;
+  flips[side].press++;
+  ptrs.set(e.pointerId, { kind: 'flip', side });
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+}
 function arenaDown(e, p) {
+  const auto = run.m.auto;
   if (p.y >= HUD_H + FH) {
     const g = arenaTrayGeom();
     if (hitRect(g.buy, p, 3)) arenaDraw();
     else if (hitRect(g.upg, p, 3)) openSheet();
+    else if (auto) courtTap(p.x, FH - 2);
+    else arenaFlip(e, p);
     return true;
   }
   const fx = p.x, fy = p.y - HUD_H;
+  if (lvl.handBtn && hitRect(lvl.handBtn, p, 7)) { if (S.screen === 'play') { Sfx.ui(); setHand(auto); } return true; }
   for (let i = 0; i < SKILLS.length; i++) {
     if (!skillOpen(SKILLS[i])) continue;
     const q = SKILL_POS[i];
@@ -5217,7 +5266,11 @@ function arenaDown(e, p) {
     if (S.screen === 'play') { bossTap(fx, fy); ring(fx, fy, 4, 24, 0.2, PAPER, 3); }
     return true;
   }
-  if (best < 0) return false;
+  if (best < 0) {
+    if (!auto) return false;
+    courtTap(fx, fy);
+    return true;
+  }
   ptrs.set(e.pointerId, { kind: 'gear', i: best, sx: p.x, sy: p.y });
   S.drag = { gear: best, x: p.x, y: p.y, drag: false };
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
@@ -5624,7 +5677,7 @@ function renderSet() {
   $('pSong').textContent = on ? 'Mỗi cú nảy phát một nốt của bài «' + songCur().name + '». Đổi bài ở Hồ sơ, mục Bài hát.'
     : 'Cú nảy kêu như trước, cao dần theo combo. Cú nảy ở chế độ Chơi vẫn được đếm để mở bài mới.';
   $('bAuto').hidden = !inJoy;
-  if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
+  if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : arena() ? 'TẮT (tự gạt, đòn ×' + trimNum(AE.handK) + ')' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
   $('bTut').textContent = 'Bật lại chỉ dẫn lúc chơi';
 }
 function renderPause() {
@@ -5848,9 +5901,8 @@ function bindUi() {
   $('bPlay').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('normal'); });
   $('bJoy').addEventListener('click', () => { Sfx.init(); if (!joyOpen()) { joyLocked(); return; } Sfx.ui(); startGame('joy'); });
   $('bAuto').addEventListener('click', () => {
-    run.m.auto = !run.m.auto;
-    /* Đấu Trùm remembers the choice with the court */
-    if (arena()) { if (run.m.auto) delete AR().flags.manual; else AR().flags.manual = 1; S.dirty = true; }
+    /* Đấu Trùm remembers the choice with the court, and it is the same switch as the button in the corner of the court */
+    if (arena()) setHand(run.m.auto, true); else run.m.auto = !run.m.auto;
     Sfx.ui(); renderSet();
   });
   $('bSetM').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.setFrom = 'menu'; uiShow('set'); });
@@ -6053,7 +6105,7 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, SONG_OLD, songFromSave, songPick, songState, songCur, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }) };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }) };
   }
   requestAnimationFrame(frame);
 }

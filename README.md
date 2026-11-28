@@ -19,7 +19,9 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   giữa sân và đồ xếp quanh hắn. Bóng tự chơi, lớn dần nhờ đồ trên sân; chạm trùm là nện liền mấy
   phát, mỗi phát trừ máu bằng số trên bóng. Rơi xuống là về số gốc; dưới tay gạt có lưới cứu một
   quả rồi tự hồi lại. Bốc đồ vào các ô đặt sẵn, kéo
-  để đổi chỗ, gộp hai món giống nhau lên cấp. Gõ vào trùm để ném bồi. Đòn nối nhau thành liên
+  để đổi chỗ, gộp hai món giống nhau lên cấp. Tay gạt tự đánh (công tắc AUTO ở trên cùng), khi
+  đó gõ chỗ nào trên sân cũng là ném bồi vào trùm; gạt công tắc sang TỰ GẠT thì bạn tự tay gạt
+  và mọi đòn mạnh gấp rưỡi. Đòn nối nhau thành liên
   hoàn, có chí mạng, BỐC LỬA, phá thủ và ngắt chiêu. Có chiêu bấm tay, nâng cấp, cúp giữ mãi, và
   sân vẫn kiếm tiền lúc bạn không mở game.
 

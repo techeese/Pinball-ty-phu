@@ -64,11 +64,17 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('a slot that is not open yet takes nothing', await st(() => __pb.AR().c.gear[1] && !__pb.AR().c.gear[4]));
   await tap(P(1)[0], P(1)[1]); await page.waitForTimeout(150);
   check('a tap on a piece says what it is and does', /Cọc tập cấp 2.*làm bóng lớn.*cộng 3 lần số gốc/.test(await st(() => (__pb.S.hint || {}).text || '')), await st(() => __pb.S.hint && __pb.S.hint.text));
-  const fl0 = await st(() => __pb.flips[0].press + __pb.flips[1].press);
+  /* the flippers are on automatic: a press on the open court is a throw at the boss, never a flipper press */
+  await st(() => { __pb.lvl.boss.st = 'idle'; __pb.lvl.tapT = -9; });
+  const fl0 = await st(() => [__pb.flips[0].press + __pb.flips[1].press, __pb.lvl.taps, __pb.lvl.boss.hp]);
   await page.mouse.move(60, 400); await page.mouse.down(); await page.waitForTimeout(60);
-  const fl1 = await st(() => [__pb.flips[0].press, __pb.flips[1].press]);
-  await page.mouse.up(); await page.waitForTimeout(60);
-  check('a press on the open court is still a flipper press', fl0 === 0 && fl1[0] === 1 && fl1[1] === 0 && (await st(() => __pb.flips[0].press)) === 0, fl1);
+  const fl1 = await st(() => [__pb.flips[0].press, __pb.flips[1].press, __pb.lvl.taps, __pb.lvl.boss.hp, __pb.flips[0].down]);
+  await page.mouse.up(); await page.waitForTimeout(160);
+  check('on automatic a press on the open court is a throw at the boss and no flipper moves', fl0[0] === 0 && fl1[0] === 0 && fl1[1] === 0 && fl1[4] === false && fl1[2] === fl0[1] + 1 && fl1[3] < fl0[2], [fl0, fl1]);
+  const tr0 = await st(() => [__pb.lvl.taps, __pb.AR().c.draws]);
+  await tap(40, HUD + 648 + 44); await page.waitForTimeout(160);
+  const tr1 = await st(() => [__pb.lvl.taps, __pb.AR().c.draws, __pb.flips[0].press + __pb.flips[1].press, !!document.querySelector('.ov.on')]);
+  check('so is a press on the empty part of the tray', tr1[0] === tr0[0] + 1 && tr1[1] === tr0[1] && tr1[2] === 0 && tr1[3] === false, [tr0, tr1]);
   const m1 = await st(() => __pb.run.money);
   await drag(P(1)[0], P(1)[1], g.buy.x + g.buy.w / 2, g.buy.y + g.buy.h / 2); await page.waitForTimeout(150);
   const sold = await st(() => [__pb.AR().c.gear.filter(Boolean).length, __pb.run.money, __pb.AR().c.money]);
@@ -111,12 +117,12 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('a tap on the boss is a blow worth a fifth of the biggest ball, and no flipper moves', bx[2] - tp[0] === 2 && tp[1] - bx[3] === 2 && tp[2] - bx[4] === 1 && tp[3] === 2 && tp[4] === 0 && tp[5] === 1 && tp[6] === 1, [bx, tp]);
   const tp2 = await st(() => { const P = __pb, o = P.lvl.boss, n0 = P.lvl.taps; P.lvl.tapT = -9; const a = P.bossTap(o.x, o.y), b = P.bossTap(o.x, o.y), c = P.bossTap(o.x + 3, o.y); return [a, b, c, P.lvl.taps - n0]; });
   check('taps closer together than a tenth of a second are one tap', JSON.stringify(tp2) === JSON.stringify([true, true, true, 1]), tp2);
-  const edge = await st(() => { const P = __pb, o = P.lvl.boss; return [o.x + o.r + 30, o.y]; });
+  const edge = await st(() => { const P = __pb, o = P.lvl.boss; P.lvl.tapT = -9; return [o.x + o.r + 30, o.y]; });
   const n1 = await st(() => __pb.lvl.taps);
   await page.mouse.move(edge[0], edge[1] + HUD); await page.mouse.down(); await page.waitForTimeout(50);
   const off = await st(() => [__pb.lvl.taps, __pb.flips[0].press + __pb.flips[1].press]);
   await page.mouse.up(); await page.waitForTimeout(50);
-  check('a press beside him is not a tap on him', off[0] === n1 && off[1] === 1, off);
+  check('on automatic a press beside him is a throw at him as well', off[0] === n1 + 1 && off[1] === 0, off);
   const tv = await st((b) => { const P = __pb; P.balls.push(b); const v = P.tapV(); P.balls.length = 0; return v; }, mkBall(9002, 870, 100, 500));
   check('with a big ball in play a tap is worth more', tv === 174, tv);
   /* the net under the flippers: every court has it from the start; it saves one falling ball and then has to mend */
@@ -188,6 +194,50 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('HỘI Ý freezes the boss and lifts bans; PHẢN CÔNG doubles everything for a while', JSON.stringify(to) === JSON.stringify([true, true, 0, true, true]), to);
   const dz = await st(() => { const P = __pb, o = P.lvl.boss; P.run.feverT = 0; P.lvl.streak = 0; const hp0 = o.hp; P.bossHurt(o, 100, { nx: 0, ny: 1 }); o.stun = 0; return hp0 - o.hp; });
   check('a boss stopped by HỘI Ý reels too: blows count double', dz === 204, dz);
+  /* ---- who works the flippers: the switch in the top bar ---- */
+  await st(() => { const P = __pb; P.balls.length = 0; P.lvl.boss.stun = 0; P.lvl.streak = 0; P.run.feverT = 0; P.run.fever = 0; P.S.hintLock = 0; });
+  const hp = await st(() => { const b = __pb.lvl.handBtn; return [b.x + b.w / 2, b.y + b.h / 2 - 58, __pb.run.m.auto, __pb.handOn(), __pb.dmgK(), b.y + b.h <= 30 && b.x > 100 && b.x + b.w < 262]; });
+  check('the flippers are automatic until the player says otherwise; the switch sits in the top bar, clear of the money', hp[2] === true && hp[3] === false && hp[4] === 1 && hp[5], hp);
+  await tap(hp[0], hp[1] + HUD); await page.waitForTimeout(250);
+  const h1 = await st(() => { const P = __pb, o = P.lvl.boss, hp0 = o.hp; P.lvl.streak = 0; P.bossHurt(o, 100, { nx: 0, ny: 1 }); return [P.run.m.auto, P.handOn(), P.AR().flags.manual, P.dmgK(), hp0 - o.hp, (P.S.hint || {}).text || '', JSON.parse(localStorage.getItem('pinball-ty-phu-v1')).prof.arena.flags.manual]; });
+  check('a tap on the switch hands the flippers to the player; his blows are worth half as much again; the choice is saved', h1[0] === false && h1[1] === true && h1[2] === 1 && h1[3] === 1.5 && h1[4] === 153 && /TỰ GẠT/.test(h1[5]) && h1[6] === 1, h1);
+  /* a ball rolls onto a flipper: nothing moves by itself now, and a press on that half of the screen flips */
+  await st((b) => { const P = __pb; b.x = P.flips[0].px + 40; b.y = P.flips[0].py - 60; b.vy = 60; P.balls.push(b); }, mkBall(9020, 10, 0, 0));
+  await page.waitForTimeout(450);
+  const h2 = await st(() => [__pb.flips[0].auto > 0 || __pb.flips[1].auto > 0, __pb.flips[0].down || __pb.flips[1].down]);
+  await page.mouse.move(70, 560); await page.mouse.down(); await page.waitForTimeout(60);
+  const h3 = await st(() => [__pb.flips[0].press, __pb.flips[1].press, __pb.flips[0].down]);
+  await page.mouse.up(); await page.waitForTimeout(60);
+  check('with the player in charge no flipper moves by itself; a press on the left half raises the left one', h2[0] === false && h2[1] === false && h3[0] === 1 && h3[1] === 0 && h3[2] === true, [h2, h3]);
+  await st(() => { __pb.balls.length = 0; __pb.lvl.tapT = -9; });
+  /* in the player's hands the empty tray is flipper ground too, and only a tap on the boss himself is a throw */
+  await page.mouse.move(40, HUD + 648 + 44); await page.mouse.down(); await page.waitForTimeout(60);
+  const h6 = await st(() => [__pb.flips[0].press, __pb.flips[1].press, __pb.lvl.taps]);
+  await page.mouse.up(); await page.waitForTimeout(60);
+  const bq2 = await st(() => [__pb.lvl.boss.x, __pb.lvl.boss.y, __pb.lvl.boss.r]);
+  await page.mouse.move(330, 470 + HUD); await page.mouse.down(); await page.waitForTimeout(60);
+  const h7 = await st(() => [__pb.flips[0].press, __pb.flips[1].press, __pb.lvl.taps]);
+  await page.mouse.up(); await page.waitForTimeout(60);
+  await tap(bq2[0], bq2[1] + HUD + 6); await page.waitForTimeout(120);
+  const h7b = await st(() => [__pb.lvl.taps, __pb.flips[0].press + __pb.flips[1].press]);
+  check('when the player flips, the empty tray and the open court work the flippers, and a tap on the boss is still a throw', h6[0] === 1 && h6[1] === 0 && h7[0] === 0 && h7[1] === 1 && h7[2] === h6[2] && h7b[0] === h6[2] + 1 && h7b[1] === 0, [h6, h7, h7b]);
+  /* the switch works both ways with one tap */
+  await tap(hp[0], hp[1] + HUD); await page.waitForTimeout(200);
+  const h9 = await st(() => [__pb.run.m.auto, __pb.handOn(), __pb.dmgK(), (__pb.S.hint || {}).text || '', __pb.lvl.taps]);
+  check('another tap on the switch gives the flippers back', h9[0] === true && h9[1] === false && h9[2] === 1 && /AUTO/.test(h9[3]) && h9[4] === h7b[0], h9);
+  await tap(hp[0], hp[1] + HUD); await page.waitForTimeout(200);
+  check('and taking them again is one tap', await st(() => __pb.run.m.auto === false && __pb.handOn()));
+  /* the settings show the same switch, and can flip it back */
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.click('#bSetP'); await page.waitForTimeout(300);
+  const h4 = await st(() => [document.getElementById('bAuto').hidden, document.getElementById('bAuto').textContent]);
+  await page.click('#bAuto'); await page.waitForTimeout(150);
+  const h5 = await st(() => [document.getElementById('bAuto').textContent, __pb.run.m.auto, __pb.handOn(), __pb.dmgK()]);
+  check('the settings carry the same switch: off there means the player flips, and turning it on gives the flippers back', h4[0] === false && /TẮT \(tự gạt, đòn ×1.5\)/.test(h4[1]) && /BẬT/.test(h5[0]) && h5[1] === true && h5[2] === false && h5[3] === 1, [h4, h5]);
+  await page.click('#bSetBack'); await page.waitForTimeout(300);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  check('back on the court the game is running with automatic flippers again', await st(() => !__pb.S.paused && __pb.S.screen === 'play' && __pb.run.m.auto && !document.querySelector('.ov.on')));
+  await st(() => { __pb.lvl.streak = 0; __pb.run.feverT = 0; __pb.run.fever = 0; });
   await st(() => { Math.random = window.__rnd; });
 
   /* ---- the locker room ---- */
@@ -299,8 +349,8 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   const les = await st(() => [(__pb.S.hint || {}).text || '', __pb.S.coach && __pb.S.coach.kind]);
   const bq = await st(() => [__pb.lvl.boss.x, __pb.lvl.boss.y]);
   await tap(bq[0], bq[1] + HUD); await page.waitForTimeout(700);
-  const les2 = await st(() => [__pb.AR().flags.tapped, __pb.S.coach && __pb.S.coach.kind, /Gõ vào trùm/.test((__pb.S.hint || {}).text || '')]);
-  check('the lesson about tapping the boss points at him until he has been tapped once', /Gõ vào trùm/.test(les[0]) && les[1] === 'boss' && les2[0] === 1 && les2[1] !== 'boss' && les2[2] === false, [les, les2]);
+  const les2 = await st(() => [__pb.AR().flags.tapped, __pb.S.coach && __pb.S.coach.kind, /NÉM BỒI/.test((__pb.S.hint || {}).text || '')]);
+  check('the lesson about tapping the boss points at him until he has been tapped once', /Gõ lên sân để NÉM BỒI/.test(les[0]) && les[1] === 'boss' && les2[0] === 1 && les2[1] !== 'boss' && les2[2] === false, [les, les2]);
 
   /* ---- it keeps running ---- */
   await st(() => { __pb.goMenu(); });

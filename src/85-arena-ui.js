@@ -92,7 +92,18 @@ function drawArenaHUD(c) {
   c.fillText(lv, 12, 18);
   const lw = c.measureText(lv).width;
   c.font = '800 12px ' + FB; c.fillStyle = MINT;
-  c.fillText('TRÙM ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length, 20 + lw, 19);
+  const bl = 'TRÙM ' + Math.min(A.c.boss + 1, cd.bosses.length) + '/' + cd.bosses.length;
+  c.fillText(bl, 20 + lw, 19);
+  /* who works the flippers: a small switch up here, out of the way of fingers that are busy on the court */
+  const man = !run.m.auto, hl = man ? 'TỰ GẠT ×' + trimNum(AE.handK) : 'AUTO', hx = 30 + lw + c.measureText(bl).width;
+  c.font = '800 10.5px ' + FB;
+  const hb = { x: hx, y: 7, w: Math.ceil(c.measureText(hl).width) + 37, h: 22 }, cy = hb.y + hb.h / 2;
+  rr(c, hb.x, hb.y, hb.w, hb.h, 11); c.fillStyle = man ? PAPER : '#232b78'; c.fill();
+  c.lineWidth = 1.6; c.strokeStyle = man ? MINT : 'rgba(255,248,234,.5)'; c.stroke();
+  rr(c, hb.x + 7, cy - 5, 18, 10, 5); c.fillStyle = man ? '#aab0d6' : MINT; c.fill();
+  circ(c, hb.x + (man ? 12 : 20), cy, 3.8); c.fillStyle = man ? INK : PAPER; c.fill();
+  c.fillStyle = man ? INK : PAPER; c.fillText(hl, hb.x + 30, cy + 1);
+  lvl.handBtn = hb;
   /* money, sound, pause: where every mode has them */
   c.save();
   c.translate(BTN_SND.x - 8, 18);
@@ -491,14 +502,32 @@ function drawArenaDrag(c) {
 
 /* ---------- touch ---------- */
 /* true when the press was for the bar, a skill or a piece of gear; false lets it through to the flippers */
+/* a press on free ground. With the flippers on automatic it is never a flipper press: it is a throw at the boss, wherever
+   on the court or the tray the finger lands. With the player working the flippers it flips, and only a tap on the boss
+   himself is a throw */
+function courtTap(x, y) {
+  const B = lvl.boss;
+  if (S.screen !== 'play' || !B || bossBusy(B)) return;
+  bossTap(x, y); ring(x, Math.min(y, FH - 6), 4, 24, 0.2, PAPER, 3);
+}
+function arenaFlip(e, p) {
+  const side = p.x < LW / 2 ? 0 : 1;
+  flips[side].press++;
+  ptrs.set(e.pointerId, { kind: 'flip', side });
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+}
 function arenaDown(e, p) {
+  const auto = run.m.auto;
   if (p.y >= HUD_H + FH) {
     const g = arenaTrayGeom();
     if (hitRect(g.buy, p, 3)) arenaDraw();
     else if (hitRect(g.upg, p, 3)) openSheet();
+    else if (auto) courtTap(p.x, FH - 2);
+    else arenaFlip(e, p);
     return true;
   }
   const fx = p.x, fy = p.y - HUD_H;
+  if (lvl.handBtn && hitRect(lvl.handBtn, p, 7)) { if (S.screen === 'play') { Sfx.ui(); setHand(auto); } return true; }
   for (let i = 0; i < SKILLS.length; i++) {
     if (!skillOpen(SKILLS[i])) continue;
     const q = SKILL_POS[i];
@@ -517,7 +546,11 @@ function arenaDown(e, p) {
     if (S.screen === 'play') { bossTap(fx, fy); ring(fx, fy, 4, 24, 0.2, PAPER, 3); }
     return true;
   }
-  if (best < 0) return false;
+  if (best < 0) {
+    if (!auto) return false;
+    courtTap(fx, fy);
+    return true;
+  }
   ptrs.set(e.pointerId, { kind: 'gear', i: best, sx: p.x, sy: p.y });
   S.drag = { gear: best, x: p.x, y: p.y, drag: false };
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }

@@ -93,6 +93,7 @@ const AE = {
   blockT: 4.5, guard: 5, guardLast: 3, guardK: 0.2, dizzy: 4, dizzyK: 2,   /* his guard: seconds up, hits to break it, what gets through; then how long and how badly he reels */
   tele: 1.1, cut: 4, cutStun: 1.2,                    /* his wind-up, and the hits during it that spoil the move */
   aim: 0.7, aimErr: 44,                               /* flippers on automatic send the ball at him: how much of the correction, and how far off it may be */
+  handK: 1.5,                                         /* a player who works the flippers himself hits this much harder */
 };
 
 /* ---- the story so far. A look is: body and trim colours, shape (round, box, tall), hat, eyes, and a jersey number or sign ---- */
