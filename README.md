@@ -59,7 +59,7 @@ mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách 
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs` và `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs` và `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

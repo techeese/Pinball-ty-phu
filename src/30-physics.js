@@ -93,10 +93,11 @@ function hitFlip(b, f) {
   nx /= d; ny /= d;
   const rx = cx - f.px, ry = cy - f.py;
   const imp = resolve(b, nx, ny, rr - d, 0.12, f.w * f.side * -ry, f.w * f.side * rx, 0.004);
+  if (HEAT.on) { b.flT = run.time; b.flF = f; }
   if (imp > 320 && f.w < 0) {
     spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
-    if ((arena() || bossLv()) && run.m.auto && !S.bot) aimAtBoss(b);
-    if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; }
+    if ((arena() || bossLv()) && run.m.auto) aimAtBoss(b);
+    if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; autoRec().shots++; }
     if (b.vy < -LOB.v && lobOn()) lobStart(b);
   }
 }
@@ -179,11 +180,24 @@ function heatShot(b, why) {
   b.shot = null;
   if (s) heatRec().shots.push([Math.round(s.min), s.first ? Math.round(s.first) : 0, why, s.kind || '']);
 }
+/* the automatic flippers: how often a ball that comes down to them gets past, and why. A ball can only get past between
+   the tips: either it fell straight through the gap ("mid"), or it was on a flipper that let it roll off. For those, what
+   that flipper's bot was doing just before says why: it chose to miss, it was resting after a flip, it flipped and the
+   ball got past all the same ("late"), or it never saw the ball ("blind") */
+function autoRec() { return HEAT.auto || (HEAT.auto = { arr: 0, shots: 0, pass: 0, why: {} }); }
+function heatPass(b) {
+  const A = autoRec(), now = run.time, f = b.flF;
+  A.pass++;
+  const why = !(f && now - b.flT < 1.2) ? 'mid' : now - (f.dbgMiss || -9) < 1.2 ? 'miss' : now - (f.dbgUp || -9) < 1.2 ? 'late' : now - (f.dbgCd || -9) < 0.6 ? 'cool' : 'blind';
+  A.why[why] = (A.why[why] || 0) + 1;
+}
 function heatTick(h) {
-  const r = heatRec(), cw = Math.ceil(FW / HEAT.cell), ch = Math.ceil(FH / HEAT.cell);
+  const r = heatRec(), cw = Math.ceil(FW / HEAT.cell), ch = Math.ceil(FH / HEAT.cell), A = autoRec();
   for (let i = 0; i < balls.length; i++) {
     const b = balls[i];
     if (b.dead || b.launch) continue;
+    /* an arrival: the ball comes down past the line a little above the flippers */
+    if (b.y < FL.y - 60) b.above = true; else if (b.above && b.y >= FL.y - 36 && b.vy > 0) { b.above = false; A.arr++; }
     const cx = clamp(Math.floor(b.x / HEAT.cell), 0, cw - 1), cy = clamp(Math.floor(b.y / HEAT.cell), 0, ch - 1);
     r.g[cy * cw + cx] += h; r.t += h;
     if (b.shot && b.y < b.shot.min) b.shot.min = b.y;

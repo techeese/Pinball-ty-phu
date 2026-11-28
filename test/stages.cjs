@@ -268,6 +268,22 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   check('the cards do what they say: gold ×3, three brothers, two lives, a fuse of 3, fire three times, a stronger magnet', JSON.stringify(r.m) === JSON.stringify([3, 2, 2, 3, 2, 1.5]) && r.pay === r.v * 3 && r.twins === 3 && r.lives === 2 && r.alive2 && r.dead3, r);
   check('they are rare cards with two steps each', r.max.every((x) => x === 2) && r.rar.every((x) => x === 1), [r.max, r.rar]);
 
+  /* ---------- the automatic flippers, wherever a player gets them ---------- */
+  r = await ev(() => {
+    const P = __pb, out = {};
+    const run1 = (o) => { const q = P.autoProbe(Object.assign({ seconds: 100 }, o)); return [q.arrivals, q.pass, q.drains, +(100 * q.pass / Math.max(1, q.arrivals)).toFixed(1), q.ended]; };
+    out.card = run1({ where: 'card', level: 6 });
+    out.boss = run1({ where: 'boss', level: 10 });
+    out.bonus = run1({ where: 'bonus', table: 1, balls: 5 });
+    out.joy = run1({ where: 'joy', level: 3, balls: 4 });
+    out.arena = run1({ where: 'arena', balls: 3 });
+    out.same = P.ARENA_SK === P.AUTO_SK && P.AUTO_SK.react === 1 && !!P.AUTO_SK.mid;
+    return out;
+  });
+  check('automatic flippers never miss on purpose and close the middle gap, the same set in every mode', r.same, r);
+  check('with the auto-flipper card few balls get past: under 6 in a hundred, on a level and against a boss', r.card[0] > 80 && r.card[3] < 6 && r.boss[0] > 80 && r.boss[3] < 6, [r.card, r.boss]);
+  check('the same on a bonus table, in the joy mode and in Đấu Trùm', r.bonus[0] > 80 && r.bonus[3] < 7 && r.joy[0] > 80 && r.joy[3] < 7 && r.arena[0] > 80 && r.arena[3] < 5, [r.bonus, r.joy, r.arena]);
+
   await ev(() => __pb.goMenu());
   console.log(fail ? fail + ' FAILED, ' + pass + ' passed' : 'all ' + pass + ' passed');
   console.log(errors.length ? 'PAGE ERRORS\n' + errors.join('\n') : 'no page errors');

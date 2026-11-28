@@ -7,29 +7,31 @@
 /* ---------- bonus tables ----------
    One hoop low on the right wall, so the upper table is free from wall to wall; pieces are listed in the order they are
    wanted, and one that does not fit (a wider hoop, a second hoop) is left out. `marks` are the vault's three chests, in
-   tenfold steps of what the tray was worth when the table began; they come from letting the bots play each table. */
+   tenfold steps of what the tray was worth when the table began. They come from whole runs played by the bots
+   (test/tune.cjs), set so that the first chest is as good as certain, the second opens about three times in four and
+   the third a little more than one time in three. */
 const BONUS_TABLES = [
-  { id: 'spin', name: 'Vườn chong chóng', tip: 'Bóng lướt qua chong chóng nào là chong chóng đó quay tít và cộng dồn vào bóng', hoop: { side: 1, y: 400 }, marks: [2.2, 3.5, 3.95],
+  { id: 'spin', name: 'Vườn chong chóng', tip: 'Bóng lướt qua chong chóng nào là chong chóng đó quay tít và cộng dồn vào bóng', hoop: { side: 1, y: 400 }, marks: [2.4, 3.85, 4.25],
     objs: [
       ['spin', 80, 110], ['spin', 160, 110], ['spin', 240, 110], ['spin', 320, 110],
       ['spin', 120, 180], ['spin', 200, 180], ['spin', 280, 180], ['spin', 355, 180],
       ['spin', 80, 250], ['spin', 160, 250], ['spin', 240, 250], ['spin', 320, 250],
       ['spin', 120, 320], ['spin', 200, 320], ['spin', 70, 390], ['spin', 150, 390], ['spin', 270, 390],
       ['rotor', 210, 438]] },
-  { id: 'spring', name: 'Sân lò xo', tip: 'Bumper nào cũng bật cực mạnh, bumper xanh nhân số liên tục', hoop: { side: 1, y: 400 }, kick: 560, marks: [2.2, 3.2, 3.9],
+  { id: 'spring', name: 'Sân lò xo', tip: 'Bumper nào cũng bật cực mạnh, bumper xanh nhân số liên tục', hoop: { side: 1, y: 400 }, kick: 560, marks: [2.2, 3.3, 4.3],
     objs: [
       ['mul', 110, 112, { m: 1.2 }], ['add', 210, 112, { k: 2 }], ['mul', 310, 112, { m: 1.2 }],
       ['add', 66, 180], ['mul', 160, 180, { m: 1.2 }], ['mul', 260, 180, { m: 1.2 }], ['add', 352, 180],
       ['mul', 110, 250, { m: 1.2 }], ['add', 210, 250, { k: 2 }], ['mul', 310, 246, { m: 1.2 }],
       ['add', 66, 318], ['mul', 160, 318, { m: 1.2 }], ['add', 250, 318],
       ['mul', 110, 386, { m: 1.2 }], ['add', 205, 386, { k: 2 }]] },
-  { id: 'pig', name: 'Trại heo đất', tip: 'Heo vỡ là trả ngay 3 lần số trên bóng vào két, rồi mọc lại sau vài giây', hoop: { side: 1, y: 400 }, marks: [1.9, 2.65, 3.05],
+  { id: 'pig', name: 'Trại heo đất', tip: 'Heo vỡ là trả ngay 3 lần số trên bóng vào két, rồi mọc lại sau vài giây', hoop: { side: 1, y: 400 }, marks: [1.9, 2.65, 3.1],
     objs: [
       ['pig', 100, 118], ['pig', 210, 118], ['pig', 320, 118],
       ['add', 66, 192], ['pig', 155, 192], ['pig', 265, 192], ['add', 352, 200],
       ['pig', 100, 266], ['pig', 210, 266], ['mul', 318, 250, { m: 1.2 }],
       ['mul', 66, 340, { m: 1.2 }], ['pig', 155, 340], ['pig', 100, 410], ['pig', 215, 410]] },
-  { id: 'dup', name: 'Mưa bóng', tip: 'Cổng nhân bản tách bóng liên tục; bóng tách ra sống vài giây rồi nổ thành tiền', hoop: { side: 1, y: 400 }, marks: [1.8, 2.5, 2.75],
+  { id: 'dup', name: 'Mưa bóng', tip: 'Cổng nhân bản tách bóng liên tục; bóng tách ra sống vài giây rồi nổ thành tiền', hoop: { side: 1, y: 400 }, marks: [1.8, 2.5, 2.9],
     objs: [
       ['dup', 110, 150], ['dup', 310, 150], ['dup', 210, 255], ['dup', 110, 360],
       ['add', 210, 125, { k: 2 }], ['add', 160, 205], ['add', 260, 205], ['add', 66, 255], ['add', 320, 246],

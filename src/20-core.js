@@ -486,7 +486,7 @@ function doDunk(b, h) {
 
 function drainBall(b) {
   if (b.dead) return;
-  if (HEAT.on) heatShot(b, 'drain');
+  if (HEAT.on) { heatShot(b, 'drain'); heatPass(b); }
   if (soft()) { shoot(b); return; }
   if (b.ghost > 0) {
     b.ghost--; b.x = rnd(150, 270); b.y = 64; b.vx = rnd(-60, 60); b.vy = 40;
@@ -642,11 +642,19 @@ function scanLead(dt) {
 }
 
 /* ---------- per-frame game update ---------- */
-const AUTO_SK = { react: 0.93, delay: 0.03 }, DEMO_SK = { react: 1, delay: 0.02 };
+/* The flippers on automatic, wherever a player gets them (the joy mode, a bonus table, the auto-flipper card, Đấu Trùm
+   on AUTO): they do not miss on purpose, they swing as the ball arrives, they are ready again at once, they let a slow
+   ball roll out to where a flipper throws hard, and they close the gap together for a ball coming down the middle.
+   Measured with test/autoflip.cjs: the older, looser set that everything but Đấu Trùm used let 15 to 21 balls in a
+   hundred get past (7 lost a minute with the card); this one lets 1 to 3 past. */
+const AUTO_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 }, DEMO_SK = { react: 1, delay: 0.02 };
 /* Đấu Trùm: a lost ball costs everything it had grown to, so its automatic flippers are not allowed the off moments the
    others have. They react every time, are ready again at once for the next ball, wait for a rolling ball to reach the
    strong part of the flipper, and swing both tips at a ball that comes straight down the middle */
-const ARENA_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 };
+const ARENA_SK = AUTO_SK;
+/* the joy mode has a floor that throws every ball back up, so there the flippers need not wait for the hard throw: they
+   flip a ball as soon as it is on them, which keeps that mode as quick as it was */
+const JOY_SK = { react: 1, delay: 0.012, cd: 0.05, mid: 1 };
 function updateGame(dt, rdt) {
   for (let i = pend.length - 1; i >= 0; i--) {
     const p = pend[i];
@@ -687,7 +695,8 @@ function updateGame(dt, rdt) {
     if (joy() && balls.length >= 8) award('crowd');
   }
   /* (on a bonus table the flippers play themselves for everybody; a finger can still work them as well) */
-  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto || bonus() ? (arena() ? ARENA_SK : AUTO_SK) : null);
+  /* (flippers that are on automatic play the same whoever is watching: a test bot's own skill only stands in for a hand) */
+  const sk = S.demo ? DEMO_SK : run.m.auto || bonus() ? S.autoSk || (joy() ? JOY_SK : AUTO_SK) : S.bot || null;
   if (sk) botThink(dt, sk);
   if (soft() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);
@@ -711,10 +720,10 @@ function botThink(dt, sk) {
   const c = Math.cos(FL.rest), s = Math.sin(FL.rest);
   for (const f of flips) {
     if (f.auto > 0) { f.auto -= dt; continue; }
-    if (f.botCd > 0) { f.botCd -= dt; continue; }
+    if (f.botCd > 0) { f.botCd -= dt; if (HEAT.on) f.dbgCd = run.time; continue; }
     if (f.botDelay > 0) {
       f.botDelay -= dt;
-      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; }
+      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; if (HEAT.on) f.dbgUp = run.time; }
       continue;
     }
     const dx = f.side * c * f.len, dy = s * f.len;
@@ -730,22 +739,27 @@ function botThink(dt, sk) {
       want = true; break;
     }
     if (want) {
-      if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else f.botCd = 0.4;
+      if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else { f.botCd = 0.4; if (HEAT.on) f.dbgMiss = run.time; }
     }
   }
   if (sk.mid) botMiddle();
 }
-/* a ball falling between the two flippers is out of reach while they rest; swung together, the tips close the gap for
-   an instant. The swing is started so that they are level just as the ball comes past */
+/* a ball falling between the two flippers is out of reach while they rest; swung, the tips close the gap for an instant.
+   The swing is started so that a flipper is level just as the ball comes past. Each flipper reaches a little beyond the
+   middle, so one that is free saves a ball on its own half even while the other is busy with another ball (it used to
+   take both, and with several balls up one of them was often busy) */
 function botMiddle() {
-  const T = FL.rest / FL.wUp, half = (FL.rx - FL.lx) / 2 - FL.len * Math.cos(FL.rest) + 4;
-  if (flips[0].auto > 0 || flips[1].auto > 0 || flips[0].down || flips[1].down) return;
+  const T = FL.rest / FL.wUp, tip = FL.len * Math.cos(FL.rest), x0 = FL.lx + tip - 4, x1 = FL.rx - tip + 4;
   for (const b of balls) {
-    if (b.launch || b.noFlip || b.held || b.vy < 80 || Math.abs(b.x - FW / 2) > half) continue;
+    if (b.launch || b.noFlip || b.held || b.vy < 40 || b.x < x0 || b.x > x1) continue;
     const y = b.y + b.vy * T;
     if (y < FL.y - 8 || b.y > FL.y + 12) continue;
-    for (const f of flips) { f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0; }
-    return;
+    for (let i = 0; i < 2; i++) {
+      const f = flips[i];
+      if (f.auto > 0 || f.down || (i ? b.x < FW / 2 - 5 : b.x > FW / 2 + 5)) continue;
+      f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0;
+      if (HEAT.on) f.dbgUp = run.time;
+    }
   }
 }
 /* joy mode: every number in the tray goes onto the table by itself */

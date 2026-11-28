@@ -200,6 +200,7 @@ function cannonFire(o) {
   popup(o.x, o.y - 32, 'ĐẠI BÁC', CORAL, 16, 0.9, 1);
 }
 function netSave(b) {
+  if (HEAT.on) heatPass(b);
   b.vy = -rnd(880, 980); b.vx = rnd(-150, 150); b.y = NET_Y; b.noFlip = true;
   lvl.netCd = netCooldown();
   ring(b.x, NET_Y, 8, 60, 0.35, MINT, 5); spark(b.x, NET_Y, MINT, 12, 300, 0.5);
@@ -214,6 +215,7 @@ function netCooldown() { return NET_CD[Math.min(NET_CD.length - 1, run.m.net)]; 
 /* ---- joy mode: nothing falls off the table ---- */
 /* the spring pad under the flippers throws a ball back up the middle, never twice the same way */
 function padBounce(b) {
+  if (HEAT.on) heatPass(b);
   b.y = NET_Y; b.vy = -rnd(960, 1090); b.vx = clamp(b.vx * 0.4 + rnd(-170, 170), -260, 260);
   b.noFlip = true; b.stuckT = 0;
   lvl.tramp = 1;

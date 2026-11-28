@@ -1143,7 +1143,7 @@ function doDunk(b, h) {
 
 function drainBall(b) {
   if (b.dead) return;
-  if (HEAT.on) heatShot(b, 'drain');
+  if (HEAT.on) { heatShot(b, 'drain'); heatPass(b); }
   if (soft()) { shoot(b); return; }
   if (b.ghost > 0) {
     b.ghost--; b.x = rnd(150, 270); b.y = 64; b.vx = rnd(-60, 60); b.vy = 40;
@@ -1299,11 +1299,19 @@ function scanLead(dt) {
 }
 
 /* ---------- per-frame game update ---------- */
-const AUTO_SK = { react: 0.93, delay: 0.03 }, DEMO_SK = { react: 1, delay: 0.02 };
+/* The flippers on automatic, wherever a player gets them (the joy mode, a bonus table, the auto-flipper card, Đấu Trùm
+   on AUTO): they do not miss on purpose, they swing as the ball arrives, they are ready again at once, they let a slow
+   ball roll out to where a flipper throws hard, and they close the gap together for a ball coming down the middle.
+   Measured with test/autoflip.cjs: the older, looser set that everything but Đấu Trùm used let 15 to 21 balls in a
+   hundred get past (7 lost a minute with the card); this one lets 1 to 3 past. */
+const AUTO_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 }, DEMO_SK = { react: 1, delay: 0.02 };
 /* Đấu Trùm: a lost ball costs everything it had grown to, so its automatic flippers are not allowed the off moments the
    others have. They react every time, are ready again at once for the next ball, wait for a rolling ball to reach the
    strong part of the flipper, and swing both tips at a ball that comes straight down the middle */
-const ARENA_SK = { react: 1, delay: 0.012, cd: 0.05, roll: 0.42, mid: 1 };
+const ARENA_SK = AUTO_SK;
+/* the joy mode has a floor that throws every ball back up, so there the flippers need not wait for the hard throw: they
+   flip a ball as soon as it is on them, which keeps that mode as quick as it was */
+const JOY_SK = { react: 1, delay: 0.012, cd: 0.05, mid: 1 };
 function updateGame(dt, rdt) {
   for (let i = pend.length - 1; i >= 0; i--) {
     const p = pend[i];
@@ -1344,7 +1352,8 @@ function updateGame(dt, rdt) {
     if (joy() && balls.length >= 8) award('crowd');
   }
   /* (on a bonus table the flippers play themselves for everybody; a finger can still work them as well) */
-  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto || bonus() ? (arena() ? ARENA_SK : AUTO_SK) : null);
+  /* (flippers that are on automatic play the same whoever is watching: a test bot's own skill only stands in for a hand) */
+  const sk = S.demo ? DEMO_SK : run.m.auto || bonus() ? S.autoSk || (joy() ? JOY_SK : AUTO_SK) : S.bot || null;
   if (sk) botThink(dt, sk);
   if (soft() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);
@@ -1368,10 +1377,10 @@ function botThink(dt, sk) {
   const c = Math.cos(FL.rest), s = Math.sin(FL.rest);
   for (const f of flips) {
     if (f.auto > 0) { f.auto -= dt; continue; }
-    if (f.botCd > 0) { f.botCd -= dt; continue; }
+    if (f.botCd > 0) { f.botCd -= dt; if (HEAT.on) f.dbgCd = run.time; continue; }
     if (f.botDelay > 0) {
       f.botDelay -= dt;
-      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; }
+      if (f.botDelay <= 0) { f.auto = 0.13; f.botCd = sk.cd || 0.2; if (HEAT.on) f.dbgUp = run.time; }
       continue;
     }
     const dx = f.side * c * f.len, dy = s * f.len;
@@ -1387,22 +1396,27 @@ function botThink(dt, sk) {
       want = true; break;
     }
     if (want) {
-      if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else f.botCd = 0.4;
+      if (Math.random() < sk.react) f.botDelay = 0.001 + Math.random() * sk.delay; else { f.botCd = 0.4; if (HEAT.on) f.dbgMiss = run.time; }
     }
   }
   if (sk.mid) botMiddle();
 }
-/* a ball falling between the two flippers is out of reach while they rest; swung together, the tips close the gap for
-   an instant. The swing is started so that they are level just as the ball comes past */
+/* a ball falling between the two flippers is out of reach while they rest; swung, the tips close the gap for an instant.
+   The swing is started so that a flipper is level just as the ball comes past. Each flipper reaches a little beyond the
+   middle, so one that is free saves a ball on its own half even while the other is busy with another ball (it used to
+   take both, and with several balls up one of them was often busy) */
 function botMiddle() {
-  const T = FL.rest / FL.wUp, half = (FL.rx - FL.lx) / 2 - FL.len * Math.cos(FL.rest) + 4;
-  if (flips[0].auto > 0 || flips[1].auto > 0 || flips[0].down || flips[1].down) return;
+  const T = FL.rest / FL.wUp, tip = FL.len * Math.cos(FL.rest), x0 = FL.lx + tip - 4, x1 = FL.rx - tip + 4;
   for (const b of balls) {
-    if (b.launch || b.noFlip || b.held || b.vy < 80 || Math.abs(b.x - FW / 2) > half) continue;
+    if (b.launch || b.noFlip || b.held || b.vy < 40 || b.x < x0 || b.x > x1) continue;
     const y = b.y + b.vy * T;
     if (y < FL.y - 8 || b.y > FL.y + 12) continue;
-    for (const f of flips) { f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0; }
-    return;
+    for (let i = 0; i < 2; i++) {
+      const f = flips[i];
+      if (f.auto > 0 || f.down || (i ? b.x < FW / 2 - 5 : b.x > FW / 2 + 5)) continue;
+      f.auto = 0.13; f.botCd = 0.05; f.botDelay = 0;
+      if (HEAT.on) f.dbgUp = run.time;
+    }
   }
 }
 /* joy mode: every number in the tray goes onto the table by itself */
@@ -1598,10 +1612,11 @@ function hitFlip(b, f) {
   nx /= d; ny /= d;
   const rx = cx - f.px, ry = cy - f.py;
   const imp = resolve(b, nx, ny, rr - d, 0.12, f.w * f.side * -ry, f.w * f.side * rx, 0.004);
+  if (HEAT.on) { b.flT = run.time; b.flF = f; }
   if (imp > 320 && f.w < 0) {
     spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
-    if ((arena() || bossLv()) && run.m.auto && !S.bot) aimAtBoss(b);
-    if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; }
+    if ((arena() || bossLv()) && run.m.auto) aimAtBoss(b);
+    if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; autoRec().shots++; }
     if (b.vy < -LOB.v && lobOn()) lobStart(b);
   }
 }
@@ -1684,11 +1699,24 @@ function heatShot(b, why) {
   b.shot = null;
   if (s) heatRec().shots.push([Math.round(s.min), s.first ? Math.round(s.first) : 0, why, s.kind || '']);
 }
+/* the automatic flippers: how often a ball that comes down to them gets past, and why. A ball can only get past between
+   the tips: either it fell straight through the gap ("mid"), or it was on a flipper that let it roll off. For those, what
+   that flipper's bot was doing just before says why: it chose to miss, it was resting after a flip, it flipped and the
+   ball got past all the same ("late"), or it never saw the ball ("blind") */
+function autoRec() { return HEAT.auto || (HEAT.auto = { arr: 0, shots: 0, pass: 0, why: {} }); }
+function heatPass(b) {
+  const A = autoRec(), now = run.time, f = b.flF;
+  A.pass++;
+  const why = !(f && now - b.flT < 1.2) ? 'mid' : now - (f.dbgMiss || -9) < 1.2 ? 'miss' : now - (f.dbgUp || -9) < 1.2 ? 'late' : now - (f.dbgCd || -9) < 0.6 ? 'cool' : 'blind';
+  A.why[why] = (A.why[why] || 0) + 1;
+}
 function heatTick(h) {
-  const r = heatRec(), cw = Math.ceil(FW / HEAT.cell), ch = Math.ceil(FH / HEAT.cell);
+  const r = heatRec(), cw = Math.ceil(FW / HEAT.cell), ch = Math.ceil(FH / HEAT.cell), A = autoRec();
   for (let i = 0; i < balls.length; i++) {
     const b = balls[i];
     if (b.dead || b.launch) continue;
+    /* an arrival: the ball comes down past the line a little above the flippers */
+    if (b.y < FL.y - 60) b.above = true; else if (b.above && b.y >= FL.y - 36 && b.vy > 0) { b.above = false; A.arr++; }
     const cx = clamp(Math.floor(b.x / HEAT.cell), 0, cw - 1), cy = clamp(Math.floor(b.y / HEAT.cell), 0, ch - 1);
     r.g[cy * cw + cx] += h; r.t += h;
     if (b.shot && b.y < b.shot.min) b.shot.min = b.y;
@@ -1954,6 +1982,7 @@ function cannonFire(o) {
   popup(o.x, o.y - 32, 'ĐẠI BÁC', CORAL, 16, 0.9, 1);
 }
 function netSave(b) {
+  if (HEAT.on) heatPass(b);
   b.vy = -rnd(880, 980); b.vx = rnd(-150, 150); b.y = NET_Y; b.noFlip = true;
   lvl.netCd = netCooldown();
   ring(b.x, NET_Y, 8, 60, 0.35, MINT, 5); spark(b.x, NET_Y, MINT, 12, 300, 0.5);
@@ -1968,6 +1997,7 @@ function netCooldown() { return NET_CD[Math.min(NET_CD.length - 1, run.m.net)]; 
 /* ---- joy mode: nothing falls off the table ---- */
 /* the spring pad under the flippers throws a ball back up the middle, never twice the same way */
 function padBounce(b) {
+  if (HEAT.on) heatPass(b);
   b.y = NET_Y; b.vy = -rnd(960, 1090); b.vx = clamp(b.vx * 0.4 + rnd(-170, 170), -260, 260);
   b.noFlip = true; b.stuckT = 0;
   lvl.tramp = 1;
@@ -3914,29 +3944,31 @@ function arenaSim(opt) {
 /* ---------- bonus tables ----------
    One hoop low on the right wall, so the upper table is free from wall to wall; pieces are listed in the order they are
    wanted, and one that does not fit (a wider hoop, a second hoop) is left out. `marks` are the vault's three chests, in
-   tenfold steps of what the tray was worth when the table began; they come from letting the bots play each table. */
+   tenfold steps of what the tray was worth when the table began. They come from whole runs played by the bots
+   (test/tune.cjs), set so that the first chest is as good as certain, the second opens about three times in four and
+   the third a little more than one time in three. */
 const BONUS_TABLES = [
-  { id: 'spin', name: 'Vườn chong chóng', tip: 'Bóng lướt qua chong chóng nào là chong chóng đó quay tít và cộng dồn vào bóng', hoop: { side: 1, y: 400 }, marks: [2.2, 3.5, 3.95],
+  { id: 'spin', name: 'Vườn chong chóng', tip: 'Bóng lướt qua chong chóng nào là chong chóng đó quay tít và cộng dồn vào bóng', hoop: { side: 1, y: 400 }, marks: [2.4, 3.85, 4.25],
     objs: [
       ['spin', 80, 110], ['spin', 160, 110], ['spin', 240, 110], ['spin', 320, 110],
       ['spin', 120, 180], ['spin', 200, 180], ['spin', 280, 180], ['spin', 355, 180],
       ['spin', 80, 250], ['spin', 160, 250], ['spin', 240, 250], ['spin', 320, 250],
       ['spin', 120, 320], ['spin', 200, 320], ['spin', 70, 390], ['spin', 150, 390], ['spin', 270, 390],
       ['rotor', 210, 438]] },
-  { id: 'spring', name: 'Sân lò xo', tip: 'Bumper nào cũng bật cực mạnh, bumper xanh nhân số liên tục', hoop: { side: 1, y: 400 }, kick: 560, marks: [2.2, 3.2, 3.9],
+  { id: 'spring', name: 'Sân lò xo', tip: 'Bumper nào cũng bật cực mạnh, bumper xanh nhân số liên tục', hoop: { side: 1, y: 400 }, kick: 560, marks: [2.2, 3.3, 4.3],
     objs: [
       ['mul', 110, 112, { m: 1.2 }], ['add', 210, 112, { k: 2 }], ['mul', 310, 112, { m: 1.2 }],
       ['add', 66, 180], ['mul', 160, 180, { m: 1.2 }], ['mul', 260, 180, { m: 1.2 }], ['add', 352, 180],
       ['mul', 110, 250, { m: 1.2 }], ['add', 210, 250, { k: 2 }], ['mul', 310, 246, { m: 1.2 }],
       ['add', 66, 318], ['mul', 160, 318, { m: 1.2 }], ['add', 250, 318],
       ['mul', 110, 386, { m: 1.2 }], ['add', 205, 386, { k: 2 }]] },
-  { id: 'pig', name: 'Trại heo đất', tip: 'Heo vỡ là trả ngay 3 lần số trên bóng vào két, rồi mọc lại sau vài giây', hoop: { side: 1, y: 400 }, marks: [1.9, 2.65, 3.05],
+  { id: 'pig', name: 'Trại heo đất', tip: 'Heo vỡ là trả ngay 3 lần số trên bóng vào két, rồi mọc lại sau vài giây', hoop: { side: 1, y: 400 }, marks: [1.9, 2.65, 3.1],
     objs: [
       ['pig', 100, 118], ['pig', 210, 118], ['pig', 320, 118],
       ['add', 66, 192], ['pig', 155, 192], ['pig', 265, 192], ['add', 352, 200],
       ['pig', 100, 266], ['pig', 210, 266], ['mul', 318, 250, { m: 1.2 }],
       ['mul', 66, 340, { m: 1.2 }], ['pig', 155, 340], ['pig', 100, 410], ['pig', 215, 410]] },
-  { id: 'dup', name: 'Mưa bóng', tip: 'Cổng nhân bản tách bóng liên tục; bóng tách ra sống vài giây rồi nổ thành tiền', hoop: { side: 1, y: 400 }, marks: [1.8, 2.5, 2.75],
+  { id: 'dup', name: 'Mưa bóng', tip: 'Cổng nhân bản tách bóng liên tục; bóng tách ra sống vài giây rồi nổ thành tiền', hoop: { side: 1, y: 400 }, marks: [1.8, 2.5, 2.9],
     objs: [
       ['dup', 110, 150], ['dup', 310, 150], ['dup', 210, 255], ['dup', 110, 360],
       ['add', 210, 125, { k: 2 }], ['add', 160, 205], ['add', 260, 205], ['add', 66, 255], ['add', 320, 246],
@@ -6850,6 +6882,48 @@ function heatRun(opt) {
   return res;
 }
 
+/* The automatic flippers at work, as a player gets them (no test bot), for `seconds`: how many balls come down to the
+   flippers, how many are flipped, how many get past and why. opt.where: 'card' (the timed mode with the auto-flipper
+   card), 'boss' (its boss level), 'bonus' (a bonus table), 'joy', 'arena'. opt.sk tries another skill set. */
+function autoProbe(opt) {
+  opt = opt || {};
+  const keep = { fx: S.fxOn, arena: S.prof.arena, pick: S.bonusPick }, where = opt.where || 'card', T = opt.seconds || 120;
+  S.sim = true; S.fxOn = false; S.demo = false; S.paused = false; S.bot = null; S.autoSk = opt.sk || null;
+  balls.length = 0; pend.length = 0;
+  if (where === 'arena') { S.prof.arena = blankArena(); S.prof.arena.c.up.ball = (opt.balls || 3) - 1; S.prof.arena.flags.v2 = 1; newRun('boss'); }
+  else {
+    run = blankRun(where === 'joy' ? 'joy' : 'normal');
+    run.level = opt.level || (where === 'boss' ? 10 : 6);
+    for (const id in opt.up || {}) for (let i = 0; i < opt.up[id]; i++) applyUp(UP_BY_ID[id]);
+    run.m.auto = true;
+    for (let i = 0; i < (opt.balls || 3); i++) addTile(unit(run.level));
+    run.target = targetFor(run.level);
+    if (where === 'bonus') { S.bonusPick = opt.table || 0; startBonus(); lvl.bonus.t = T + 1; }
+    else { buildLevel(run.level); run.target = Infinity; if (lvl.boss) { lvl.boss.hpMax = 1e300; lvl.boss.hp = 1e300; } }
+    run.timeLeft = 1e9; run.timeMax = 1e9; run.clockOn = false;
+  }
+  S.screen = 'play';
+  HEAT.lv = {}; HEAT.auto = null; HEAT.on = true;
+  let wait = 0, t = 0, maxGap = 0, lastShot = 0, shots0 = 0;
+  const d0 = run.drains;
+  while (t < T) {
+    wait += 4 * STEP; t += 4 * STEP;
+    if (wait > 0.45 && !soft() && !arena()) { wait = 0; simLaunch(); }
+    for (let k = 0; k < 4; k++) tick(STEP);
+    updateGame(4 * STEP, 4 * STEP);
+    if (where !== 'bonus' && where !== 'arena') { run.timeLeft = 1e9; if (!joy()) { run.feverT = 0; run.fever = 0; } }
+    if (where === 'arena' && lvl.boss) { lvl.boss.hp = lvl.boss.hpMax; AR().c.hp = lvl.boss.hp; run.earned = 0; }
+    if (where === 'joy') run.earned = 0;
+    if (S.screen !== 'play') break;
+  }
+  HEAT.on = false;
+  const A = HEAT.auto || { arr: 0, shots: 0, pass: 0, why: {} };
+  const res = { where, sk: opt.sk ? 'try' : arena() ? 'ARENA_SK' : 'AUTO_SK', level: run.level, name: lvl.name, min: +(t / 60).toFixed(2), arrivals: A.arr, shots: A.shots, pass: A.pass, why: A.why, drains: run.drains - d0, ended: S.screen };
+  S.sim = false; S.fxOn = keep.fx; S.autoSk = null; S.bonusPick = keep.pick;
+  if (where === 'arena') S.prof.arena = keep.arena;
+  return res;
+}
+
 /* ---------- boot ---------- */
 function start(data) {
   cv = $('cv'); ctx = cv.getContext('2d');
@@ -6861,7 +6935,7 @@ function start(data) {
   if (location.hash === '#dev') {
     window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
-      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
   }
   requestAnimationFrame(frame);
 }

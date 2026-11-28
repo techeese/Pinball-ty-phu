@@ -778,6 +778,48 @@ function heatRun(opt) {
   return res;
 }
 
+/* The automatic flippers at work, as a player gets them (no test bot), for `seconds`: how many balls come down to the
+   flippers, how many are flipped, how many get past and why. opt.where: 'card' (the timed mode with the auto-flipper
+   card), 'boss' (its boss level), 'bonus' (a bonus table), 'joy', 'arena'. opt.sk tries another skill set. */
+function autoProbe(opt) {
+  opt = opt || {};
+  const keep = { fx: S.fxOn, arena: S.prof.arena, pick: S.bonusPick }, where = opt.where || 'card', T = opt.seconds || 120;
+  S.sim = true; S.fxOn = false; S.demo = false; S.paused = false; S.bot = null; S.autoSk = opt.sk || null;
+  balls.length = 0; pend.length = 0;
+  if (where === 'arena') { S.prof.arena = blankArena(); S.prof.arena.c.up.ball = (opt.balls || 3) - 1; S.prof.arena.flags.v2 = 1; newRun('boss'); }
+  else {
+    run = blankRun(where === 'joy' ? 'joy' : 'normal');
+    run.level = opt.level || (where === 'boss' ? 10 : 6);
+    for (const id in opt.up || {}) for (let i = 0; i < opt.up[id]; i++) applyUp(UP_BY_ID[id]);
+    run.m.auto = true;
+    for (let i = 0; i < (opt.balls || 3); i++) addTile(unit(run.level));
+    run.target = targetFor(run.level);
+    if (where === 'bonus') { S.bonusPick = opt.table || 0; startBonus(); lvl.bonus.t = T + 1; }
+    else { buildLevel(run.level); run.target = Infinity; if (lvl.boss) { lvl.boss.hpMax = 1e300; lvl.boss.hp = 1e300; } }
+    run.timeLeft = 1e9; run.timeMax = 1e9; run.clockOn = false;
+  }
+  S.screen = 'play';
+  HEAT.lv = {}; HEAT.auto = null; HEAT.on = true;
+  let wait = 0, t = 0, maxGap = 0, lastShot = 0, shots0 = 0;
+  const d0 = run.drains;
+  while (t < T) {
+    wait += 4 * STEP; t += 4 * STEP;
+    if (wait > 0.45 && !soft() && !arena()) { wait = 0; simLaunch(); }
+    for (let k = 0; k < 4; k++) tick(STEP);
+    updateGame(4 * STEP, 4 * STEP);
+    if (where !== 'bonus' && where !== 'arena') { run.timeLeft = 1e9; if (!joy()) { run.feverT = 0; run.fever = 0; } }
+    if (where === 'arena' && lvl.boss) { lvl.boss.hp = lvl.boss.hpMax; AR().c.hp = lvl.boss.hp; run.earned = 0; }
+    if (where === 'joy') run.earned = 0;
+    if (S.screen !== 'play') break;
+  }
+  HEAT.on = false;
+  const A = HEAT.auto || { arr: 0, shots: 0, pass: 0, why: {} };
+  const res = { where, sk: opt.sk ? 'try' : arena() ? 'ARENA_SK' : 'AUTO_SK', level: run.level, name: lvl.name, min: +(t / 60).toFixed(2), arrivals: A.arr, shots: A.shots, pass: A.pass, why: A.why, drains: run.drains - d0, ended: S.screen };
+  S.sim = false; S.fxOn = keep.fx; S.autoSk = null; S.bonusPick = keep.pick;
+  if (where === 'arena') S.prof.arena = keep.arena;
+  return res;
+}
+
 /* ---------- boot ---------- */
 function start(data) {
   cv = $('cv'); ctx = cv.getContext('2d');
@@ -789,7 +831,7 @@ function start(data) {
   if (location.hash === '#dev') {
     window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
-      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
   }
   requestAnimationFrame(frame);
 }
