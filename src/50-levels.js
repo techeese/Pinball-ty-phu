@@ -63,10 +63,47 @@ function needGap(a, b) {
   if (isKick(a) && isKick(b)) return 18;
   return 34;
 }
+/* The timed mode keeps the lower table open. What a card or a later lap adds used to go wherever there was most room,
+   and that was always the open ground between the flippers and the rest of the table: the more a player collected, the
+   fewer of his shots got back up to it (test/heat.cjs: one flipper shot in twenty reached the upper third of a crowded
+   table, against two in five on a plain one). So there, pieces a ball bounces off go into the upper table only, a ball's
+   width from everything else; and when that is full, a new bumper is folded into one that is already standing, which
+   then counts for both. Pieces a ball passes through (spinner, copy gate, cannon) may stand anywhere, as before. */
+const OPEN_Y = 340;
+function openRule() { return !!run && run.mode === 'normal' && !S.noOpen; }
+/* fold one more bumper of this kind into one on the table: a "+" counts one more time, a "×" multiplies by 0.1 more.
+   The weakest takes it, and of equals the one standing highest */
+function stackObj(kind) {
+  let best = null;
+  for (const o of lvl.objs) {
+    if (o.kind !== kind || o.off) continue;
+    if (kind === 'add' ? o.k >= 4 : kind === 'mul' ? o.m >= 1.5 - 1e-9 : true) continue;
+    const key = kind === 'add' ? o.k : o.m;
+    if (!best || key < (kind === 'add' ? best.k : best.m) - 1e-9 || (Math.abs(key - (kind === 'add' ? best.k : best.m)) < 1e-9 && o.y0 < best.y0)) best = o;
+  }
+  if (!best) return null;
+  if (kind === 'add') {
+    best.k++;
+    /* a bigger number is a bigger bumper, where there is room for it to grow */
+    const r = best.k >= 3 ? 26 : best.k >= 2 ? 23 : 19;
+    if (r > best.r && !best.mv) {
+      const i = lvl.objs.indexOf(best);
+      lvl.objs.splice(i, 1);
+      if (slackAt(best.x0, best.y0, r, 'add', 2) >= 0) best.r = r;
+      lvl.objs.splice(i, 0, best);
+    }
+  } else best.m = +(best.m + 0.1).toFixed(2);
+  best.stack = (best.stack || 0) + 1;
+  lvl.stacked = (lvl.stacked || 0) + 1;
+  return best;
+}
 /* room to spare for a piece of this kind at (x, y); below zero means it does not fit.
-   level 0 keeps the lanes above the flippers open, 1 gives those up, 2 only checks what could trap a ball */
-function slackAt(x, y, r, kind, level) {
+   level 0 keeps the lanes above the flippers open, 1 gives those up, 2 only checks what could trap a ball.
+   `open` is the timed mode's rule for added pieces: 2 keeps to the upper table with a ball's width all round, 1 only
+   keeps to the upper table */
+function slackAt(x, y, r, kind, level, open) {
   const wallNeed = isSensor(kind) ? 10 : 34;
+  if (open && y + r > OPEN_Y) return -1;
   let s = Math.min(x - r - WL, WR - x - r, y - r - WT);
   if (y < WT + ARC) {
     if (x < WL + ARC) s = Math.min(s, ARC - Math.hypot(x - WL - ARC, y - WT - ARC) - r);
@@ -78,18 +115,20 @@ function slackAt(x, y, r, kind, level) {
     if (y > 372 && Math.abs(x - FW / 2) < 80) return -1;
   } else if (y + r > (level === 1 ? 462 : 480)) return -1;
   for (const h of lvl.hoops) if (inHoopZone(h, x, y, r)) return -1;
-  for (const o of lvl.objs) s = Math.min(s, distTo(x, y, o) - r - needGap(kind, o.kind));
+  for (const o of lvl.objs) s = Math.min(s, distTo(x, y, o) - r - (open === 2 && !isSensor(o.kind) ? 34 : needGap(kind, o.kind)));
   return s;
 }
-function findSpot(o, rng, level) {
-  const hp = lvl.hoops[0], kind = o.kind;
+function findSpot(o, rng, level, open) {
+  const hp = lvl.hoops[0], kind = o.kind, span = open ? OPEN_Y - 96 - o.r : 360;
   let best = null, bs = -1e9;
   for (let i = 0; i < 260; i++) {
-    const x = 44 + rng() * (FW - 88), y = 96 + rng() * 360;
-    const sl = slackAt(x, y, o.r, kind, level);
+    const x = 44 + rng() * (FW - 88), y = 96 + rng() * span;
+    const sl = slackAt(x, y, o.r, kind, level, open);
     if (sl < 0) continue;
     let s = Math.min(sl, 50);
-    if (kind === 'cannon') s += (y > 280 ? 30 : 0) + Math.min(60, Math.abs(x - hp.bx) * 0.2) + ((x - hp.bx) * hp.dir > 0 ? 40 : -300);
+    /* (a table with a boss has no hoop: its cannon lobs at him, from low down and well to a side) */
+    if (kind === 'cannon' && !hp) s += (y > 300 ? 40 : 0) + Math.min(60, Math.abs(x - FW / 2) * 0.4);
+    else if (kind === 'cannon') s += (y > 280 ? 30 : 0) + Math.min(60, Math.abs(x - hp.bx) * 0.2) + ((x - hp.bx) * hp.dir > 0 ? 40 : -300);
     else if (kind === 'dup') s += (300 - y) * 0.08;
     else if (kind === 'add' || kind === 'mul') s += (320 - y) * 0.05;
     if (s > bs) { bs = s; best = [x, y]; }
@@ -101,7 +140,16 @@ function placeObj(kind, rng, opt) {
   const o = mkObj(kind, 0, 0, opt);
   if (kind === 'bar') o.ang = (rng() < 0.5 ? -1 : 1) * (0.5 + rng() * 0.45);
   else if (kind === 'rotor') o.w = (rng() < 0.5 ? -1 : 1) * 2.6;
-  let spot = findSpot(o, rng, 0) || findSpot(o, rng, 1);
+  let spot = null;
+  if (openRule() && !isSensor(kind)) {
+    /* the timed mode: the upper table or nothing. A bumper that finds no room there is folded into one that is standing;
+       a peg is simply left out; a piggy bank squeezes in closer before it gives up and goes where it used to */
+    spot = findSpot(o, rng, 0, 2);
+    if (!spot && (kind === 'add' || kind === 'mul')) { const host = stackObj(kind); if (host) return host; }
+    if (!spot && kind === 'peg') return null;
+    if (!spot) spot = findSpot(o, rng, 0, 1);
+  }
+  if (!spot) spot = findSpot(o, rng, 0) || findSpot(o, rng, 1);
   for (let tries = 0; !spot && kind !== 'peg' && tries < 4; tries++) {
     let pi = -1;
     for (let i = lvl.objs.length - 1; i >= 0; i--) if (lvl.objs[i].kind === 'peg') { pi = i; break; }
@@ -224,10 +272,16 @@ function joyWallPads(rng) {
 }
 /* the big, awkward pieces go down first while there is still room */
 const EXTRA_ORDER = ['cannon', 'dup', 'spin', 'pig', 'bar', 'mul', 'add'];
+/* what every table starts from, whatever is then put on it */
+function blankLvl(L, name) {
+  return { L, name, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
+}
 function buildLevel(L, crowded) {
+  /* every tenth level of the timed mode is a boss's table */
+  if (run.mode === 'normal' && isBossLevel(L)) { buildBossLevel(L); return; }
   const n = LAYOUTS.length, def = LAYOUTS[(L - 1) % n], cyc = Math.floor((L - 1) / n);
   const rng = mulberry32(L * 7919 + 17);
-  lvl = { L, name: def.name, objs: [], hoops: [], t: 0, t0: 0, netCd: 0, clearTime: 0, pad: [0, 0], padCd: [0, 0], tramp: 0, trampCd: 0, wpads: [], miss: [], maxV: 0, maxTier: 0, lead: 0, leadPay: 0, clutchT: 0, clutchSaid: false, cT: {} };
+  lvl = blankLvl(L, def.name);
   const hw = 66 * run.m.hoopW;
   lvl.hoops.push(mkHoop(def.hoop, hw));
   if (run.m.hoop2) lvl.hoops.push(mkHoop({ side: def.hoop.side === -1 ? 1 : -1, y: 300 }, hw * 0.85));

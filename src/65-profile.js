@@ -34,6 +34,9 @@ const ACH = [
   { id: 'combo80', g: 1, pts: 2, name: 'Không rơi nhịp', desc: 'Đạt combo ×80.' },
   { id: 'rally10', g: 1, pts: 2, name: 'Bóng lì', desc: 'Một quả bóng vào rổ 10 lần trước khi rơi.' },
   { id: 'bigdunk', g: 1, pts: 2, name: 'Một phát ăn ngay', desc: 'Từ màn 5: một cú vào rổ trả ít nhất nửa chỉ tiêu.' },
+  { id: 'boss1', g: 1, pts: 2, name: 'Hạ trùm', desc: 'Hạ ông trùm ở màn 10.' },
+  { id: 'boss3', g: 1, pts: 3, name: 'Ba trùm một lượt', desc: 'Hạ 3 ông trùm trong cùng một lượt chơi.' },
+  { id: 'vault3', g: 1, pts: 2, name: 'Vét sạch két', desc: 'Mở cả 3 rương ở một bàn thưởng.' },
 
   { id: 'j10', g: 2, pts: 1, name: 'Dạo chơi', desc: 'Tới màn 10.' },
   { id: 'j20', g: 2, pts: 2, name: 'Không muốn dừng', desc: 'Tới màn 20.' },

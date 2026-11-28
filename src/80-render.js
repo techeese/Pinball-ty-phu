@@ -217,7 +217,7 @@ function drawObj(c, o, raw) {
       if (o.off) {
         c.globalAlpha = 0.6;
         c.setLineDash([4, 5]); c.strokeStyle = PAPER; c.lineWidth = 2; circ(c, 0, 0, o.r); c.stroke(); c.setLineDash([]);
-        arcProg(c, o.r - 6, 1 - o.cd / 9, '#ffb3cc', 3.5);
+        arcProg(c, o.r - 6, 1 - o.cd / (o.cdMax || 9), '#ffb3cc', 3.5);
         break;
       }
       c.scale(sc, sc);
@@ -265,7 +265,7 @@ function drawObj(c, o, raw) {
       c.strokeStyle = INK; c.lineWidth = 1.6; c.fillStyle = SKIN.norm.f;
       circ(c, -4.5, 2, 5.5); c.fill(); c.stroke(); circ(c, 4.5, -2, 5.5); c.fill(); c.stroke();
       c.globalAlpha = 1;
-      if (!rdy) arcProg(c, o.r + 5, 1 - o.cd / 12, PAPER, 3);
+      if (!rdy) arcProg(c, o.r + 5, 1 - o.cd / (o.cdMax || 12), PAPER, 3);
       break;
     }
     case 'cannon': {
@@ -281,7 +281,7 @@ function drawObj(c, o, raw) {
       circ(c, 0, 0, o.r); c.fillStyle = INK; c.fill(); c.lineWidth = 2.5; c.strokeStyle = PAPER; c.stroke();
       c.fillStyle = o.hold ? SUN : rdy ? CORAL : '#565b85';
       circ(c, 0, 0, o.r - 7 + (o.hold ? Math.sin(S.rt * 34) * 2 : 0)); c.fill();
-      if (!rdy) arcProg(c, o.r + 5, 1 - o.cd / 8, PAPER, 3);
+      if (!rdy) arcProg(c, o.r + 5, 1 - o.cd / (o.cdMax || 8), PAPER, 3);
       break;
     }
     case 'bar': {
@@ -452,6 +452,17 @@ function drawFever(c) {
   }
   c.restore();
 }
+function drawBonusGlow(c) {
+  c.save(); wallPath(c, true); c.clip();
+  c.globalAlpha = 0.34; c.fillStyle = '#7a3fd0'; c.fillRect(0, 0, FW, FH);
+  c.globalAlpha = 0.16; c.fillStyle = SUN;
+  const n = 14, rot = REDUCE ? 0 : S.rt * 0.35;
+  for (let i = 0; i < n; i++) {
+    const a0 = rot + (i * TAU) / n;
+    c.beginPath(); c.moveTo(FW / 2, 300); c.arc(FW / 2, 300, 640, a0, a0 + TAU / n / 2); c.closePath(); c.fill();
+  }
+  c.restore();
+}
 function drawTapZones(c) {
   const a = 0.16 + 0.1 * Math.sin(S.rt * 5);
   c.save();
@@ -466,12 +477,12 @@ function drawTapZones(c) {
 function drawField(c) {
   if (!stCv || stKey !== view.k) buildStatic();
   c.drawImage(stCv, 0, 0, stCv.width, stCv.height, 0, 0, stCv.width / view.k, stCv.height / view.k);
-  if (run.feverT > 0) drawFever(c);
+  if (bonus()) drawBonusGlow(c); else if (run.feverT > 0) drawFever(c);
   if (!S.demo && run.mode === 'normal' && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
   if (arena()) drawArenaSlots(c);
   for (const h of lvl.hoops) drawBoard(c, h);
   for (const o of lvl.objs) drawObj(c, o);
-  if (joy()) drawJoyFloor(c); else if (run.m.net > 0) drawNet(c);
+  if (soft()) drawJoyFloor(c); else if (run.m.net > 0) drawNet(c);
   drawBolts(c);
   drawFlip(c, flips[0]); drawFlip(c, flips[1]);
   for (const b of balls) drawTrail(c, b);
@@ -481,15 +492,17 @@ function drawField(c) {
   const lb = S.demo || S.screen !== 'play' ? null : leadBall(), hot = !!lb && lvl.clutchT > 0;
   if (hot && !lb.launch) drawClutchGlow(c, lb);
   /* Đấu Trùm: a fresh ball is thrown high over the boss and the gear, so it is drawn nearer the eye, with its shadow on the court */
-  const lob = arena();
+  const lob = arena() || bossLv();
   for (const b of balls) {
     if (lob && b.launch) { c.fillStyle = 'rgba(8,10,40,.26)'; c.beginPath(); c.ellipse(b.x + 10, b.y + 20, b.r * 0.95, b.r * 0.55, 0, 0, TAU); c.fill(); }
-    drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4) + (lob && b.launch ? 0.26 : 0), b.launch && !lob ? 0.8 : 1);
+    else if (b.lob) { c.fillStyle = 'rgba(8,10,40,.24)'; c.beginPath(); c.ellipse(b.x + 7, b.y + 15, b.r * 0.95, b.r * 0.6, 0, 0, TAU); c.fill(); }
+    drawBall(c, b.x, b.y, b.r, b.type, fmtS(b.v), b.rot, 1 + 0.3 * b.pop + 0.045 * Math.min(b.tier, 4) + (lob && b.launch ? 0.26 : b.lob ? 0.16 : 0), b.launch && !lob ? 0.8 : 1);
   }
   if (lb && !lb.launch && (hot || balls.length > 1)) drawCrown(c, lb.x, lb.y - lb.r * (1 + 0.045 * Math.min(lb.tier, 4)) - (hot ? 7 : 5), hot ? 1.25 : 1);
   for (const h of lvl.hoops) drawHoopFront(c, h);
   if (hot) for (const h of lvl.hoops) drawHoopCall(c, h);
   if (arena()) drawArenaOver(c);
+  else if (lvl.boss && !S.demo) { drawBossTalk(c, lvl.boss); drawKO(c); }
   if (timed() && run.clockOn && run.timeLeft <= 5 && S.screen === 'play' && !REDUCE) {
     c.save();
     c.globalAlpha = 0.55 * (run.timeLeft - Math.floor(run.timeLeft));
@@ -550,12 +563,25 @@ function drawHUD(c) {
   if (arena()) { drawArenaHUD(c); return; }
   c.fillStyle = INK; c.fillRect(0, 0, LW, HUD_H);
   c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.font = '400 16px ' + FD; c.fillStyle = PAPER;
-  const lv = 'MÀN ' + run.level;
+  c.font = '400 16px ' + FD; c.fillStyle = bonus() ? SUN : PAPER;
+  const lv = bonus() ? 'BÀN THƯỞNG' : 'MÀN ' + run.level;
   c.fillText(lv, 12, 18);
   const lw = c.measureText(lv).width;
   c.font = '800 12px ' + FB;
-  if (joy()) {
+  if (bonus()) {
+    /* its own clock, where the level clock would be */
+    const B = lvl.bonus, tl = Math.max(0, B.t), low = tl <= 5 && !B.done, col = low ? PUNCH : PAPER;
+    c.save();
+    c.translate(Math.max(190, 44 + lw), 18);
+    const cs = 1 + 0.3 * S.clockBump;
+    c.scale(cs, cs);
+    c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round';
+    circ(c, -12, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(-12, -4); c.lineTo(-12, 0); c.lineTo(-9, 2); c.stroke();
+    c.textAlign = 'left'; c.font = '400 18px ' + FD; c.fillStyle = col;
+    c.fillText('' + Math.ceil(tl), 0, 0.5);
+    c.restore();
+  } else if (joy()) {
     /* no clock here: the middle of the bar follows the biggest number on the table instead */
     c.fillStyle = MINT; c.fillText('SẢNG KHOÁI', 20 + lw, 19);
     if (lvl.maxV > 0 && !S.demo) {
@@ -574,7 +600,7 @@ function drawHUD(c) {
     }
   } else if (run.revives > 0) { c.fillStyle = PUNCH; c.fillText('♥ ' + run.revives, 20 + lw, 19); }
 
-  if (!timed() && run.mode === 'normal' && !S.demo) {
+  if (!timed() && !bonus() && run.mode === 'normal' && !S.demo) {
     c.font = '800 12px ' + FB; c.fillStyle = MINT; c.textAlign = 'center';
     c.fillText('MÀN TẬP · KHÔNG TÍNH GIỜ', 206, 19);
     c.textAlign = 'left';
@@ -612,6 +638,9 @@ function drawHUD(c) {
   if (Sfx.isMuted()) { c.strokeStyle = PUNCH; c.beginPath(); c.moveTo(x + 4, y - 4); c.lineTo(x + 9, y + 4); c.moveTo(x + 9, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); }
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
+  /* a bonus table shows its vault here, a boss level the boss's health */
+  if (bonus()) { drawVault(c); return; }
+  if (lvl.boss) { drawHpBar(c, lvl.boss, ''); drawFeverLine(c); return; }
   /* progress to the level target */
   const px = 12, py = 31, pw = LW - 24, ph = 15;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
@@ -643,11 +672,54 @@ function drawHUD(c) {
   /* the crown of the ball to watch sits on the bar where that ball would take it */
   if (lb && fp > f + 0.004) drawCrown(c, clamp(px + pw * fp, px + 9, px + pw - 9), py + 2.5, 0.92 + 0.22 * beat);
 
-  /* fever charge */
-  const fy = 50, fh = 4.5;
+  drawFeverLine(c);
+}
+/* fever charge */
+function drawFeverLine(c) {
+  const px = 12, pw = LW - 24, fy = 50, fh = 4.5;
   rr(c, px, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
   const fev = run.feverT > 0, ff = fev ? run.feverT / run.m.feverDur : run.fever / run.feverNeed;
   if (ff > 0.01) { rr(c, px, fy, pw * clamp(ff, 0, 1), fh, 2.2); c.fillStyle = fev && Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+}
+/* a small treasure chest: shut and dim, or open with its lid back */
+function drawChest(c, x, y, s, open, pop) {
+  c.save(); c.translate(x, y); c.scale(s * (1 + 0.5 * pop), s * (1 + 0.5 * pop));
+  c.lineJoin = 'round'; c.lineWidth = 1.6; c.strokeStyle = INK;
+  rr(c, -8, -2, 16, 9, 2); c.fillStyle = open ? '#c9772e' : '#6f6a8f'; c.fill(); c.stroke();
+  if (open) {
+    c.fillStyle = SUN; c.beginPath(); c.moveTo(-6, -2); c.lineTo(-4, -6); c.lineTo(0, -3.5); c.lineTo(4, -7); c.lineTo(6, -2); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.translate(-8, -2); c.rotate(-0.9); rr(c, 0, -5, 16, 5, 2); c.fillStyle = '#e39a47'; c.fill(); c.stroke(); c.restore();
+  } else { rr(c, -8, -7, 16, 6, 3); c.fillStyle = '#8a86a8'; c.fill(); c.stroke(); }
+  c.fillStyle = open ? PAPER : '#c8c5dc'; c.fillRect(-1.5, 0, 3, 3.5);
+  c.restore();
+}
+/* the vault of a bonus table: it fills towards three chests, and each one opens as the gold reaches it */
+function drawVault(c) {
+  const B = lvl.bonus, bump = REDUCE ? 0 : B.bump, px = 12, py = 31 - bump * 0.8, pw = LW - 24, ph = 15 + bump * 1.6;
+  rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
+  /* solid gold is what has been banked; the paler stretch after it is what the balls on the table will add when they pay */
+  B.shown = (B.shown || 0) + (bonusFrac() - (B.shown || 0)) * 0.2;
+  B.shownIn = (B.shownIn || 0) + (bonusFrac(true) - (B.shownIn || 0)) * 0.2;
+  const f = clamp(B.shown, 0, 1), fi = clamp(B.shownIn, 0, f);
+  c.save(); rr(c, px, py, pw, ph, 7.5); c.clip();
+  if (f > 0.004) {
+    c.fillStyle = 'rgba(255,201,40,.5)'; c.fillRect(px, py, pw * f, ph);
+    c.fillStyle = SUN; c.fillRect(px, py, pw * fi, ph);
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(px, py + 2, pw * f, 3);
+  }
+  c.restore();
+  rr(c, px, py, pw, ph, 7.5); c.lineWidth = 2; c.strokeStyle = PAPER; c.stroke();
+  txt(c, 'KÉT $' + fmt(B.score + bonusUp()), px + pw * 0.15, py + ph / 2, 11.5, PAPER, INK, 3.2);
+  for (let i = 0; i < B.marks.length; i++) {
+    const x = px + pw * CHEST_AT[i], got = i < B.got;
+    c.fillStyle = got ? 'rgba(16,21,74,.5)' : 'rgba(255,248,234,.5)'; c.fillRect(x - 1, py + 2, 2, ph - 4);
+    drawChest(c, x, py + ph / 2 - 1, 1.15, got, REDUCE ? 0 : B.open[i]);
+  }
+  /* what the chests are, under the bar */
+  c.font = '800 9px ' + FB; c.textBaseline = 'middle'; c.textAlign = 'center';
+  const names = ['TIỀN', '+1 BÓNG', 'KHAY ×2'];
+  for (let i = 0; i < B.marks.length; i++) { c.fillStyle = i < B.got ? SUN : 'rgba(255,248,234,.6)'; c.fillText(names[i], px + pw * CHEST_AT[i], 53); }
+  c.textAlign = 'left';
 }
 
 function trayGeom() {
@@ -686,10 +758,10 @@ function drawTray(c) {
     } else if (t.st === 'play') {
       /* a number that is out on the table: its slot follows the ball and shows what it is worth right now.
          Joy rings it in its heat colour; otherwise a dashed ring says "this one is up" */
-      const ob = ballOf(t), tr = ob && joy() ? Math.min(ob.tier, 6) : 0;
+      const ob = ballOf(t), tr = ob && soft() ? Math.min(ob.tier, 6) : 0;
       if (tr) { c.lineWidth = 3; c.strokeStyle = TIER_COL[tr]; circ(c, cx, cy, br + 1.5); c.stroke(); }
-      else if (!joy()) { c.setLineDash([3, 4]); c.lineWidth = 2; c.strokeStyle = SKIN[t.type].f; circ(c, cx, cy, br + 1); c.stroke(); c.setLineDash([]); }
-      if (ob || joy()) drawBall(c, cx, cy, br - (joy() ? 2 : 4), t.type, fmtS(ob ? ob.v : t.v), 0.35, sc + (ob ? 0.12 * ob.pop : 0));
+      else if (!soft()) { c.setLineDash([3, 4]); c.lineWidth = 2; c.strokeStyle = SKIN[t.type].f; circ(c, cx, cy, br + 1); c.stroke(); c.setLineDash([]); }
+      if (ob || soft()) drawBall(c, cx, cy, br - (soft() ? 2 : 4), t.type, fmtS(ob ? ob.v : t.v), 0.35, sc + (ob ? 0.12 * ob.pop : 0));
       if (ob && ob.id === lvl.lead && S.screen === 'play' && (lvl.clutchT > 0 || balls.length > 1)) drawCrown(c, cx, cy - br + 1, 0.82);
     } else {
       drawBall(c, cx, cy, br, t.type, fmtS(t.v), 0.35, sc, 0.3);
@@ -699,10 +771,18 @@ function drawTray(c) {
   drawBuy(c, g, d, dt);
 }
 function drawBuy(c, g, d, dt) {
-  const b = g.buy, mode = buyMode(), cost = buyCost(), can = mode > 0 && run.money >= cost;
+  const b = g.buy, mode = buyMode(), cost = buyCost(), can = mode > 0 && run.money >= cost && !bonus();
   const sx = S.buyShake > 0 ? Math.sin(S.buyShake * 40) * 4 * S.buyShake : 0;
   c.save();
   c.translate(b.x + sx, b.y);
+  if (bonus()) {
+    /* nothing is bought or sold on a bonus table: the button says what the table is for */
+    c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, 0, 4, b.w, b.h, 14); c.fill();
+    rr(c, 0, 0, b.w, b.h, 14); c.fillStyle = '#3a2f86'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = SUN; c.stroke();
+    txt(c, 'KÉT', b.w / 2, 20, 16, SUN, null, 0, FD, 400);
+    txt(c, lvl.bonus.got + '/' + lvl.bonus.marks.length + ' rương', b.w / 2, 44, 12.5, PAPER);
+    c.restore(); return;
+  }
   if (d && dt && dt.st !== 'play') {
     c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, 0, 4, b.w, b.h, 14); c.fill();
     rr(c, 0, 0, b.w, b.h, 14); c.fillStyle = PUNCH; c.fill(); c.lineWidth = 2.5; c.strokeStyle = PAPER; c.stroke();
@@ -764,7 +844,7 @@ function drawBanner(c) {
   c.save();
   c.globalAlpha = Math.min(1, tin * 2) * (1 - tout);
   /* in Đấu Trùm the boss stands in the middle of the court: the banner goes above his head */
-  c.translate(LW / 2, HUD_H + (arena() ? 82 : 232)); c.rotate(-0.05); c.scale(sc, sc);
+  c.translate(LW / 2, HUD_H + (arena() || bossLv() ? 82 : 232)); c.rotate(-0.05); c.scale(sc, sc);
   txt(c, b.a, 3, 5, size, PUNCH, PUNCH, 9, FD, 400);
   txt(c, b.a, 0, 0, size, PAPER, INK, 9, FD, 400);
   if (b.b) {
@@ -796,7 +876,7 @@ function drawHint(c) {
   const two = lines.length > 1, w = Math.min(LW - 10, tw + 30), hh = two ? 46 : 29;
   /* top lines sit clear of the toast that may be showing under the score bar */
   /* in Đấu Trùm the boss stands where a top line would go: there it sits above his head */
-  const y = HUD_H + (h.top ? (arena() ? (two ? 42 : 34) : two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
+  const y = HUD_H + (h.top ? (arena() || bossLv() ? (two ? 42 : 34) : two ? 110 : 102) : FH - (S.coach ? 33 : 24) - (two ? 9 : 0)) + (REDUCE ? 0 : Math.sin(S.rt * 4) * 2);
   c.fillStyle = 'rgba(0,0,0,.35)'; rr(c, LW / 2 - w / 2, y - hh / 2 + 3.5, w, hh, 14.5); c.fill();
   rr(c, LW / 2 - w / 2, y - hh / 2 - 0.5, w, hh, 14.5); c.fillStyle = PAPER; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
   if (two) { txt(c, lines[0], LW / 2, y - 9, 14, INK); txt(c, lines[1], LW / 2, y + 8, 14, INK); }
@@ -860,7 +940,7 @@ function render() {
   drawTray(c);
   c.save();
   c.translate(S.shx, HUD_H + S.shy);
-  drawParticles(c); drawPopups(c); if (arena()) drawStreak(c); else drawCombo(c);
+  drawParticles(c); drawPopups(c); if (arena() || bossLv()) drawStreak(c); else drawCombo(c);
   c.restore();
   drawPend(c); drawFly(c); drawCoach(c); drawDrag(c); drawBanner(c); drawHint(c);
   if (S.flash > 0) { c.globalAlpha = S.flash; c.fillStyle = S.flashCol; c.fillRect(0, HUD_H, LW, FH); c.globalAlpha = 1; }
@@ -883,7 +963,7 @@ function drawIcon(c, ic) {
     rr(c, x - w / 2, y - 8, w, 16, 8); c.fillStyle = SUN; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
     txt(c, label, x, y, 10, INK, null, 0, FD, 400);
   };
-  if (k === 'ball') drawBall(c, 0, 0, 21, ic[1], '', 0.5, 1);
+  if (k === 'ball') { drawBall(c, ic[2] ? -3 : 0, ic[2] ? 3 : 0, ic[2] ? 18 : 21, ic[1], '', 0.5, 1); if (ic[2]) badge(10, -16, ic[2]); }
   else if (k === 'num') drawBall(c, 0, 0, 23, ic[1], ic[2], 0.35, 1);
   else if (k === 'buybtn') {
     c.fillStyle = PUNCH; rr(c, -26, -15, 52, 36, 10); c.fill();

@@ -121,7 +121,16 @@ function drawArenaHUD(c) {
   if (Sfx.isMuted()) { c.strokeStyle = PUNCH; c.beginPath(); c.moveTo(x + 4, y - 4); c.lineTo(x + 9, y + 4); c.moveTo(x + 9, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); }
   else { c.beginPath(); c.arc(x + 2, y, 5, -0.9, 0.9); c.stroke(); }
 
-  /* the boss's health: it empties from the right; the pale end is what the ball to watch would take off now */
+  drawHpBar(c, o, cd.name);
+  /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
+  const pw = LW - 24, fy = 50, fh = 4.5, fx0 = 12;
+  rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
+  if (run.feverT > 0) { rr(c, fx0, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
+  else if (run.fever > 0.5) { rr(c, fx0, fy, pw * clamp(run.fever / run.feverNeed, 0, 1), fh, 2.2); c.fillStyle = CORAL; c.fill(); }
+}
+/* a boss's health: it empties from the right; the pale end is what the ball to watch would take off now. `idle` is what
+   the bar says while no boss is standing */
+function drawHpBar(c, o, idle) {
   const bump = REDUCE ? 0 : S.hpBump, px = 12 + (bump > 0.3 ? Math.sin(S.rt * 70) * 2 * bump : 0), py = 31 - bump * 1.2, pw = LW - 24, ph = 15 + bump * 2.4;
   rr(c, px, py, pw, ph, 7.5); c.fillStyle = '#232b78'; c.fill();
   const gone = clamp(S.progShown, 0, 1), left = 1 - gone, next = clamp(S.prevShown, gone, 1) - gone;
@@ -138,13 +147,8 @@ function drawArenaHUD(c) {
   c.restore();
   const beat = hot && !REDUCE ? 0.5 + 0.5 * Math.sin(S.rt * 10) : 0;
   rr(c, px, py, pw, ph, 7.5); c.lineWidth = hot ? 2.5 + beat : 2; c.strokeStyle = hot && beat > 0.5 ? SUN : PAPER; c.stroke();
-  const label = !o ? cd.name : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
+  const label = !o ? idle : hot ? 'MỘT CÚ NỮA LÀ HẠ' : o.def.name + ' · ' + fmt(Math.max(0, o.hp)) + ' / ' + fmt(o.hpMax);
   txt(c, label, LW / 2, py + ph / 2, 11.5, PAPER, INK, 3.2);
-  /* the fire line under it: hits fill it, a full line is BỐC LỬA, which then burns down */
-  const fy = 50, fh = 4.5, fx0 = 12;
-  rr(c, fx0, fy, pw, fh, 2.2); c.fillStyle = '#232b78'; c.fill();
-  if (run.feverT > 0) { rr(c, fx0, fy, pw * clamp(run.feverT / run.m.feverDur, 0, 1), fh, 2.2); c.fillStyle = Math.sin(S.rt * 20) > 0 ? SUN : PUNCH; c.fill(); }
-  else if (run.fever > 0.5) { rr(c, fx0, fy, pw * clamp(run.fever / run.feverNeed, 0, 1), fh, 2.2); c.fillStyle = CORAL; c.fill(); }
 }
 
 /* the slots: empty ones are a dashed ring; while a piece is carried, every place it can go lights up */
@@ -400,7 +404,7 @@ function drawStreak(c) {
 /* a boss has just gone down: the stamp lands on the spot where he stood */
 function drawKO(c) {
   if (!(lvl.ko > 0) || S.demo) return;
-  const u = 1 - lvl.ko / 1.5, at = courtDef().boss || BOSS_AT;
+  const u = 1 - lvl.ko / 1.5, at = arena() ? courtDef().boss || BOSS_AT : BOSS_AT;
   const sc = REDUCE ? 1 : 1 + 2.4 * Math.max(0, 1 - u / 0.13), a = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : Math.min(1, u / 0.05);
   c.save();
   c.globalAlpha = a;

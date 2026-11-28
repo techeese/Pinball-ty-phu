@@ -8,6 +8,7 @@ function plainTile() {
   return best;
 }
 function imbue(type) { const t = plainTile(); if (t) { t.type = type; t.pop = 1; } }
+function hasBall(type) { return run.tiles.some((t) => t && t.type === type); }
 const ballUp = (type, what) => ({
   id: type, rar: 1, name: BALL_NAME[type], ic: ['ball', type],
   desc: 'Số thường lớn nhất trong khay hoá ' + BALL_NAME[type] + '. ' + what,
@@ -23,8 +24,8 @@ const UPS = [
   ballUp('twin', 'Mỗi lần thả tách thành 2 quả.'),
   ballUp('mag', 'Bay gần rổ sẽ bị hút vào.'),
 
-  { id: 'xadd', rar: 0, max: 3, name: 'Thêm bumper cộng', desc: 'Từ màn sau, mỗi màn có thêm 1 bumper cộng.', ic: ['obj', 'add'], apply: () => run.m.extra.push('add') },
-  { id: 'xmul', rar: 1, max: 2, name: 'Thêm bumper nhân', desc: 'Từ màn sau, mỗi màn có thêm 1 bumper nhân.', ic: ['obj', 'mul'], apply: () => run.m.extra.push('mul') },
+  { id: 'xadd', rar: 0, max: 3, name: 'Thêm bumper cộng', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper cộng.' : 'Từ màn sau, mỗi màn có thêm 1 bumper cộng ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'add'], apply: () => run.m.extra.push('add') },
+  { id: 'xmul', rar: 1, max: 2, name: 'Thêm bumper nhân', desc: () => (joy() ? 'Từ màn sau, mỗi màn có thêm 1 bumper nhân.' : 'Từ màn sau, mỗi màn có thêm 1 bumper nhân ở nửa trên bàn. Hết chỗ thì nó gộp vào một bumper có sẵn.'), ic: ['obj', 'mul'], apply: () => run.m.extra.push('mul') },
   { id: 'spin', rar: 1, max: 1, name: 'Chong chóng', desc: 'Bóng lướt qua làm nó quay tít, mỗi nửa vòng cộng thêm vào bóng.', ic: ['obj', 'spin'], apply: () => run.m.extra.push('spin') },
   { id: 'dup', rar: 2, max: 1, name: 'Cổng nhân bản', desc: 'Bóng đi qua sẽ tách thêm 1 quả y hệt. Hồi 12 giây.', ic: ['obj', 'dup'], apply: () => run.m.extra.push('dup') },
   { id: 'pig', rar: 1, max: 2, name: 'Heo đất', desc: 'Đập 4 lần thì vỡ, trả ngay 3 lần số trên bóng.', ic: ['obj', 'pig'], apply: () => run.m.extra.push('pig') },
@@ -52,7 +53,14 @@ const UPS = [
   { id: 'comboAdd', rar: 1, max: 3, name: 'Combo bốc lửa', desc: () => (joy() ? 'Combo cao làm mọi cú chạm cộng nhiều hơn, mỗi thẻ thêm khoảng 15 đến 25%.' : 'Mỗi nấc combo làm bumper cộng mạnh thêm 4%.'), ic: ['tok', SUN, 'COMBO'], apply: () => { run.m.comboAdd += 0.04; } },
   { id: 'lowG', rar: 1, max: 1, name: 'Trọng lực mặt trăng', desc: 'Bóng rơi chậm hơn 20%, dễ canh gạt hơn.', ic: ['moon'], ok: () => !joy(), apply: () => { run.m.lowG = true; } },
   { id: 'bonus', rar: 0, max: 2, name: 'Thưởng giờ', desc: 'Qua màn, tiền thưởng cho số giây còn dư tăng gấp đôi.', ic: ['tok', '#9db0ff', 'GIỜ ×2'], ok: () => !joy(), apply: () => { run.m.bonus *= 2; } },
-  { id: 'zapUp', rar: 1, max: 2, name: 'Sét lan', desc: 'Bóng Sét giật thêm 1 bumper nữa mỗi cú chạm.', ic: ['tok', '#35e0ff', '+1'], ok: () => run.tiles.some((t) => t && t.type === 'zap'), apply: () => { run.m.zap++; } },
+  /* every special ball has a card of its own that makes it more of what it is; it is only dealt to a tray that holds one */
+  { id: 'zapUp', rar: 1, max: 2, name: 'Sét lan', desc: 'Bóng Sét giật thêm 1 bumper nữa mỗi cú chạm.', ic: ['ball', 'zap', '+1'], ok: () => hasBall('zap'), apply: () => { run.m.zap++; } },
+  { id: 'fireUp', rar: 1, max: 2, name: 'Lửa lớn', desc: () => 'Bóng Lửa tính bumper cộng và chốt ' + (run.m.fire + 2) + ' lần thay vì ' + (run.m.fire + 1) + '.', ic: ['ball', 'fire', '+1'], ok: () => hasBall('fire'), apply: () => { run.m.fire++; } },
+  { id: 'goldUp', rar: 1, max: 2, name: 'Vàng ròng', desc: () => 'Bóng Vàng vào rổ nhận gấp ' + (run.m.gold + 1) + ' thay vì gấp ' + run.m.gold + '.', ic: ['ball', 'gold', '×' + 3], ok: () => hasBall('gold'), apply: () => { run.m.gold++; } },
+  { id: 'ghostUp', rar: 1, max: 2, name: 'Ma lì', desc: () => 'Bóng Ma hồi sinh ' + (run.m.ghost + 1) + ' lần mỗi lượt thả thay vì ' + run.m.ghost + '.', ic: ['ball', 'ghost', '+1'], ok: () => hasBall('ghost') && !joy(), apply: () => { run.m.ghost++; } },
+  { id: 'bombUp', rar: 1, max: 2, name: 'Ngòi ngắn', desc: () => 'Bóng Bom cứ ' + (run.m.bombN > 4 ? 4 : 3) + ' cú chạm là nổ, thay vì ' + run.m.bombN + '.', ic: ['ball', 'bomb', '+'], ok: () => hasBall('bomb'), apply: () => { run.m.bombN = run.m.bombN > 4 ? 4 : 3; } },
+  { id: 'twinUp', rar: 1, max: 2, name: 'Thêm anh em', desc: () => 'Bóng Đôi mỗi lần thả tách thành ' + (run.m.twin + 2) + ' quả thay vì ' + (run.m.twin + 1) + '.', ic: ['ball', 'twin', '+1'], ok: () => hasBall('twin'), apply: () => { run.m.twin++; } },
+  { id: 'magUp', rar: 1, max: 2, name: 'Nam châm mạnh', desc: 'Bóng Nam Châm bị hút về rổ mạnh hơn và từ xa hơn 50%.', ic: ['ball', 'mag', '+'], ok: () => hasBall('mag'), apply: () => { run.m.mag = +(run.m.mag * 1.5).toFixed(3); } },
   { id: 'auto', rar: 3, max: 1, name: 'Tay gạt tự động', desc: 'Tay gạt tự đánh khi bóng tới. Bạn vẫn gạt tay được.', ic: ['flip'], ok: () => !joy(), apply: () => { run.m.auto = true; } },
 
   /* only in joy mode, where a wilder table cannot cost you a ball */
@@ -62,14 +70,21 @@ const UPS = [
 const UP_BY_ID = {};
 for (const u of UPS) UP_BY_ID[u.id] = u;
 
-function rollOffer(n) {
-  const pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
+/* `rare` is the pick after a boss: nothing common in it, and the two best kinds come up far more often */
+const RAR_W_BOSS = [0, 6, 5, 3];
+function rollOffer(n, rare) {
+  let pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
+  let W = RAR_W;
+  if (rare) {
+    const good = pool.filter((u) => u.rar >= 1);
+    if (good.length >= n) { pool = good; W = RAR_W_BOSS; }
+  }
   const out = [];
   while (out.length < n && pool.length) {
     let tot = 0;
-    for (const u of pool) tot += RAR_W[u.rar];
+    for (const u of pool) tot += W[u.rar];
     let r = Math.random() * tot, k = 0;
-    for (; k < pool.length - 1; k++) { r -= RAR_W[pool[k].rar]; if (r <= 0) break; }
+    for (; k < pool.length - 1; k++) { r -= W[pool[k].rar]; if (r <= 0) break; }
     out.push(pool.splice(k, 1)[0]);
   }
   return out;

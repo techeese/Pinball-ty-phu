@@ -18,7 +18,9 @@ function mkObj(kind, x, y, opt) {
   return o;
 }
 function labelObj(o) {
-  if (o.kind === 'add') o.label = '+' + fmtS(Math.ceil(o.k * addBase() - 1e-9));
+  /* on a bonus table a "+" is a share of the ball, so that is what it says */
+  if (o.kind === 'add' && bonus()) o.label = '+' + Math.round(100 * BON.pct * Math.sqrt(o.k)) + '%';
+  else if (o.kind === 'add') o.label = '+' + fmtS(Math.ceil(o.k * addBase() - 1e-9));
   else if (o.kind === 'mul') o.label = '×' + trimNum(o.m + run.m.mulBonus);
 }
 const OBJ_COL = { add: SUN, mul: MINT, peg: PAPER, pig: '#ffb3cc', bar: CORAL, rotor: PAPER };
@@ -67,9 +69,10 @@ function hitCapsule(b, o, x1, y1, x2, y2, w) {
 /* a real, physical touch: the object pays out, then the ball's own power (fire, lightning, bomb) piles on */
 function hitObject(o, b, nx, ny, px, py) {
   b.hits++; run.hitN++;
+  if (HEAT.on) { const r = heatRec(); if (o.y < 250) r.hitHi++; else r.hitLo++; if (b.shot && !b.shot.first) { b.shot.first = o.y; b.shot.kind = o.kind; } }
   const cx = px !== undefined ? px : o.x + nx * o.r, cy = px !== undefined ? py : o.y + ny * o.r;
   triggerObj(o, b, true);
-  if (b.type === 'fire' && (o.kind === 'add' || o.kind === 'peg')) { triggerObj(o, b, false); spark(cx, cy, '#ff3b30', 6, 240, 0.35); }
+  if (b.type === 'fire' && (o.kind === 'add' || o.kind === 'peg')) { for (let i = 0; i < run.m.fire; i++) triggerObj(o, b, false); spark(cx, cy, '#ff3b30', 6, 240, 0.35); }
   if (b.type === 'zap') zapChain(o, b);
   if (b.type === 'bomb' && ++b.bombN >= run.m.bombN) { b.bombN = 0; explode(b); }
   spark(cx, cy, OBJ_COL[o.kind] || PAPER, o.kind === 'peg' ? 4 : 8, 260, 0.4);
@@ -78,14 +81,15 @@ function hitObject(o, b, nx, ny, px, py) {
 }
 function triggerObj(o, b, primary) {
   o.pulse = 1; o.flash = 1;
-  if (o.kind === 'boss') { bossTouch(o, b); return; }
+  /* (a boss touched from afar, by lightning or a bomb, takes a blow; he only holds a ball that really ran into him) */
+  if (o.kind === 'boss') { if (primary || arena()) bossTouch(o, b); else bossZap(o, b); return; }
   if (o.gear) { gearHit(o, b, primary); return; }
   switch (o.kind) {
     case 'add': gainAdd(b, o.k * addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('hit'); break;
     case 'peg': gainAdd(b, Math.max(1, addBase() * 0.34), o.x, o.y - 14, 1); comboHit(1); bounceSfx('peg'); break;
     case 'mul':
       /* joy: a crowded table must not mean fewer multiplications each, so the rest gets shorter as balls are added */
-      if (o.cd <= 0) { gainMul(b, o.m + run.m.mulBonus, o.x, o.y - o.r - 6); o.cd = o.cdMax = joy() ? (MUL_CD * 3) / Math.max(3, balls.length) : MUL_CD; comboHit(2); Sfx.mul(); }
+      if (o.cd <= 0) { gainMul(b, o.m + run.m.mulBonus, o.x, o.y - o.r - 6); o.cd = o.cdMax = joy() ? (MUL_CD * 3) / Math.max(3, balls.length) : bonus() ? bonCd(BON.mulCd) : MUL_CD; comboHit(2); Sfx.mul(); }
       else if (primary) Sfx.thud();
       break;
     case 'pig': pigHit(o, b); break;
@@ -98,7 +102,7 @@ function pigHit(o, b) {
   gainAdd(b, addBase(), o.x, o.y - o.r - 6); comboHit(1); bounceSfx('pig');
   spark(o.x, o.y, SUN, 5, 240, 0.4);
   if (o.hp <= 0) {
-    o.off = true; o.cd = 9;
+    o.off = true; o.cd = o.cdMax = bonus() ? bonCd(BON.pigCd) : 9;
     const pay = Math.floor(b.v * 3 * feverK());
     popup(o.x, o.y - 24, 'HEO VỠ +$' + fmt(pay), SUN, 18, 1.25, 1);
     spark(o.x, o.y, '#ffb3cc', 16, 380, 0.7); spark(o.x, o.y, SUN, 14, 420, 0.7);
@@ -145,10 +149,10 @@ function sensorTouch(o, b) {
     o.w = (b.vy < 0 ? -1 : 1) * clamp(Math.hypot(b.vx, b.vy) * 0.04, 8, 44);
     o.last = b; o.pulse = 1;
   } else if (o.kind === 'dup') {
-    if (o.cd <= 0 && balls.length < MAXB && S.screen === 'play') dupBall(o, b);
+    if (o.cd <= 0 && balls.length < ballCap() && S.screen === 'play' && !(bonus() && lvl.bonus.done)) dupBall(o, b);
   } else if (o.kind === 'cannon') {
     if (o.cd <= 0 && !o.hold && b.flight <= 0 && S.screen === 'play') {
-      o.hold = b; b.held = o; o.holdT = 0.55; b.vx = 0; b.vy = 0;
+      o.hold = b; b.held = o; o.holdT = 0.55; b.vx = 0; b.vy = 0; b.lob = 0;
       Sfx.charge();
     }
   } else if (o.kind === 'portal') {
@@ -168,16 +172,16 @@ function dupBall(o, b) {
   c.x = b.x; c.y = b.y; c.vx = -b.vx * 0.85 + rnd(-70, 70); c.vy = b.vy * 0.85 - 90;
   c.launch = false; c.noFlip = false; c.saveT = 0; c.ghost = false; c.base = b.base; c.tier = b.tier;
   /* where balls never fall, a copy would stay for ever: it bursts into cash after a while instead */
-  if (joy()) c.life = 12;
+  if (soft()) c.life = bonus() ? BON.cloneT : 12;
   balls.push(c);
-  o.cd = 12; o.pulse = 1;
+  o.cd = o.cdMax = bonus() ? bonCd(BON.dupCd) : 12; o.pulse = 1;
   popup(o.x, o.y - 32, 'NHÂN BẢN', PAPER, 15, 0.9);
   ring(o.x, o.y, 10, 56, 0.35, PAPER, 4); Sfx.gate();
 }
 /* the cannon picks a lob that comes down into the first hoop; the ball ignores bumpers while it flies */
 function cannonFire(o) {
   const b = o.hold;
-  o.hold = null; b.held = null; o.cd = 8; o.pulse = 1;
+  o.hold = null; b.held = null; o.cd = o.cdMax = bonus() ? 2.5 : 8; o.pulse = 1;
   const hp = lvl.hoops[0], g = gravity(), B = lvl.boss;
   let dx, dy;
   if (B) {
@@ -299,21 +303,26 @@ function popClone(b) {
 function clash(a, c, x, y) {
   a.clashCd = 0.4; c.clashCd = 0.4;
   const k = comboK() * feverK();
-  const amt = Math.ceil((addBase() * k + Math.max(a.v, c.v) * ECON.jClash * Math.sqrt(k)) * run.m.clash - 1e-9);
+  const amt = bonus() ? Math.ceil(Math.max(a.v, c.v) * BON.clash - 1e-9) : Math.ceil((addBase() * k + Math.max(a.v, c.v) * ECON.jClash * Math.sqrt(k)) * run.m.clash - 1e-9);
   a.v += amt; c.v += amt; a.pop = 1; c.pop = 1;
   popup(x, y - 16, '+' + fmt(amt), PAPER, 12, 0.7);
   comboHit(1); a.hits++; c.hits++; run.hitN++; run.clashN = (run.clashN || 0) + 1;
   spark(x, y, PAPER, 6, 260, 0.35); bounceSfx('clash');
 }
 function magnetPull(b, h) {
-  const hs = lvl.hoops;
+  const hs = lvl.hoops, B = lvl.boss;
+  /* a table with a boss has no hoop: the magnet ball is drawn to him instead */
+  if (B && !B.off && !arena()) {
+    const dx = B.x - b.x, dy = B.y - b.y, d = Math.hypot(dx, dy), far = d - B.r, R = 190 * run.m.mag;
+    if (far < R && d > 4) { const a = 1500 * run.m.mag * (1 - Math.max(0, far) / R); b.vx += ((a * dx) / d) * h; b.vy += ((a * dy) / d) * h * 0.45; }
+  }
   for (let i = 0; i < hs.length; i++) {
     const hp = hs[i];
     /* only from the open side of a hoop: a ball behind a free-standing backboard would just stick to it */
     if (b.y > hp.y + 6 || (b.x - hp.bx) * hp.dir < 0) continue;
-    const dx = hp.bx + hp.dir * hp.w * 0.5 - b.x, dy = hp.y - 30 - b.y, d = Math.hypot(dx, dy);
-    if (d > 190 || d < 4) continue;
-    const a = 1500 * (1 - d / 190);
+    const dx = hp.bx + hp.dir * hp.w * 0.5 - b.x, dy = hp.y - 30 - b.y, d = Math.hypot(dx, dy), R = 190 * run.m.mag;
+    if (d > R || d < 4) continue;
+    const a = 1500 * run.m.mag * (1 - d / R);
     b.vx += ((a * dx) / d) * h; b.vy += ((a * dy) / d) * h * 0.45;
   }
 }
@@ -365,7 +374,11 @@ function updateObjs(h) {
         if (ht !== o.ht) {
           o.ht = ht; o.flash = 1;
           const b = o.last;
-          if (b && !b.dead) { gainAdd(b, Math.max(1, addBase() * 0.5), o.x, o.y - 26, 1); comboHit(1); Sfx.spin(); }
+          if (bonus()) {
+            let any = false;
+            for (const q of balls) { const t0 = o.seen.get(q.id); if (q.dead || t0 === undefined || lvl.t - t0 > 1.2) continue; gainAdd(q, addBase() * 0.5, o.x, o.y - 26, 1, q !== b); any = true; }
+            if (any) { comboHit(1); Sfx.spin(); }
+          } else if (b && !b.dead) { gainAdd(b, Math.max(1, addBase() * 0.5), o.x, o.y - 26, 1); comboHit(1); Sfx.spin(); }
         }
       }
     } else if (o.kind === 'cannon' && o.hold) {

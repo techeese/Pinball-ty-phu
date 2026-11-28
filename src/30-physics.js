@@ -93,7 +93,12 @@ function hitFlip(b, f) {
   nx /= d; ny /= d;
   const rx = cx - f.px, ry = cy - f.py;
   const imp = resolve(b, nx, ny, rr - d, 0.12, f.w * f.side * -ry, f.w * f.side * rx, 0.004);
-  if (imp > 320 && f.w < 0) { spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25); if (arena() && run.m.auto) aimAtBoss(b); }
+  if (imp > 320 && f.w < 0) {
+    spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
+    if ((arena() || bossLv()) && run.m.auto && !S.bot) aimAtBoss(b);
+    if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; }
+    if (b.vy < -LOB.v && lobOn()) lobStart(b);
+  }
 }
 /* Đấu Trùm with the flippers on automatic: the ball leaves the flipper towards the boss, the way a player who aims would
    send it, instead of wherever the flipper happened to throw it */
@@ -136,15 +141,60 @@ function collideBalls(a, c) {
   if (vn < 0) {
     const j = (-1.9 * vn) / 2;
     a.vx -= j * nx; a.vy -= j * ny; c.vx += j * nx; c.vy += j * ny;
-    if (vn < -140 && a.clashCd <= 0 && c.clashCd <= 0 && joy()) clash(a, c, a.x + nx * a.r, a.y + ny * a.r);
+    if (vn < -140 && a.clashCd <= 0 && c.clashCd <= 0 && soft()) clash(a, c, a.x + nx * a.r, a.y + ny * a.r);
   }
 }
 
+/* ---------- test aid: where the balls spend their time, and how high a flipper shot gets ----------
+   Off unless a test switches it on. One record per level: seconds of ball time in cells of HEAT.cell, and for every
+   real flipper shot the highest point it reached and the first piece that stopped it. */
+const HEAT = { on: false, cell: 12, lv: {} };
+/* ---------- the lob: a solid flipper shot flies over the table ----------
+   In the timed mode a ball that leaves a flipper going up faster than LOB.v is in the air until it has slowed to LOB.end
+   near the top of its arc. It does not bounce off what stands under it, it skims it: every bumper and peg it passes over
+   pays once, as if touched. So nothing a player adds to his table can stand between the flippers and the top of it, and
+   a shot through a row of bumpers is worth the whole row. (A boss is too tall to fly over; what a ball passes through
+   anyway, like a spinner, is not changed.) */
+const LOB = { v: 560, end: 220 };
+function lobOn() { return run.mode === 'normal' && !bonus() && !S.noLob; }
+function lobStart(b) { b.lob = 1; b.lobSeen = []; b.lobN = 0; }
+/* a piece under a lobbed ball: it pays once for this shot and the ball goes on */
+function lobPass(b, o) {
+  const dx = b.x - o.x, dy = b.y - o.y, rr = b.r + o.r;
+  if (o.off || o.pen > 0 || dx * dx + dy * dy >= rr * rr || b.lobSeen.indexOf(o) >= 0) return;
+  b.lobSeen.push(o); b.lobN++;
+  if (o.cdHit > 0) return;
+  o.cdHit = 0.05;
+  const d = Math.hypot(dx, dy) || 1;
+  hitObject(o, b, dx / d, dy / d);
+  if (live() && b.lobN === 2 && !(S.prof.tut.lob >= 1)) { learnt('lob'); say('Gạt mạnh thì bóng bay vọt lên: lướt qua bumper nào ăn điểm bumper đó, rơi xuống mới nảy', 5.5, true); }
+}
+function heatRec() {
+  const k = run.level;
+  return HEAT.lv[k] || (HEAT.lv[k] = { g: new Float32Array(Math.ceil(FW / HEAT.cell) * Math.ceil(FH / HEAT.cell)), t: 0, shots: [], hitHi: 0, hitLo: 0 });
+}
+/* a shot is over (the next flip, a basket, the drain): keep how high it got */
+function heatShot(b, why) {
+  const s = b.shot;
+  b.shot = null;
+  if (s) heatRec().shots.push([Math.round(s.min), s.first ? Math.round(s.first) : 0, why, s.kind || '']);
+}
+function heatTick(h) {
+  const r = heatRec(), cw = Math.ceil(FW / HEAT.cell), ch = Math.ceil(FH / HEAT.cell);
+  for (let i = 0; i < balls.length; i++) {
+    const b = balls[i];
+    if (b.dead || b.launch) continue;
+    const cx = clamp(Math.floor(b.x / HEAT.cell), 0, cw - 1), cy = clamp(Math.floor(b.y / HEAT.cell), 0, ch - 1);
+    r.g[cy * cw + cx] += h; r.t += h;
+    if (b.shot && b.y < b.shot.min) b.shot.min = b.y;
+  }
+}
 function tick(h) {
   run.time += h;
+  if (HEAT.on) heatTick(h);
   stepFlip(flips[0], h); stepFlip(flips[1], h);
   updateObjs(h);
-  const g = gravity(), jm = joy();
+  const g = gravity(), jm = soft();
   for (let i = 0; i < balls.length; i++) {
     const b = balls[i];
     if (b.dead || b.held) continue;
@@ -177,6 +227,10 @@ function tick(h) {
     } else {
       if (b.saveT > 0) b.saveT -= h;
       if (b.flight > 0) b.flight -= h;
+      else if (b.lob) {
+        if (b.vy > -LOB.end) b.lob = 0;
+        else { const os = lvl.objs; for (let k = 0; k < os.length; k++) { const o = os[k]; if (o.sensor || o.kind === 'boss') hitObj(b, o); else lobPass(b, o); } }
+      }
       else { const os = lvl.objs; for (let k = 0; k < os.length; k++) hitObj(b, os[k]); }
       const hs = lvl.hoops;
       for (let k = 0; k < hs.length; k++) hitHoop(b, hs[k], py);

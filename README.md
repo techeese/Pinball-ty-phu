@@ -13,6 +13,10 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 
 - **Chơi**: mỗi màn 60 giây, 3 bóng cùng lúc, tự tay gạt. Đủ chỉ tiêu thì qua màn và chọn 1 trong
   3 nâng cấp.
+  Sau mỗi 5 màn có một **bàn thưởng** 25 giây không thể thua (toàn chong chóng, sân lò xo, trại heo đất,
+  mưa bóng): tiền bóng kiếm được đổ vào két, két đầy tới đâu mở rương tới đó (tiền, thêm một quả bóng to,
+  nhân đôi cả khay). Màn 10, 20, 30… là **màn trùm**: không có rổ, hạ ông trùm đứng giữa sân là qua màn,
+  được thêm 1 hiệp phụ và chọn thẻ từ Hiếm trở lên.
 - **Sảng khoái**: bóng không rơi, tay gạt tự đánh, không tính giờ. Mở khi bạn tới màn 5 ở chế độ
   Chơi.
 - **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ông trùm đứng ngay
@@ -35,6 +39,18 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 - Chỉ dẫn ngay lúc chơi cho việc mua bóng, gộp số và bán số.
 - Hình vẽ bằng Canvas, âm thanh tổng hợp bằng WebAudio: không có file ảnh hay file âm thanh nào.
 
+### Bàn nhiều đồ không chắn đường bóng
+
+Ở chế độ Chơi, bumper, heo đất và chốt mà thẻ (hay vòng lặp sau) thêm vào chỉ đứng ở nửa trên bàn, cách nhau
+đủ một quả bóng; hết chỗ thì bumper mới gộp vào bumper có sẵn (`stackObj` trong `src/50-levels.js`). Cú gạt mạnh
+là một cú **bổng** (`LOB` trong `src/30-physics.js`): bóng bay qua đầu mọi thứ, lướt qua món nào ăn điểm món đó.
+Lý do và số đo: `node test/heat.cjs` cho bot chơi và vẽ heatmap vị trí bóng (ảnh ra `test/out-heat`). Trước khi
+sửa, bàn chật chỉ còn 2 đến 17% cú gạt lên được một phần ba trên của bàn (bàn trống: 31 đến 47%); sau khi sửa
+là 34 đến 66%.
+
+Mỗi loại bóng đặc biệt có một thẻ riêng (Sét lan, Lửa lớn, Vàng ròng, Ma lì, Ngòi ngắn, Thêm anh em, Nam châm
+mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách `UPS` trong `src/60-upgrades.js`.
+
 ## Phát triển / Dev
 
 | Đường dẫn | Việc |
@@ -43,7 +59,7 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs` và `arena.cjs` kiểm thử tương tác; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs` và `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

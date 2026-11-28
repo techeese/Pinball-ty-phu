@@ -51,7 +51,16 @@ function baseAt(n) { return Math.ceil(AE.base0 * Math.pow(AE.baseR, n) - 1e-9); 
 function ballBase() { return baseAt(upLv('base')); }
 function ballsOwned() { return 1 + upLv('ball'); }
 function slotsOpen() { return Math.min(courtDef().slots.length, ARENA_SLOT0 + upLv('slot')); }
-function dmgK() { return (1 + 0.2 * treeLv('power')) * (AR().flags.manual ? AE.handK : 1); }
+/* (the same fight is fought on the boss levels of the timed mode: there a blow counts what a basket would pay) */
+function dmgK() { return arena() ? (1 + 0.2 * treeLv('power')) * (AR().flags.manual ? AE.handK : 1) : run.m.hoopMul * (1 + 0.5 * (run.m.hoopW - 1)); }
+/* a line of advice that is given once: true when it has been given before. Đấu Trùm keeps these with its save, the timed
+   mode with the other lessons learnt */
+function fightSeen(k) {
+  const f = arena() ? AR().flags : S.prof.tut, key = arena() ? k : 'b_' + k;
+  if (f[key]) return true;
+  f[key] = 1; S.dirty = true;
+  return false;
+}
 /* who works the flippers: the game (and it aims at the boss), or the player, whose blows then count for more */
 function handOn() { return !!AR().flags.manual; }
 function setHand(on, quiet) {
@@ -323,10 +332,10 @@ function bossBusy(o) { return !o || o.st === 'in' || o.st === 'out'; }
    A ball that touches the boss stays on him for a moment and lands a quick flurry: each hit takes the ball's number
    off his health and pays it out as money. Hits that follow one another closely are a streak, and a streak hits harder;
    every hit also fills the fire line under his health, and a full line doubles everything for a while. */
-function flurryN() { return AE.flurry + treeLv('combo'); }
+function flurryN() { return arena() ? AE.flurry + treeLv('combo') : AE.flurry + (run.m.hoop2 ? 1 : 0); }
 function streakK() { return 1 + AE.streakK * Math.min(lvl.streak || 0, AE.streakMax); }
 /* the biggest number in play: what a tap on the boss is measured against */
-function leadV() { let v = ballBase(); for (const b of balls) if (!b.dead && b.v > v) v = b.v; return v; }
+function leadV() { let v = arena() ? ballBase() : 0; for (const b of balls) if (!b.dead && b.v > v) v = b.v; return v; }
 function tapV() { return Math.max(1, Math.floor(leadV() * AE.tapK)); }
 function guardN(o) { return AE.guard + (o.last ? AE.guardLast : 0); }
 function cutNeed(o) { return AE.cut + (o.last ? 2 : 0) + o.cuts; }
@@ -337,11 +346,13 @@ function bossTouch(o, b) {
   if ((b.bossT || 0) > lvl.t) return;
   const d = Math.hypot(b.x - o.x, b.y - o.y) || 1;
   let k = 1, tag = '';
-  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = 'CHUYỀN ×' + trimNum(b.shotK); }
+  if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) bump('cannons'); }
   if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') guardBreak(o); }
+  /* the timed mode's golden ball pays double in a hoop: here it hits twice as hard */
+  if (!arena() && b.type === 'gold') { k *= run.m.gold; tag = (tag ? tag + ' · ' : '') + 'VÀNG ×' + run.m.gold; }
   b.shotK = 0; b.slam = 0; b.cannon = 0;
   b.fl = { n: flurryN(), t: 0, nx: (b.x - o.x) / d, ny: (b.y - o.y) / d, k, i: 0 };
-  b.held = o; b.vx = 0; b.vy = 0; b.stuckT = 0;
+  b.held = o; b.vx = 0; b.vy = 0; b.stuckT = 0; b.lob = 0;
   lvl.touches++;
   if (tag) popup(o.x, o.y - o.r - 44, tag, PAPER, 13, 1, 1);
   flurryHit(o, b);
@@ -357,6 +368,9 @@ function flurryEnd(b) {
   b.fl = null; b.held = null;
   if (!f) return;
   b.vx = f.nx * AE.kick + rnd(-50, 50); b.vy = f.ny * AE.kick - 70; b.bossT = lvl.t + AE.hitCd; b.stuckT = 0;
+  /* the timed mode: a ball that has landed its whole flurry grows as it would after a basket */
+  /* (a quarter of what a basket gives: he is met several times as often as a hoop is found) */
+  if (!arena() && f.n <= 0) { b.v = Math.ceil(b.v * (1 + run.m.dunkGrow * LVB.grow) - 1e-9); b.pop = 1; b.dunks++; }
 }
 function flurryStep(o, dt) {
   for (const b of balls) {
@@ -381,12 +395,12 @@ function bossTap(x, y) {
   const d = Math.hypot(x - o.x, y - o.y) || 1, nx = d > 4 ? (x - o.x) / d : 0, ny = d > 4 ? (y - o.y) / d : 1;
   shotFx(FW / 2 + rnd(-30, 30), FH - 4, o.x + nx * Math.min(d, o.r), o.y + ny * Math.min(d, o.r));
   bossHurt(o, tapV(), { tap: true, nx, ny });
-  if (live() && !AR().flags.tapped) { AR().flags.tapped = 1; S.dirty = true; }
+  if (live() && arena() && !AR().flags.tapped) { AR().flags.tapped = 1; S.dirty = true; }
   return true;
 }
 /* one hit, from a ball or from a tap. `v` is the number behind it */
 function bossHurt(o, v, h) {
-  const A = AR(), tap = !!h.tap, b = h.b || null;
+  const A = arena() ? AR() : null, tap = !!h.tap, b = h.b || null;
   lvl.streak++; lvl.streakT = AE.streakT; lvl.streakPop = 1; lvl.hitsB++;
   if (lvl.streak > lvl.streakBest) lvl.streakBest = lvl.streak;
   const crit = Math.random() < AE.crit, guard = o.st === 'block', dizzy = o.stun > 0;
@@ -396,7 +410,8 @@ function bossHurt(o, v, h) {
   if (guard) k *= AE.guardK;
   const dmg = Math.min(o.hp, Math.max(1, Math.floor(v * k))), frac = dmg / o.hpMax, kill = dmg >= o.hp;
   const clutch = !!b && lvl.clutchT > 0.3 && b.id === lvl.lead;
-  o.hp -= dmg; run.earned = o.hpMax - o.hp; A.c.hp = o.hp > 0 ? o.hp : -1; lvl.dmg += dmg;
+  o.hp -= dmg; run.earned = o.hpMax - o.hp; lvl.dmg += dmg;
+  if (A) A.c.hp = o.hp > 0 ? o.hp : -1;
   if (dmg > run.bestDunk) run.bestDunk = dmg;
   /* he is knocked back along the blow, harder the more it took off him */
   const push = (tap ? 50 : 90) + 420 * Math.min(1, frac * 6) + (crit ? 120 : 0);
@@ -415,18 +430,21 @@ function bossHurt(o, v, h) {
   }
   Sfx.punch(lvl.streak, crit, tap, guard);
   /* money is a share of the damage: what does not make a whole coin is carried to the next blow, so small taps still pay */
-  lvl.payFrac += dmg * AE.pay;
+  lvl.payFrac += dmg * (A ? AE.pay : lvl.payK);
   const coins = Math.floor(lvl.payFrac + 1e-9);
   lvl.payFrac -= coins;
-  arenaPay(coins, o.x, o.y, crit || frac > 0.05, tap);
-  if (kill) { bossDown(o, clutch); return dmg; }
+  if (A) arenaPay(coins, o.x, o.y, crit || frac > 0.05, tap);
+  else if (coins > 0) { const show = crit || frac > 0.05 || lvl.t - lvl.coinT > 0.5; if (show) lvl.coinT = lvl.t; pocket(coins, o.x, o.y, show); }
+  if (kill) { if (A) bossDown(o, clutch); else lvBossDown(o, clutch); return dmg; }
   if (guard) { o.guard -= crit ? 2 : 1; o.gflash = 1; if (o.guard <= 0) guardBreak(o); }
   else if (o.st === 'tele' && ++o.cut >= cutNeed(o)) cutMove(o);
-  if (run.feverT <= 0) { run.fever += tap ? AE.tapFever : crit ? 2 : 1; if (run.fever >= run.feverNeed) arenaFever(); }
+  /* the fire line: Đấu Trùm fills its own; on a boss level of the timed mode a blow feeds that mode's fever like any bounce */
+  if (!A) comboHit(tap ? 0.5 : crit ? 2 : 1);
+  else if (run.feverT <= 0) { run.fever += tap ? AE.tapFever : crit ? 2 : 1; if (run.fever >= run.feverNeed) arenaFever(); }
   if (S.fxOn && !S.sim) {
     const n = lvl.streak;
     if (n === 10 || n === 25 || n === 50 || n === 100 || (n > 100 && n % 100 === 0)) { popup(FW / 2, 64, 'LIÊN HOÀN ×' + n + '!', SUN, 22, 1.3, 1); Sfx.tier(Math.min(5, Math.floor(n / 20) + 1)); }
-    if (live() && n >= 6 && !A.flags.streak) { A.flags.streak = 1; say('Đánh dồn dập thành LIÊN HOÀN: càng dài, mỗi cú càng mạnh. Hết ' + AE.streakT + ' giây không trúng là mất', 4.5, true); }
+    if (live() && n >= 6 && !fightSeen('streak')) { say('Đánh dồn dập thành LIÊN HOÀN: càng dài, mỗi cú càng mạnh. Hết ' + AE.streakT + ' giây không trúng là mất', 4.5, true); }
   }
   return dmg;
 }
@@ -437,7 +455,7 @@ function guardBreak(o) {
   ring(o.x, o.y, o.r, o.r + 60, 0.4, MINT, 6); ring(o.x, o.y, o.r * 0.6, o.r + 100, 0.55, PAPER, 4);
   spark(o.x, o.y - o.r * 0.4, '#aab4ff', 22, 420, 0.7); shake(9); flash(MINT, 0.3); slowmo(0.15, 0.22); Sfx.shatter();
   bossSay(o, 'Ối! Tay ta…', 1.4);
-  if (live() && !AR().flags.broke) { AR().flags.broke = 1; say('PHÁ THỦ: trùm choáng ' + AE.dizzy + ' giây, mọi cú đánh lúc này mạnh gấp đôi', 4.5, true); }
+  if (live() && !fightSeen('broke')) { say('PHÁ THỦ: trùm choáng ' + AE.dizzy + ' giây, mọi cú đánh lúc này mạnh gấp đôi', 4.5, true); }
 }
 /* enough hits while he winds up, and the move never happens */
 function cutMove(o) {
@@ -445,7 +463,7 @@ function cutMove(o) {
   popup(o.x, o.y - o.r - 40, 'NGẮT CHIÊU!', MINT, 21, 1.2, 1);
   ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
   bossSay(o, 'Ơ…?', 1);
-  if (live() && !AR().flags.cut) { AR().flags.cut = 1; say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
+  if (live() && !fightSeen('cut')) { say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
 }
 /* the first time the net saves a ball, say what it is and that it comes back */
 function arenaNetSaved() {
@@ -530,17 +548,17 @@ function bossThink(o, dt) {
 }
 function bossMove(o, id) {
   o.st = 'idle';
-  const A = AR();
+  const A = arena() ? AR() : null;
   /* the guard is not the block it used to be: players who met the old one are told again */
   const seen = 'mv' + id + (id === 'block' ? '2' : '');
-  if (live() && !A.flags[seen]) { A.flags[seen] = 1; say(o.def.name + ' ' + MOVES[id].tell, id === 'block' ? 5 : 4, true); }
+  if (live() && !fightSeen(seen)) say(o.def.name + ' ' + (A ? MOVES[id].tell : MOVES[id].tell.replace(' (hoặc ÚP RỔ)', '')), id === 'block' ? 5 : 4, true);
   if (id === 'block') {
     o.st = 'block'; o.stT = AE.blockT; o.guard = o.guardMax = guardN(o); o.gflash = 1;
     popup(o.x, o.y + o.r + 14, MOVES.block.name, PUNCH, 15, 1.1, 1); ring(o.x, o.y, o.r + 30, o.r + 8, 0.3, '#aab4ff', 5); Sfx.thud();
     return;
   }
   if (id === 'whistle') {
-    const list = lvl.gearAt.filter((g) => g && !(g.pen > 0)).sort((p, q) => q.tier - p.tier).slice(0, o.last ? 2 : 1);
+    const list = (lvl.gearAt || []).filter((g) => g && !(g.pen > 0)).sort((p, q) => q.tier - p.tier).slice(0, o.last ? 2 : 1);
     for (const g of list) { g.pen = AE.banT; g.flash = 1; popup(g.x, g.y - g.r - 10, 'PHẠT', PUNCH, 13, 1); ring(g.x, g.y, 8, 40, 0.3, PUNCH, 4); }
     popup(o.x, o.y + o.r + 14, MOVES.whistle.name, PUNCH, 15, 1.1, 1);
     Sfx.whistle();
@@ -561,7 +579,7 @@ function bossMove(o, id) {
     /* every bottle is smaller than the one before: he cannot drink his way out of a fight for ever */
     const amt = Math.floor(Math.min(o.hpMax - o.hp, o.hpMax * AE.heal * Math.pow(AE.healK, o.heals)));
     o.heals++;
-    if (amt > 0) { o.hp += amt; run.earned = o.hpMax - o.hp; A.c.hp = o.hp; S.hpGhost = Math.min(S.hpGhost, run.earned / run.target); popup(o.x, o.y - o.r - 12, '+' + fmt(amt) + ' máu', MINT, 14, 1.1); }
+    if (amt > 0) { o.hp += amt; run.earned = o.hpMax - o.hp; if (A) A.c.hp = o.hp; S.hpGhost = Math.min(S.hpGhost, run.earned / run.target); popup(o.x, o.y - o.r - 12, '+' + fmt(amt) + ' máu', MINT, 14, 1.1); }
     ring(o.x, o.y, o.r, o.r + 26, 0.4, MINT, 5); Sfx.save();
   }
 }

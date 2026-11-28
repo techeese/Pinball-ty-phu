@@ -55,8 +55,8 @@ function targetFor(L) {
 function addBase() { return unit(run.level) * run.m.add; }
 /* which note a hit plays. Normally it climbs with the combo; in joy the combo never breaks, so there the hits run up a
    little five-note figure that sits higher the further the balls have grown this level */
-function hitTone() { return joy() ? (run.hitN % 5) + Math.min(16, lvl.maxTier * 2) : run.combo; }
-function comboK() { return 1 + run.m.comboAdd * Math.min(run.combo, joy() ? 15 : 40); }
+function hitTone() { return soft() ? (run.hitN % 5) + Math.min(16, lvl.maxTier * 2) : run.combo; }
+function comboK() { return 1 + run.m.comboAdd * Math.min(run.combo, soft() ? 15 : 40); }
 function feverK() { return run.feverT > 0 ? run.m.feverMul : 1; }
 function gravity() { return run.m.lowG ? G0 * 0.8 : G0; }
 /* two modes: 'normal' is the timed challenge, 'joy' cannot be lost (balls never fall, flippers play themselves) */
@@ -65,8 +65,26 @@ const joy = () => !!run && run.mode === 'joy';
    Whoever played it before there was a lock keeps it (a joy record can only exist if it was open). joyFree is for tests only. */
 const JOY_AT = 5;
 function joyOpen() { return !!S.joyFree || S.best.joy >= 1 || bestOf('normal') >= JOY_AT; }
-/* level 1 is a practice level with no clock */
-function timed() { return run.mode === 'normal' && !S.demo && run.level > 1; }
+/* level 1 is a practice level with no clock; a bonus table keeps its own */
+function timed() { return run.mode === 'normal' && !S.demo && run.level > 1 && !bonus(); }
+/* ---------- two kinds of stage that are not ordinary levels (timed mode only; the rules are in 69-stages.js) ----------
+   After every BON.every-th level a bonus table is played before the next level: it cannot be lost, every touch grows a
+   ball by a share of itself, and what is banked there fills a vault with chests. Every BOSS_EVERY-th level has a boss
+   standing where the hoop would be, and beating him is what clears it. */
+const BON = { every: 5, T: 25, pct: 0.04, clash: 0.03, mulCd: 1, pigCd: 2.5, dupCd: 3, cloneT: 7, cash: 0.5, maxB: 24 };
+/* on a bonus table the things balls have to share (a multiplier's rest, a piggy bank's return, a copy gate's rest) come
+   back faster the more balls the tray sent up, so a full tray is not worse off there than a small one */
+function bonCd(t) { return (t * 4) / Math.max(4, lvl.bonus.n); }
+function ballCap() { return bonus() ? BON.maxB : MAXB; }
+const BOSS_EVERY = 10;
+function bonus() { return !!lvl && !!lvl.bonus; }
+/* balls never fall and launch themselves: the joy mode, and a bonus table */
+function soft() { return joy() || bonus(); }
+function bonusAfter(L) { return run.mode === 'normal' && !S.demo && !S.noStages && L >= BON.every && L % BON.every === 0; }
+function isBossLevel(L) { return !S.noStages && L >= BOSS_EVERY && L % BOSS_EVERY === 0; }
+function bossLv() { return !!lvl && !!lvl.bossLv; }
+/* the money a level is about: its target, which on a boss level is not the boss's health */
+function lvCash() { return bossLv() ? lvl.cashT : run.target; }
 /* balls the player launched that are still up (clones made on the table do not count against the limit) */
 function inPlay() {
   let n = pend.length;
@@ -114,7 +132,7 @@ function blankRun(mode) {
     combo: 0, comboT: 0, maxCombo: 0, bestDunk: 0, dunks: 0,
     fever: 0, feverT: 0, feverNeed: mode === 'joy' ? 110 : 60, fevers: 0,
     up: {}, upList: [],
-    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode !== 'normal', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
+    m: { add: 1, mulBonus: 0, hoopMul: 1, hoopW: 1, feverMul: 2, feverDur: 7, cost: 1, free: 0, bonus: 1, insure: 0, net: 1, comboAdd: 0, auto: mode !== 'normal', lowG: false, hoop2: false, extra: [], pegs: 0, zap: 1, bombN: 6, fire: 1, gold: 2, ghost: 1, twin: 1, mag: 1, tier: 0, dunkGrow: 0.2, maxBalls: 3, timeAdd: 0, coolK: 1, clash: 1, toy: 1 },
     tut: {}, time: 0, launches: 0, drains: 0, mile: 0, hitN: 0, ageSum: 0, nudges: 0,
   };
 }
@@ -137,7 +155,7 @@ function newRun(mode) {
 
 function startLevel(L) {
   const first = run.level === 0;
-  run.level = L; run.earned = 0; run.buys = 0;
+  run.level = L; run.earned = 0; run.buys = 0; run.inBonus = 0;
   Sfx.setDense(joy());
   /* joy: money is counted per level (what is left over can only be spent on swapping cards), so buying has a rhythm again */
   if (joy() && !first) { run.money = 0; S.moneyShown = 0; }
@@ -160,8 +178,12 @@ function startLevel(L) {
         if (!was && joyOpen()) toast('open', 'Chế độ Sảng khoái', 'Có ở menu chính: bóng không rơi, tay gạt tự đánh');
       }
     }
-    banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
+    if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
+    else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
     onLevel(L);
+    if (lvl.boss) lvBossIntro();
+    /* the first time a card's bumper found no room in the upper table and was folded into another */
+    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
   }
 }
 
@@ -180,7 +202,7 @@ function hasPair() {
   return null;
 }
 function buyVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
-function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : run.target * ECON.costK) * run.m.cost)); }
+function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : lvCash() * ECON.costK) * run.m.cost)); }
 function joyRatio() { return Math.pow(Math.max(8, (run.target * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
 function buyCost() { return Math.max(1, Math.ceil(buyBase() * Math.pow(joy() ? joyRatio() : ECON.costR, run.buys))); }
 /* 0 cannot · 1 into a free slot · 2 tray full, the new number fuses straight into an equal one
@@ -218,6 +240,7 @@ function ballOf(t) { for (const b of balls) if (!b.dead && !b.clone && b.tile ==
 function canBuy() { return run.money >= buyCost() && buyMode() > 0; }
 function doBuy() {
   const mode = buyMode(), cost = buyCost();
+  if (bonus()) { Sfx.deny(); S.buyShake = 1; setHint('Bàn thưởng không mua bán: cứ để bóng tự kiếm', 1.6, true); return false; }
   if (!mode || run.money < cost || S.screen !== 'play') {
     Sfx.deny(); S.buyShake = 1;
     if (!mode && S.screen === 'play') setHint(hasPair() ? 'Khay đầy: kéo hai số giống nhau vào nhau để gộp' : 'Khay đầy: kéo một số vào nút mua để bán, rồi mua số mới', 2.4, balls.length > 0);
@@ -278,7 +301,7 @@ function doMerge(i, j) {
 function sellValue(t) { return Math.max(1, Math.floor(buyBase() * 0.25 * clamp(t.v / buyVal(), 0.25, 8))); }
 function doSell(i) {
   const t = run.tiles[i];
-  if (!t || t.st === 'play' || S.screen !== 'play') return false;
+  if (!t || t.st === 'play' || S.screen !== 'play' || bonus()) return false;
   run.money += sellValue(t); run.tiles[i] = null;
   learnt('sell');
   Sfx.buy();
@@ -296,22 +319,22 @@ function newBall(tile, v, type) {
   const ty = tile ? tile.type : type || 'norm';
   return {
     id: ballSeq++, x: 0, y: 0, vx: 0, vy: 0, r: BALL_R, v: tile ? tile.v : v, type: ty, tile: tile ? tile.id : 0, clone: !tile,
-    rot: 0, pop: 0, age: 0, hits: 0, launch: true, noFlip: true, saveT: 3.2, ghost: ty === 'ghost', dunkCd: 0, dunks: 0, bombN: 0,
+    rot: 0, pop: 0, age: 0, hits: 0, launch: true, noFlip: true, saveT: 3.2, ghost: ty === 'ghost' ? run.m.ghost : 0, dunkCd: 0, dunks: 0, bombN: 0,
     trail: [], flight: 0, cannon: 0, held: null, stuckT: 0, ax: 0, ay: 0, dead: false,
     base: tile ? tile.v : v, tier: 0, clashCd: 0, portCd: 0, life: 0,
   };
 }
 function shoot(b) {
   b.x = FW / 2 + rnd(-5, 5); b.y = FH - 4; b.vx = rnd(-110, 110); b.vy = -rnd(1070, 1110);
-  b.launch = true; b.noFlip = true; b.trail.length = 0;
+  b.launch = true; b.noFlip = true; b.lob = 0; b.trail.length = 0;
 }
 function launchTile(i) {
   const t = run.tiles[i];
-  if (!t || S.screen !== 'play') return false;
-  if (t.st !== 'ready') { t.shk = 1; Sfx.deny(); return false; }
-  if ((!joy() && inPlay() >= run.m.maxBalls) || balls.length + pend.length >= MAXB) {
+  if (!t || S.screen !== 'play' || (bonus() && lvl.bonus.done)) return false;
+  if (t.st !== 'ready') { t.shk = 1; if (!bonus()) Sfx.deny(); return false; }
+  if ((!soft() && inPlay() >= run.m.maxBalls) || balls.length + pend.length >= ballCap()) {
     t.shk = 1; Sfx.deny();
-    if (!joy()) setHint('Tối đa ' + run.m.maxBalls + ' bóng cùng lúc', 1.4, true);
+    if (!soft()) setHint('Tối đa ' + run.m.maxBalls + ' bóng cùng lúc', 1.4, true);
     return false;
   }
   t.st = 'play'; run.launches++; run.tut.launched = true; S.idleT = 0; run.clockOn = true;
@@ -327,13 +350,24 @@ function spawnBall(t) {
   spark(b.x, FH - 12, PAPER, 8, 260, 0.35);
   if (t.type !== 'norm') popup(FW / 2, FH - 76, BALL_NAME[t.type].toUpperCase(), SKIN[t.type].f, 15, 1.1);
   if (t.type === 'twin') {
-    const c = newBall(null, b.v, 'twin');
-    shoot(c); c.vx = -b.vx; c.saveT = 0; c.base = b.base; balls.push(c);
+    /* one brother, or more with the card that goes with this ball */
+    for (let i = 0; i < run.m.twin && balls.length < ballCap(); i++) {
+      const c = newBall(null, b.v, 'twin');
+      shoot(c); c.vx = i ? rnd(-160, 160) : -b.vx; c.saveT = 0; c.base = b.base; balls.push(c);
+    }
   }
   return b;
 }
 
 function gainAdd(b, amt, x, y, small, quiet, mul) {
+  if (bonus()) {
+    /* a bonus table: every touch is worth a share of the ball itself, the same for every build (a piece that would add
+       twice as much gives about 1.4 times the share). Small touches come many to a second there: not each one is written out */
+    amt = Math.ceil(b.v * BON.pct * Math.sqrt(amt / addBase()) - 1e-9);
+    b.v += amt; b.pop = 1;
+    if (!quiet && !(small && Math.random() < 0.7)) popup(x, y, '+' + fmt(amt), small ? PAPER : SUN, small ? 11 : 14, 0.6);
+    return amt;
+  }
   const k = comboK() * feverK();
   /* joy: balls live for the whole level, so a flat "+1" would soon be invisible; every touch is worth a share of the ball
      too. The share grows with the square root of everything that strengthens a "+", so stacking cards speeds a ball up
@@ -364,6 +398,8 @@ function gainMul(b, m, x, y) {
 }
 function comboHit(w) {
   run.combo++; run.comboT = 1.6;
+  /* a bonus table rattles by itself: its combos are a show, not a record, and they do not feed the fever */
+  if (bonus()) return;
   if (run.combo > run.maxCombo) {
     run.maxCombo = run.combo;
     if (!joy()) { if (run.combo === 30) award('combo30'); else if (run.combo === 80) award('combo80'); }
@@ -386,8 +422,20 @@ function bank(amount, x, y) {
   amount = Math.floor(amount);
   if (!(amount > 0)) return 0;
   if (arena()) return arenaPay(amount, x, y, true);
+  /* a bonus table pays into its vault, not into the pocket: what the vault is worth is settled when the table ends */
+  if (bonus()) return bonusBank(amount, x, y);
+  pocket(amount, x, y, true);
+  /* on a boss level money is only money: the level is cleared by the boss's health, which bossHurt keeps in run.earned */
+  if (S.screen === 'play' && !bossLv()) {
+    run.earned += amount;
+    if (run.earned >= run.target) levelClear();
+  }
+  return amount;
+}
+/* money into the pocket and onto the run's total, with the coins and the milestones that go with it */
+function pocket(amount, x, y, show) {
   run.money += amount; run.total += amount;
-  coinsFx(x, y, amount);
+  if (show) coinsFx(x, y, amount);
   if (!S.demo) {
     while (run.mile < MILES.length && run.total >= MILES[run.mile][0]) {
       banner(MILES[run.mile][1], 'Tổng thu nhập vượt $' + fmt(MILES[run.mile][0]), 2.2);
@@ -395,35 +443,33 @@ function bank(amount, x, y) {
     }
     onMoney();
   }
-  if (S.screen === 'play') {
-    run.earned += amount;
-    if (run.earned >= run.target) levelClear();
-  }
-  return amount;
 }
 
 function doDunk(b, h) {
+  if (HEAT.on) heatShot(b, 'dunk');
   b.dunkCd = 0.45; b.dunks++; run.dunks++; run.tut.dunked = true;
   if (b.fed > 0 && lvl.t - b.fed < 1.6) run.fedDunks = (run.fedDunks || 0) + 1;
   b.fed = 0;
   let pay = b.v * run.m.hoopMul * feverK();
   let tag = '';
-  if (b.type === 'gold') { pay *= 2; tag = 'VÀNG ×2'; }
+  if (b.type === 'gold') { pay *= run.m.gold; tag = 'VÀNG ×' + run.m.gold; }
   if (b.cannon > 0) { pay *= 1.5; b.cannon = 0; tag = 'ĐẠI BÁC ×1.5'; }
   pay = Math.floor(pay);
   /* the cú chốt: the crowned ball going in when its number covered everything the level still needed */
-  const clutch = S.screen === 'play' && lvl.clutchT > 0.3 && b.id === lvl.lead && pay >= run.target - run.earned;
-  bump('dunks'); peak('maxDunk', pay);
+  const bon = bonus();
+  const clutch = !bon && S.screen === 'play' && lvl.clutchT > 0.3 && b.id === lvl.lead && pay >= run.target - run.earned;
+  bump('dunks'); if (!bon) peak('maxDunk', pay);
   if (tag.charAt(0) === 'Đ') bump('cannons');
-  if (!joy()) {
+  if (!soft()) {
     if (b.dunks >= 10) award('rally10');
     if (run.level >= 5 && pay >= run.target * 0.5) award('bigdunk');
   }
   b.vx *= 0.3; b.vy = clamp(b.vy * 0.4, 90, 260);
   h.stv = 10; h.flash = 1;
   const x = h.bx + h.dir * h.w * 0.5, y = h.y;
-  const frac = Math.min(1, pay / run.target);
-  if (pay > run.bestDunk) run.bestDunk = pay;
+  /* (a bonus table's numbers are far past any target: there a basket is a small event among many) */
+  const frac = bon ? 0.1 : Math.min(1, pay / run.target);
+  if (pay > run.bestDunk && !bon) run.bestDunk = pay;
   popup(x + h.dir * 14, y - 30, '+$' + fmt(pay), SUN, 18 + 14 * Math.min(1, frac * 4), 1.25, 1);
   if (tag) popup(x + h.dir * 14, y - 56, tag, PAPER, 12, 1.1);
   if (clutch) { popup(x + h.dir * 14, y - 84, 'CÚ CHỐT!', PUNCH, 24, 1.6, 1); bump('clutch'); run.clutches = (run.clutches || 0) + 1; }
@@ -440,9 +486,10 @@ function doDunk(b, h) {
 
 function drainBall(b) {
   if (b.dead) return;
-  if (joy()) { shoot(b); return; }
-  if (b.ghost) {
-    b.ghost = false; b.x = rnd(150, 270); b.y = 64; b.vx = rnd(-60, 60); b.vy = 40;
+  if (HEAT.on) heatShot(b, 'drain');
+  if (soft()) { shoot(b); return; }
+  if (b.ghost > 0) {
+    b.ghost--; b.x = rnd(150, 270); b.y = 64; b.vx = rnd(-60, 60); b.vy = 40;
     b.launch = false; b.noFlip = false; b.trail.length = 0;
     ring(b.x, b.y, 8, 50, 0.4, PAPER, 4); popup(b.x, b.y + 36, 'HỒI SINH', PAPER, 15, 1); Sfx.save();
     return;
@@ -471,6 +518,8 @@ function levelClear() {
   lvl.clutchT = 0; S.coach = null;
   bump('clears'); peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo);
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
+  /* (a boss level is cleared by lvBossDown, which has made its own noise) */
+  if (bossLv()) return;
   slowmo(0.3, 0.6); flash(PAPER, 0.5); shake(8);
   banner('QUA MÀN ' + run.level, joy() ? 'Bóng lớn nhất màn này: ' + fmt(lvl.maxV) : 'Đạt chỉ tiêu $' + fmt(run.target), 2.6);
   confetti(70); Sfx.clear();
@@ -498,7 +547,7 @@ function updateClear(rdt) {
     S.bonusT -= rdt;
     if (S.bonusT <= 0) {
       if (timed() && run.timeLeft > 0.5) {
-        const pay = Math.max(1, Math.floor(run.target * ECON.timeBonus * (run.timeLeft / run.timeMax) * run.m.bonus));
+        const pay = Math.max(1, Math.floor(lvCash() * ECON.timeBonus * (run.timeLeft / run.timeMax) * run.m.bonus));
         popup(FW / 2, 318, 'CÒN ' + Math.ceil(run.timeLeft) + ' GIÂY +$' + fmt(pay), SUN, 19, 1.5, 1);
         bank(pay, FW / 2, -30); Sfx.bonus();
       }
@@ -513,12 +562,15 @@ function updateClear(rdt) {
 function timeUp() {
   run.timeLeft = 0; run.clockOn = false;
   Sfx.buzzer(); shake(6); flash(PUNCH, 0.35);
-  cashOut(0.5);
-  if (S.screen === 'clear') { banner('BUZZER BEATER', 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); return; }
+  /* against a boss the balls still up land one last blow of half their number instead of paying it */
+  if (bossLv()) lvBossBuzzer(); else cashOut(0.5);
+  if (S.screen === 'clear') { banner('BUZZER BEATER', bossLv() ? 'Hạ trùm đúng lúc còi vang' : 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); return; }
   failLevel();
 }
+/* whoever beat a boss picks from better cards */
+function offerRare() { return run.mode === 'normal' && isBossLevel(run.level); }
 function openUpgrade() {
-  S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3);
+  S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, offerRare());
   if (run.total > S.best.total && !S.sim && !joy()) S.best.total = run.total;
   if (live()) { hsUpsert(); saveBest(); }
   uiShow('up');
@@ -529,13 +581,14 @@ function chooseUpgrade(i) {
   applyUp(u); Sfx.card();
   onCard();
   S.offer = null; uiHide();
-  startLevel(run.level + 1);
+  /* after every few levels a bonus table comes first; it starts the next level itself when it is over */
+  if (bonusAfter(run.level)) startBonus(); else startLevel(run.level + 1);
 }
 function rerollCost() { return Math.ceil(targetFor(run.level + 1) * 0.06 * Math.pow(2, S.rerollN)); }
 function doReroll() {
   const c = rerollCost();
   if (run.money < c || S.screen !== 'upgrade') { Sfx.deny(); return false; }
-  run.money -= c; S.rerollN++; S.offer = rollOffer(3);
+  run.money -= c; S.rerollN++; S.offer = rollOffer(3, offerRare());
   Sfx.ui(); uiShow('up');
   return true;
 }
@@ -561,7 +614,8 @@ function gameOver() {
 function payOf(b) {
   /* Đấu Trùm: what the ball's next touch on the boss takes off him, a whole flurry of it */
   if (arena()) return Math.floor(b.v * dmgK() * feverK() * streakK()) * flurryN();
-  return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? 2 : 1));
+  if (lvl.boss) return Math.floor(b.v * dmgK() * feverK() * streakK() * (b.type === 'gold' ? run.m.gold : 1)) * flurryN();
+  return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? run.m.gold : 1));
 }
 /* Finds the ball whose next basket is worth the most. The target bar shows that amount as a pale stretch ahead of what is
    banked, and when it reaches the end of the bar the level hangs on one shot: ball and hoops light up (the cú chốt) */
@@ -575,13 +629,13 @@ function scanLead(dt) {
   }
   lvl.lead = lead ? lead.id : 0; lvl.leadPay = pay;
   const need = run.target - run.earned;
-  if (lead && S.screen === 'play' && !S.demo && need > 0 && pay >= need) {
+  if (lead && S.screen === 'play' && !S.demo && !bonus() && need > 0 && pay >= need) {
     if (lvl.clutchT <= 0 && !lvl.clutchSaid && !lead.launch) {
       lvl.clutchSaid = true;
-      popup(lead.x, lead.y - 34, arena() ? 'MỘT CÚ NỮA LÀ HẠ' : 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
+      popup(lead.x, lead.y - 34, lvl.boss ? 'MỘT CÚ NỮA LÀ HẠ' : 'VÀO RỔ LÀ QUA MÀN', SUN, 15, 1.5, 1);
       ring(lead.x, lead.y, 10, 70, 0.5, SUN, 5);
       Sfx.clutch();
-      if (!arena() && live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
+      if (!lvl.boss && live() && !(S.prof.tut.clutch >= 2)) { learnt('clutch'); say('Quả đội vương miện đã lớn hơn số tiền còn thiếu: vào rổ là qua màn', 3.4, true); }
     }
     lvl.clutchT += dt;
   } else lvl.clutchT = 0;
@@ -617,7 +671,7 @@ function updateGame(dt, rdt) {
       ballFx(b, rdt);
     }
     if (b.v > lvl.maxV) lvl.maxV = b.v;
-    if ((joy() || arena()) && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
+    if ((soft() || arena()) && b.v >= b.base * 10) { const tr = Math.min(60, Math.floor(Math.log10(b.v / b.base) + 1e-9)); if (tr > b.tier) tierUp(b, tr); }
     if (b.held) continue;
     if (Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) > 8) { b.ax = b.x; b.ay = b.y; b.stuckT = 0; }
     else {
@@ -632,10 +686,13 @@ function updateGame(dt, rdt) {
     S.prof.st.time = (S.prof.st.time || 0) + dt;
     if (joy() && balls.length >= 8) award('crowd');
   }
-  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto ? (arena() ? ARENA_SK : AUTO_SK) : null);
+  /* (on a bonus table the flippers play themselves for everybody; a finger can still work them as well) */
+  const sk = S.bot || (S.demo ? DEMO_SK : run.m.auto || bonus() ? (arena() ? ARENA_SK : AUTO_SK) : null);
   if (sk) botThink(dt, sk);
-  if (joy() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
+  if (soft() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);
+  else if (bonus()) bonusUpdate(dt, rdt);
+  else if (lvl.boss) lvBossUpdate(dt);
   if (S.demo && run.time > 50) newRun(run.mode);
   if (S.screen === 'clear') updateClear(rdt);
   else if (S.screen === 'play' && run.clockOn && timed()) {
@@ -695,7 +752,7 @@ function botMiddle() {
 function autoLaunch(dt) {
   if (S.screen !== 'play') { S.autoT = 0; return; }
   S.autoT += dt;
-  if (S.autoT < 0.38) return;
+  if (S.autoT < (bonus() ? 0.2 : 0.38)) return;
   let bi = -1;
   for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
   if (bi >= 0 && launchTile(bi)) S.autoT = 0;
@@ -755,6 +812,7 @@ function tutorial(rdt) {
   const tu = run.tut, pt = S.prof.tut, idle = balls.length === 0 && pend.length === 0;
   if (idle) S.idleT += rdt; else S.idleT = 0;
   if (arena()) { arenaTutorial(); return; }
+  if (bonus()) return;
   if (S.rt < S.hintLock || (S.drag && S.drag.drag)) return;
   if (joy()) {
     if (!(pt.buy >= 2) && canBuy()) coach('buy', 'Đủ tiền rồi: bấm nút vàng để thêm bóng vào sân');

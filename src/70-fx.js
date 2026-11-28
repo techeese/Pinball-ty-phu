@@ -1,6 +1,8 @@
 /* ===================== effects: particles, pop-up numbers, flying coins, shake ===================== */
 const P = [], POP = [], FLY = [], BOLTS = [];
 const MONEY_X = LW - 96, MONEY_Y = 17;
+/* a bonus table's coins go to the vault bar instead */
+const VAULT_X = LW / 2, VAULT_Y = 38;
 
 function clearFx() { P.length = 0; POP.length = 0; FLY.length = 0; BOLTS.length = 0; S.shake = 0; S.flash = 0; }
 function spark(x, y, col, n, sp, life) {
@@ -50,16 +52,18 @@ function bolt(x1, y1, x2, y2) {
   BOLTS.push({ pts, t: 0, life: 0.22 });
 }
 /* coins leave the scoring spot and home in on the cash counter; x, y are field coordinates */
-function coinsFx(x, y, amount) {
+function coinsFx(x, y, amount, vault) {
   if (!S.fxOn) return;
-  const n = clamp(2 + Math.floor(Math.log10(amount + 1) * 2.2), 2, 12);
+  /* (a bonus table pays many times a second: a few coins each time are plenty) */
+  const n = vault ? 3 : clamp(2 + Math.floor(Math.log10(amount + 1) * 2.2), 2, 12);
   for (let i = 0; i < n; i++) {
     if (FLY.length > 70) break;
-    FLY.push({ t: -i * 0.035, dur: rnd(0.5, 0.8), x0: x + rnd(-10, 10), y0: y + HUD_H + rnd(-8, 8), cx: x + rnd(-70, 70), cy: y + HUD_H - rnd(30, 110), x: x, y: y + HUD_H });
+    FLY.push({ t: -i * 0.035, dur: rnd(0.5, 0.8), x0: x + rnd(-10, 10), y0: y + HUD_H + rnd(-8, 8), cx: x + rnd(-70, 70), cy: y + HUD_H - rnd(30, 110), x: x, y: y + HUD_H,
+      tx: vault ? VAULT_X + rnd(-60, 60) : MONEY_X, ty: vault ? VAULT_Y : MONEY_Y, vault: !!vault });
   }
 }
 /* joy mode has something hitting something several times a second, so each jolt is gentler there */
-function shake(m) { if (!REDUCE && S.fxOn) S.shake = Math.max(S.shake, joy() ? m * 0.5 : m); }
+function shake(m) { if (!REDUCE && S.fxOn) S.shake = Math.max(S.shake, soft() ? m * 0.5 : m); }
 function flash(col, a) { if (!REDUCE && S.fxOn) { S.flash = a; S.flashCol = col; } }
 function slowmo(ts, dur) { if (REDUCE || S.sim) return; S.ts = ts; S.slowT = dur; }
 function banner(a, b, dur) { if (S.sim) return; S.banner = { a, b, t: 0, dur }; }
@@ -100,9 +104,9 @@ function updateFx(dt) {
     f.t += dt;
     if (f.t < 0) continue;
     const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), q = 1 - e;
-    f.x = q * q * f.x0 + 2 * q * e * f.cx + e * e * MONEY_X;
-    f.y = q * q * f.y0 + 2 * q * e * f.cy + e * e * MONEY_Y;
-    if (u >= 1) { FLY.splice(i, 1); S.moneyBump = 1; Sfx.coin(); }
+    f.x = q * q * f.x0 + 2 * q * e * f.cx + e * e * f.tx;
+    f.y = q * q * f.y0 + 2 * q * e * f.cy + e * e * f.ty;
+    if (u >= 1) { FLY.splice(i, 1); if (!f.vault) S.moneyBump = 1; Sfx.coin(); }
   }
   if (S.shake > 0) {
     S.shx = (Math.random() * 2 - 1) * S.shake; S.shy = (Math.random() * 2 - 1) * S.shake;

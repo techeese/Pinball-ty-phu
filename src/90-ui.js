@@ -257,6 +257,9 @@ function renderProf(tab) {
     row('Lần gộp số', n('merges'));
     row('Thẻ đã chọn', n('cards'));
     row('Heo đất đã đập', n('pigs'));
+    row('Bàn thưởng đã chơi', n('bonus'));
+    row('Rương đã mở', n('chests'));
+    row('Trùm đã hạ ở chế độ Chơi', n('lvBoss'));
     row('Cú nảy ghi điểm, chế độ Chơi', bounces().toLocaleString('vi-VN'));
     row('Bài hát đã mở', songsOpen() + '/' + SONGS.length);
     row('Thành tích', achCount() + '/' + ACH.length);
@@ -277,8 +280,11 @@ function previewPlain() {
   for (let k = 0; k < 5; k++) setTimeout(() => { if (tok === previewTok && box.classList.contains('on')) Sfx.hit(k * 2, true); }, 90 + k * 150);
 }
 function renderUp() {
-  $('upT1').textContent = 'QUA MÀN ' + run.level;
-  $('upT2').textContent = joy() ? 'Chọn 1 nâng cấp. Màn sau mọi số và bumper nhân đôi, tiền tính lại từ $0.' : 'Chọn 1 nâng cấp. Màn sau: mọi số và bumper nhân đôi.';
+  const rare = offerRare(), next = bonusAfter(run.level) ? 'bonus' : run.mode === 'normal' && isBossLevel(run.level + 1) ? 'boss' : '';
+  $('upT1').textContent = rare ? 'HẠ TRÙM · MÀN ' + run.level : 'QUA MÀN ' + run.level;
+  $('upT2').textContent = joy() ? 'Chọn 1 nâng cấp. Màn sau mọi số và bumper nhân đôi, tiền tính lại từ $0.'
+    : (rare ? 'Thưởng hạ trùm: cả 3 thẻ đều từ Hiếm trở lên. ' : 'Chọn 1 nâng cấp. ')
+      + (next === 'bonus' ? 'Tiếp theo là BÀN THƯỞNG.' : next === 'boss' ? 'Màn sau là MÀN TRÙM: mọi số và bumper nhân đôi.' : 'Màn sau: mọi số và bumper nhân đôi.');
   const box = $('cards');
   box.textContent = '';
   S.offer.forEach((u, i) => {
@@ -332,11 +338,11 @@ function renderEnd(kind) {
   $('eNew').textContent = ''; $('eProf').hidden = kind === 'revive';
   if (kind === 'revive') {
     $('eT1').textContent = 'HẾT GIỜ';
-    $('eT2').textContent = 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned)) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
+    $('eT2').textContent = (lvl.boss ? 'Màn ' + run.level + ': ' + lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu' : 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned))) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
     $('eMain').textContent = 'HIỆP PHỤ';
     $('eAlt').textContent = 'Kết thúc lượt chơi';
     row('Hiệp phụ', 'thêm 30 giây');
-    row('Tiền đã kiếm ở màn này', 'được giữ nguyên');
+    row(lvl.boss ? 'Máu trùm đã mất' : 'Tiền đã kiếm ở màn này', 'được giữ nguyên');
   } else {
     const rank = hsRank(), list = hsList(run.mode), t = tierInfo(), got = run.newAch || [];
     $('eT1').textContent = rank === 1 && list.length > 1 ? 'KỶ LỤC MỚI' : run.total >= 1e9 ? 'TỶ PHÚ' : 'HẾT GIỜ';
@@ -381,7 +387,7 @@ function renderHelp() {
 /* ---------- flow ---------- */
 function goMenu() {
   /* a run that is left is still a run: it stays on the record table */
-  if (run && run.rid && lvl && live() && S.screen !== 'over') { peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
+  if (run && run.rid && lvl && live() && S.screen !== 'over') { if (!bonus()) peak('maxBall', lvl.maxV); if (!joy()) peak('maxCombo', run.maxCombo); hsUpsert(); }
   if (S.prof) saveBest();
   S.demo = true; S.sim = false; S.bot = null; S.paused = false;
   releaseAll();
@@ -446,7 +452,9 @@ function onDown(e) {
     if (hitRect(g.buy, p, 3)) { doBuy(); return; }
   }
   const side = p.x < LW / 2 ? 0 : 1;
-  if (joy() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
+  if (soft() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
+  /* a boss level of the timed mode: a tap on the boss himself throws a quick ball at him instead of working a flipper */
+  if (bossLv() && lvl.boss && !bossBusy(lvl.boss) && Math.hypot(p.x - lvl.boss.x, p.y - HUD_H - lvl.boss.y) < lvl.boss.r + 12) { bossTap(p.x, p.y - HUD_H); return; }
   flips[side].press++;
   if (balls.length) run.tut.flipped = true;
   ptrs.set(e.pointerId, { kind: 'flip', side });
@@ -521,7 +529,7 @@ function onKey(e, down) {
   else if (arena() && (k === 'w' || k === 'W')) useSkill('timeout');
   else if (arena() && (k === 'e' || k === 'E')) useSkill('fast');
   else if (arena() && (k === 'u' || k === 'U')) openSheet();
-  else if (arena() && (k === 'f' || k === 'F') && lvl.boss && S.screen === 'play' && !S.paused) bossTap(lvl.boss.x, lvl.boss.y + 8);
+  else if ((arena() || bossLv()) && (k === 'f' || k === 'F') && lvl.boss && S.screen === 'play' && !S.paused) bossTap(lvl.boss.x, lvl.boss.y + 8);
   else if (k === 'Enter') {
     let bi = -1;
     for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && (bi < 0 || t.v > run.tiles[bi].v)) bi = i; }
@@ -654,8 +662,10 @@ function restore(data) {
     lvl.t0 = run.time;
     S.moneyShown = run.money; S.screen = 'play'; S.failT = 0; S.ts = 1;
     uiHide();
-    if (data.screen === 'upgrade' || run.earned >= run.target) openUpgrade();
-    else banner('MÀN ' + run.level, 'Chơi tiếp · chỉ tiêu $' + fmt(run.target), 2);
+    /* the card of that level was already chosen: the bonus table starts over, it is not dealt again */
+    if (run.inBonus && mode === 'normal') startBonus();
+    else if (data.screen === 'upgrade' || run.earned >= run.target) openUpgrade();
+    else banner('MÀN ' + run.level, 'Chơi tiếp · ' + (lvl.boss ? lvl.boss.def.name : 'chỉ tiêu $' + fmt(run.target)), 2);
     return true;
   } catch (e) { return false; }
 }
@@ -729,6 +739,45 @@ function simRun(opt) {
   return res;
 }
 
+/* one table of the timed mode played by a bot for `seconds`, with the level never ending: for the heat map.
+   opt: level, up (cards by id), seconds, skill, balls */
+function heatRun(opt) {
+  opt = opt || {};
+  const keep = { fx: S.fxOn };
+  S.sim = true; S.fxOn = false; S.demo = false; S.paused = false;
+  S.bot = opt.skill || { react: 0.85, delay: 0.06 };
+  run = blankRun('normal');
+  balls.length = 0; pend.length = 0;
+  run.level = opt.level || 3;
+  for (const id in opt.up || {}) for (let i = 0; i < opt.up[id]; i++) applyUp(UP_BY_ID[id]);
+  if (opt.maxBalls) run.m.maxBalls = opt.maxBalls;
+  for (let i = 0; i < 3; i++) addTile(unit(run.level));
+  buildLevel(run.level);
+  run.target = Infinity; run.timeLeft = 1e9; run.timeMax = 1e9; run.clockOn = false;
+  if (lvl.boss) { lvl.boss.hpMax = 1e300; lvl.boss.hp = 1e300; }
+  S.screen = 'play';
+  HEAT.lv = {}; HEAT.on = true;
+  const T = opt.seconds || 120;
+  let wait = 0, t = 0, d0 = run.dunks;
+  while (t < T) {
+    wait += 4 * STEP; t += 4 * STEP;
+    if (wait > 0.45) { wait = 0; simLaunch(); }
+    for (let k = 0; k < 4; k++) tick(STEP);
+    updateGame(4 * STEP, 4 * STEP);
+    run.timeLeft = 1e9; run.feverT = 0; run.fever = 0;
+    if (S.screen !== 'play') break;
+  }
+  HEAT.on = false;
+  const r = HEAT.lv[run.level] || { g: [], t: 0, shots: [], hitHi: 0, hitLo: 0 };
+  let vsum = 0, vn = 0;
+  for (const b of balls) { vsum += b.v / unit(run.level); vn++; }
+  const res = { earned: run.total / unit(run.level), stacked: lvl.stacked || 0, level: run.level, name: lvl.name, t: +r.t.toFixed(1), grid: Array.from(r.g, (v) => +v.toFixed(3)), cell: HEAT.cell, cols: Math.ceil(FW / HEAT.cell), shots: r.shots, hitHi: r.hitHi, hitLo: r.hitLo,
+    dunks: run.dunks - d0, drains: run.drains, launches: run.launches, nudges: run.nudges,
+    objs: lvl.objs.map((o) => [o.kind, Math.round(o.x0), Math.round(o.y0), o.r, o.mv ? 1 : 0]), hoops: lvl.hoops.map((h) => [h.bx, h.dir, Math.round(h.y0), Math.round(h.w)]), miss: lvl.miss.slice() };
+  S.sim = false; S.fxOn = keep.fx; S.bot = null;
+  return res;
+}
+
 /* ---------- boot ---------- */
 function start(data) {
   cv = $('cv'); ctx = cv.getContext('2d');
@@ -738,7 +787,9 @@ function start(data) {
   }
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }) };
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
+      BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
   }
   requestAnimationFrame(frame);
 }
