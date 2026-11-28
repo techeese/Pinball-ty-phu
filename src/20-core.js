@@ -696,7 +696,7 @@ function updateGame(dt, rdt) {
   }
   /* (on a bonus table the flippers play themselves for everybody; a finger can still work them as well) */
   /* (flippers that are on automatic play the same whoever is watching: a test bot's own skill only stands in for a hand) */
-  const sk = S.demo ? DEMO_SK : run.m.auto || bonus() ? S.autoSk || (joy() ? JOY_SK : AUTO_SK) : S.bot || null;
+  const sk = S.demo ? DEMO_SK : run.m.auto || bonus() || bossLv() ? S.autoSk || (joy() ? JOY_SK : AUTO_SK) : S.bot || null;
   if (sk) botThink(dt, sk);
   if (soft() || arena()) autoLaunch(dt); else if (S.demo) demoThink(dt);
   if (arena()) arenaUpdate(dt);

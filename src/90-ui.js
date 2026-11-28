@@ -453,8 +453,9 @@ function onDown(e) {
   }
   const side = p.x < LW / 2 ? 0 : 1;
   if (soft() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
-  /* a boss level of the timed mode: a tap on the boss himself throws a quick ball at him instead of working a flipper */
-  if (bossLv() && lvl.boss && !bossBusy(lvl.boss) && Math.hypot(p.x - lvl.boss.x, p.y - HUD_H - lvl.boss.y) < lvl.boss.r + 12) { bossTap(p.x, p.y - HUD_H); return; }
+  /* a boss level of the timed mode plays like Đấu Trùm on AUTO: the flippers work themselves, and a tap anywhere on the
+     court throws a quick ball at the boss */
+  if (bossLv() && p.y < HUD_H + FH) { courtTap(p.x, p.y - HUD_H); return; }
   flips[side].press++;
   if (balls.length) run.tut.flipped = true;
   ptrs.set(e.pointerId, { kind: 'flip', side });
@@ -694,7 +695,7 @@ function simRun(opt) {
   if (opt.econ) Object.assign(ECON, opt.econ);
   newRun(opt.mode || 'normal');
   const levels = [], maxL = opt.maxLevel || 40, trace = {};
-  let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false;
+  let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
   for (let guard = 0; guard < 6e6; guard++) {
     if (S.screen === 'play' || S.screen === 'clear') {
       if (S.screen === 'play') {
@@ -704,6 +705,8 @@ function simRun(opt) {
           if (jm) { if (!opt.nobuy) for (let g = 0; g < 12 && canBuy(); g++) doBuy(); }
           else { simShop(); simLaunch(); }
         }
+        /* a boss level: the hand that is not needed for the flippers throws at the boss */
+        if (bossLv() && lvl.boss) { tapAcc += 4 * STEP * (opt.taps === undefined ? LVB.taps : opt.taps); while (tapAcc >= 1) { tapAcc--; bossTap(lvl.boss.x, lvl.boss.y + 8); } }
       }
       for (let k = 0; k < 4; k++) tick(STEP);
       updateGame(4 * STEP, 4 * STEP);
@@ -831,7 +834,7 @@ function start(data) {
   if (location.hash === '#dev') {
     window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
-      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
+      lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; } };
   }
   requestAnimationFrame(frame);
 }

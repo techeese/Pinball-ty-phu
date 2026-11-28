@@ -96,7 +96,7 @@ function hitFlip(b, f) {
   if (HEAT.on) { b.flT = run.time; b.flF = f; }
   if (imp > 320 && f.w < 0) {
     spark(cx + nx * 6, cy + ny * 6, PAPER, 4, 200, 0.25);
-    if ((arena() || bossLv()) && run.m.auto) aimAtBoss(b);
+    if (arena() ? run.m.auto : bossLv()) aimAtBoss(b);
     if (HEAT.on) { heatShot(b, 'flip'); b.shot = { min: b.y, first: 0 }; autoRec().shots++; }
     if (b.vy < -LOB.v && lobOn()) lobStart(b);
   }

@@ -189,6 +189,37 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   await page.mouse.click(box.x + box.width * at.x, box.y + box.height * at.y);
   r = await ev(() => { const P = __pb; P.S.paused = true; return [P.lvl.taps, P.flips[0].press + P.flips[1].press]; });
   check('a tap on the boss throws a ball at him and does not work a flipper', r[0] === 1 && r[1] === 0, r);
+  await ev(() => { __pb.S.paused = false; });
+  await page.waitForTimeout(250);
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.62);
+  r = await ev(() => { const P = __pb; P.S.paused = true; return [P.lvl.taps, P.flips[0].press + P.flips[1].press]; });
+  check('so does a tap anywhere else on the court: on a boss level the flippers are not worked by hand', r[0] === 2 && r[1] === 0, r);
+  r = await ev(() => {
+    const P = __pb, run = T.begin(10, [8, 4, 4, 2, 1]);
+    const auto0 = run.m.auto;
+    for (let i = 0; i < 3; i++) P.launchTile(i);
+    let swung = 0;
+    for (let i = 0; i < 200; i++) { T.step(0.1); if (P.flips[0].auto > 0 || P.flips[1].auto > 0) swung++; if (P.S.screen !== 'play') break; }
+    return { auto0, swung, touches: P.lvl.touches, drains: run.drains, screen: P.S.screen };
+  });
+  check('the flippers play by themselves there, with no card needed, and send the balls at him', r.auto0 === false && r.swung > 5 && r.touches >= 5 && r.drains <= 2, r);
+  r = await ev(() => {
+    const P = __pb, out = {};
+    let run = T.begin(30, [512, 256, 256, 128, 64], { hoopMul: 2, maxb: 1 });
+    out.hp = P.lvl.boss.hpMax; out.power = P.lvBossPower(); out.k = P.dmgK(); out.q = P.LVB.q * (1 + P.LVB.qStep * 2);
+    out.t30 = P.targetFor(30);
+    run = T.begin(30, [1024, 512, 512, 256, 128], { hoopMul: 2, maxb: 1 });
+    out.hp2 = P.lvl.boss.hpMax;
+    run = T.begin(30, [512, 256, 256, 128, 64, 64, 64], { hoopMul: 2, maxb: 1 });
+    out.hp3 = P.lvl.boss.hpMax;
+    const sims = [];
+    for (let i = 0; i < 3; i++) sims.push(P.lvBossSim({ level: 30, tiles: [512, 256, 256, 128, 64], up: { hoopMul: 2, dunkUp: 1, maxb: 1 } }));
+    out.sims = sims.map((q) => [q.won, q.sec, q.clock]);
+    return out;
+  });
+  check('his health is a multiple of what the player can put up at once, not of the level target', Math.abs(r.hp / (r.power * Math.sqrt(r.k) * r.q) - 1) < 0.06 && r.hp < r.t30, r);
+  check('a tray twice as big meets a boss twice as tough; numbers that cannot be up at the same time do not count', Math.abs(r.hp2 / r.hp - 2) < 0.1 && r.hp3 === r.hp, [r.hp, r.hp2, r.hp3]);
+  check('the level-30 boss falls well inside the clock to an ordinary tray', r.sims.every((q) => q[0] && q[1] < q[2] * 0.8), r.sims);
 
   r = await ev(() => { const P = __pb, run = T.begin(11, [8, 4, 4, 2, 1]); return [!!P.lvl.boss, P.lvl.hoops.length, run.target === P.targetFor(11)]; });
   check('level 11 is an ordinary table again', r[0] === false && r[1] >= 1 && r[2], r);

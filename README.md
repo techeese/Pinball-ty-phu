@@ -16,7 +16,8 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   Sau mỗi 5 màn có một **bàn thưởng** 25 giây không thể thua (toàn chong chóng, sân lò xo, trại heo đất,
   mưa bóng): tiền bóng kiếm được đổ vào két, két đầy tới đâu mở rương tới đó (tiền, thêm một quả bóng to,
   nhân đôi cả khay). Màn 10, 20, 30… là **màn trùm**: không có rổ, hạ ông trùm đứng giữa sân là qua màn,
-  được thêm 1 hiệp phụ và chọn thẻ từ Hiếm trở lên.
+  được thêm 1 hiệp phụ và chọn thẻ từ Hiếm trở lên. Ở màn trùm tay gạt tự đánh, chạm đâu trên sân cũng là
+  ném bồi, và máu trùm tính theo sức khay của người chơi (`LVB` trong `src/69-stages.js`) chứ không theo chỉ tiêu.
 - **Sảng khoái**: bóng không rơi, tay gạt tự đánh, không tính giờ. Mở khi bạn tới màn 5 ở chế độ
   Chơi.
 - **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ông trùm đứng ngay

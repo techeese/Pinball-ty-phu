@@ -199,10 +199,18 @@ const BOSS_TABLES = [
   [['add', 210, 330, { k: 2 }], ['mul', 100, 250], ['mul', 320, 250], ['add', 100, 150], ['add', 320, 150], ['add', 150, 380], ['add', 270, 380], ['peg', 58, 196], ['peg', 362, 196]],
   [['mul', 210, 342], ['add', 82, 214, { k: 2 }], ['add', 338, 214, { k: 2 }], ['add', 120, 304], ['add', 300, 304], ['add', 120, 124], ['mul', 300, 124], ['peg', 58, 400], ['peg', 362, 400]],
 ];
-/* hpK: his health, in level targets. A ball meets him far more often than it finds a hoop, and every meeting is a whole
-   flurry, so he needs several targets' worth to make the level last as long as its neighbours (set with the bots).
-   The money his health pays out is still one target, and beating him pays bounty of a target on top. */
-const LVB = { hpK: 11, hpStep: 1, bounty: 0.3, grow: 0.25 };
+/* His health is measured against the player, not against the level: q times what the player can put up at once (his
+   biggest numbers, as many as may be in play together), a little more for each boss after the first. It used to be a
+   number of level targets, which was right at level 10 and far out of reach by level 30: a target grows faster than the
+   numbers in the tray, a level makes up for that with baskets that feed the ball, and a boss gives no baskets. This way
+   the tenth boss is as much of a fight as the first, for whatever build has come that far. Half of what the hoop cards
+   add is counted into his health, so they still make the fight shorter without making it nothing.
+   The money his health pays out is one level target in all, and beating him pays a bounty of a target on top. */
+const LVB = { q: 320, qStep: 0.2, qCap: 5, bounty: 0.3, grow: 0.25, taps: 3 };
+function lvBossPower() {
+  const vs = run.tiles.filter(Boolean).map((t) => t.v).sort((a, b) => b - a).slice(0, Math.max(1, run.m.maxBalls));
+  return vs.reduce((s, v) => s + v, 0);
+}
 function lvBossNo(L) { return Math.floor(L / BOSS_EVERY) - 1; }
 function lvBossDef(n) {
   const def = LV_BOSSES[n % LV_BOSSES.length], lap = Math.floor(n / LV_BOSSES.length);
@@ -210,7 +218,7 @@ function lvBossDef(n) {
   /* the second time round he is the same fellow with a number after his name, and less patient */
   return Object.assign({}, def, { name: def.name + ' đời ' + (lap + 1), every: Math.max(6, def.every - lap) });
 }
-function lvBossHp(L) { const n = lvBossNo(L); return nice(targetFor(L) * (LVB.hpK + LVB.hpStep * Math.min(n, 6))); }
+function lvBossHp(L) { const n = lvBossNo(L); return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap))); }
 function buildBossLevel(L) {
   const n = lvBossNo(L), def = lvBossDef(n), rng = mulberry32(L * 7919 + 17), cyc = Math.floor((L - 1) / LAYOUTS.length);
   lvl = blankLvl(L, 'Đấu trùm');
@@ -218,7 +226,9 @@ function buildBossLevel(L) {
     streak: 0, streakT: 0, streakBest: 0, streakPop: 0, touches: 0, taps: 0, tapT: -9, stopT: -9, ko: 0, koBig: true });
   const o = mkObj('boss', BOSS_AT[0], BOSS_AT[1], { r: BOSS_R, kick: AE.kick, e: 0.5 });
   o.def = def; o.ix = n; o.last = false;
-  o.hpMax = lvBossHp(L);
+  /* (his health was set from the tray as the level began; a level picked up again after a reload keeps that figure) */
+  o.hpMax = run.bossAt === L && run.bossHp > 0 ? run.bossHp : lvBossHp(L);
+  run.bossAt = L; run.bossHp = o.hpMax;
   /* a level that is picked up again (a reload) finds him as hurt as he was */
   o.hp = clamp(o.hpMax - Math.max(0, run.earned || 0), 1, o.hpMax);
   o.st = 'in'; o.stT = 1; o.moveT = (def.every || 10) * 0.8; o.moveIx = 0; o.next = ''; o.hurt = 0; o.stun = 0; o.arm = 0; o.talk = null;
@@ -246,12 +256,13 @@ function buildBossLevel(L) {
 /* said once, the first time a boss level is reached; what the hoop cards do here is said every time they matter */
 function lvBossIntro() {
   if (!live()) return;
-  if (!(S.prof.tut.bossLv >= 1)) storyCard({ cap: 'CỨ ' + BOSS_EVERY + ' MÀN MỘT LẦN', title: 'Màn trùm', btn: 'VÀO TRẬN', lines: [
-    'Màn này không có rổ. Một ông trùm đứng giữa sân: gạt bóng vào hắn, mỗi lần chạm là nện liền ' + flurryN() + ' phát, mỗi phát trừ máu bằng số trên bóng.',
-    'Đánh dồn dập thành LIÊN HOÀN, càng dài càng mạnh. Gõ thẳng vào trùm để ném bồi thêm.',
+  if (!(S.prof.tut.bossLv2 >= 1)) storyCard({ cap: 'CỨ ' + BOSS_EVERY + ' MÀN MỘT LẦN', title: 'Màn trùm', btn: 'VÀO TRẬN', lines: [
+    'Màn này không có rổ. Một ông trùm đứng giữa sân, máu của hắn tính theo sức khay của bạn.',
+    'Tay gạt tự đánh và tự nhắm vào trùm. Bóng chạm trùm là nện liền ' + flurryN() + ' phát, mỗi phát trừ máu bằng số trên bóng.',
+    'Việc của bạn: thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Đánh dồn dập thành LIÊN HOÀN, càng dài càng mạnh.',
     'Hắn giơ tay thủ thì đánh cho hết vạch khiên: hắn choáng và ăn đòn gấp đôi.',
     'Hạ trùm trước khi hết giờ: được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.'] });
-  learnt('bossLv');
+  learnt('bossLv'); learnt('bossLv2');
 }
 function lvBossUpdate(dt) {
   const o = lvl.boss;
@@ -346,6 +357,31 @@ function bonusSim(opt) {
   const res = { table: B.id, u: +Math.log10(1 + B.score / B.base).toFixed(3), got: B.got, score: B.score, base: B.base, hits: run.hitN, dunks: run.dunks, nudges: run.nudges, maxB, objs: n0, miss,
     tray: run.tiles.filter(Boolean).map((t) => t.v), money: run.money, level: run.level, paid: B.paid };
   S.sim = false; S.fxOn = keep.fx; S.bot = null; S.bonusPick = keep.pick;
+  return res;
+}
+/* one boss level played as a player gets it (flippers on automatic), with `taps` throws a second, to see how long he
+   lasts. opt: level, tiles (in units of the level before), types, up, taps */
+function lvBossSim(opt) {
+  opt = opt || {};
+  const keep = { fx: S.fxOn }, L = opt.level || 10, taps = opt.taps === undefined ? LVB.taps : opt.taps;
+  S.sim = true; S.fxOn = false; S.demo = false; S.paused = false; S.bot = null;
+  run = blankRun('normal');
+  run.level = L - 1; run.tiles.fill(null);
+  balls.length = 0; pend.length = 0;
+  for (const id in opt.up || {}) for (let i = 0; i < opt.up[id]; i++) applyUp(UP_BY_ID[id]);
+  (opt.tiles || [8, 4, 4, 2, 1]).forEach((k, i) => addTile(k * unit(L - 1), opt.types && opt.types[i]));
+  startLevel(L);
+  const o = lvl.boss, hp = o.hpMax, power = lvBossPower();
+  let wait = 0, acc = 0, t = 0;
+  while (S.screen === 'play' && t < 400) {
+    wait += 4 * STEP; t += 4 * STEP; acc += 4 * STEP * taps;
+    if (wait > 0.45) { wait = 0; for (let i = 0; i < run.slots; i++) { const tl = run.tiles[i]; if (tl && tl.st === 'ready' && inPlay() < run.m.maxBalls) { launchTile(i); break; } } }
+    while (acc >= 1) { acc--; bossTap(o.x, o.y + 8); }
+    for (let k = 0; k < 4; k++) tick(STEP);
+    updateGame(4 * STEP, 4 * STEP);
+  }
+  const res = { level: L, won: S.screen === 'clear', sec: +(run.timeMax - run.timeLeft).toFixed(1), clock: run.timeMax, hp, power, ratio: Math.round(hp / power), left: +(o.hp / hp).toFixed(3), touches: lvl.touches, taps: lvl.taps, streak: lvl.streakBest, drains: run.drains, k: +dmgK().toFixed(2) };
+  S.sim = false; S.fxOn = keep.fx;
   return res;
 }
 /* every bonus table as it is laid for a plain build: which pieces did not fit, and the tightest gap */
