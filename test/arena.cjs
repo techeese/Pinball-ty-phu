@@ -119,6 +119,22 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   check('a press beside him is not a tap on him', off[0] === n1 && off[1] === 1, off);
   const tv = await st((b) => { const P = __pb; P.balls.push(b); const v = P.tapV(); P.balls.length = 0; return v; }, mkBall(9002, 870, 100, 500));
   check('with a big ball in play a tap is worth more', tv === 174, tv);
+  /* the net under the flippers: every court has it from the start; it saves one falling ball and then has to mend */
+  const net0 = await st(() => [__pb.run.m.net, __pb.lvl.netCd <= 0, __pb.upLv ? 0 : 0]);
+  check('a court has its net from the first minute', net0[0] === 1 && net0[1], net0);
+  await st((b) => { const P = __pb; P.balls.length = 0; b.x = 210; b.y = P.NET_Y - 30; b.vy = 420; b.saveT = 0; P.balls.push(b); P.S.hintLock = 0; }, mkBall(9010, 500, 0, 0));
+  await page.waitForTimeout(260);
+  const net1 = await st(() => { const P = __pb, b = P.balls.find((q) => q.id === 9010); return [!!b && !b.dead, b ? b.vy < 0 || b.y < P.NET_Y - 20 : null, b ? b.v : null, Math.round(P.lvl.netCd), P.AR().flags.net, (P.S.hint || {}).text || '']; });
+  check('a falling ball is thrown back up by the net and keeps its number; the net then takes 20 seconds to mend, and says so the first time', net1[0] && net1[1] && net1[2] === 500 && net1[3] === 20 && net1[4] === 1 && /LƯỚI CỨU/.test(net1[5]) && /20 giây/.test(net1[5]), net1);
+  await st((b) => { const P = __pb; P.balls.length = 0; b.x = 210; b.y = P.NET_Y - 30; b.vy = 420; b.saveT = 0; P.balls.push(b); }, mkBall(9011, 500, 0, 0));
+  await page.waitForTimeout(700);
+  const net2 = await st(() => { const P = __pb, b = P.balls.find((q) => q.id === 9011); return [!b || b.dead, P.lvl.netCd > 15]; });
+  check('while the net mends, the next ball to fall is lost', net2[0] && net2[1], net2);
+  /* a ball that something else will save is left to it: the net stays whole */
+  await st((b) => { const P = __pb; P.balls.length = 0; P.lvl.netCd = 0; b.clone = false; b.tile = -1; b.x = 210; b.y = P.NET_Y - 30; b.vy = 420; b.saveT = 3; P.balls.push(b); }, mkBall(9012, 500, 0, 0));
+  await page.waitForTimeout(700);
+  const net3 = await st(() => { const P = __pb, b = P.balls.find((q) => q.id === 9012); const r = [!!b && !b.dead, P.lvl.netCd <= 0, b ? b.saveT : null]; P.balls.length = 0; return r; });
+  check('a ball that is being saved anyway does not use the net up', net3[0] && net3[1] && net3[2] === 0, net3);
   await st(() => { const o = __pb.lvl.boss; o.hpMax = o.hp = window.__hp; __pb.run.target = o.hpMax; __pb.run.earned = 0; __pb.AR().c.hp = o.hp; o.st = 'idle'; o.stun = 0; __pb.lvl.streak = 0; __pb.run.fever = 0; __pb.run.feverT = 0; });
   const wh = await st(() => { const P = __pb, o = P.lvl.boss; o.st = 'idle'; P.putGear(2, 'cone', 3); P.putGear(3, 'shoe', 1); P.bossMove(o, 'whistle'); return P.lvl.gearAt.map((q) => q && [q.gear + q.tier, q.pen > 0]); });
   check('the whistle bans the best piece for a while', wh[2][1] === true && wh.filter((q) => q && q[1]).length === 1, wh);
@@ -185,7 +201,9 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   await page.click('#au-base'); await page.waitForTimeout(80);
   await page.click('#au-net'); await page.waitForTimeout(80);
   const up = await st(() => { const P = __pb; return [P.slotsOpen(), P.run.slots, P.run.tiles.filter(Boolean).length, P.ballBase(), P.run.tiles.filter(Boolean).map((t) => t.v), P.lvl.gearAt[2].label, P.run.m.net, P.run.money, P.run.m.add]; });
-  check('buying there opens a slot, adds a ball, pumps the balls up (gear follows), hangs a net', JSON.stringify(up) === JSON.stringify([5, 2, 2, 15, [15, 15], '+120', 1, 100000 - 3200 - 2400 - 4800 - 40000, 15]), up);
+  check('buying there opens a slot, adds a ball, pumps the balls up (gear follows), makes the net mend faster', JSON.stringify(up) === JSON.stringify([5, 2, 2, 15, [15, 15], '+120', 2, 100000 - 3200 - 2400 - 4800 - 12000, 15]), up);
+  const nt = await st(() => document.getElementById('au-net').textContent);
+  check('the net upgrade says how fast the net mends now and next', /Lưới hồi nhanh/.test(nt) && /13 → 8 giây/.test(nt), nt);
   await page.click('#arTabCup'); await page.waitForTimeout(100);
   await page.click('#at-power'); await page.waitForTimeout(80);
   await page.click('#at-power'); await page.waitForTimeout(80);

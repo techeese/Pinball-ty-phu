@@ -65,7 +65,8 @@ function skillOpen(sk) { return AR().kills >= sk.need; }
 function skillCd(sk) { return sk.cd * Math.pow(0.92, treeLv('cool')); }
 /* the run's own modifiers that the rest of the game reads */
 function arenaApply() {
-  run.m.add = ballBase(); run.m.net = upLv('net'); run.m.hoopMul = dmgK();
+  /* the net under the flippers is there from the first minute; what the court's money buys is how fast it mends */
+  run.m.add = ballBase(); run.m.net = 1 + upLv('net'); run.m.hoopMul = dmgK();
   run.m.feverDur = AE.fastT; run.m.feverMul = 2; run.m.auto = !AR().flags.manual; run.m.maxBalls = 9; run.m.coolK = AE.coolK;
   run.feverNeed = AE.feverN;
 }
@@ -425,6 +426,12 @@ function cutMove(o) {
   ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
   bossSay(o, 'Ơ…?', 1);
   if (live() && !AR().flags.cut) { AR().flags.cut = 1; say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
+}
+/* the first time the net saves a ball, say what it is and that it comes back */
+function arenaNetSaved() {
+  const A = AR();
+  lvl.netSaves = (lvl.netSaves || 0) + 1;
+  if (live() && !A.flags.net) { A.flags.net = 1; S.dirty = true; say('LƯỚI CỨU: lưới dưới tay gạt đỡ một quả bóng rơi, rồi ' + netCooldown() + ' giây sau mới hồi lại. Mua «Lưới hồi nhanh» để hồi sớm hơn', 5, true); }
 }
 function arenaFever() {
   run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;

@@ -17,7 +17,8 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   Chơi.
 - **Đấu Trùm** (thử nghiệm): kiểu idle/merge. Một cái sân được giữ lại mãi, ông trùm đứng ngay
   giữa sân và đồ xếp quanh hắn. Bóng tự chơi, lớn dần nhờ đồ trên sân; chạm trùm là nện liền mấy
-  phát, mỗi phát trừ máu bằng số trên bóng. Rơi xuống là về số gốc. Bốc đồ vào các ô đặt sẵn, kéo
+  phát, mỗi phát trừ máu bằng số trên bóng. Rơi xuống là về số gốc; dưới tay gạt có lưới cứu một
+  quả rồi tự hồi lại. Bốc đồ vào các ô đặt sẵn, kéo
   để đổi chỗ, gộp hai món giống nhau lên cấp. Gõ vào trùm để ném bồi. Đòn nối nhau thành liên
   hoàn, có chí mạng, BỐC LỬA, phá thủ và ngắt chiêu. Có chiêu bấm tay, nâng cấp, cúp giữ mãi, và
   sân vẫn kiếm tiền lúc bạn không mở game.

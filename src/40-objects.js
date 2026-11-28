@@ -201,8 +201,11 @@ function netSave(b) {
   ring(b.x, NET_Y, 8, 60, 0.35, MINT, 5); spark(b.x, NET_Y, MINT, 12, 300, 0.5);
   shake(4); Sfx.save();
   popup(b.x, NET_Y - 34, 'LƯỚI CỨU', MINT, 15, 0.9);
+  if (arena()) arenaNetSaved();
 }
-function netCooldown() { return [0, 20, 13, 8][Math.min(3, run.m.net)]; }
+/* seconds the net takes to mend after a save, by its level (the timed mode stops at 3, Đấu Trùm goes one further) */
+const NET_CD = [0, 20, 13, 8, 5];
+function netCooldown() { return NET_CD[Math.min(NET_CD.length - 1, run.m.net)]; }
 
 /* ---- joy mode: nothing falls off the table ---- */
 /* the spring pad under the flippers throws a ball back up the middle, never twice the same way */

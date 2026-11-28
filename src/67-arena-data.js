@@ -58,7 +58,7 @@ const AUPS = [
   { id: 'base', name: 'Bơm căng', max: 60, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
   { id: 'ball', name: 'Thêm bóng', max: 4, c0: 60, r: 5, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
   { id: 'slot', name: 'Mở thêm ô', max: 9, c0: 80, r: 2.3, tell: () => 'Mở thêm 1 ô đặt đồ (đang mở ' + slotsOpen() + '/' + courtDef().slots.length + ').' },
-  { id: 'net', name: 'Lưới đỡ', max: 3, c0: 1000, r: 9, tell: () => 'Lưới dưới tay gạt hất bóng rơi lên lại, nghỉ ' + [20, 20, 13, 8][Math.min(3, upLv('net') + 1)] + ' giây giữa hai lần.' },
+  { id: 'net', name: 'Lưới hồi nhanh', max: 3, c0: 300, r: 6, tell: () => 'Lưới dưới tay gạt cứu bóng rơi rồi phải hồi lại: hồi trong ' + NET_CD[1 + upLv('net')] + (upLv('net') < 3 ? ' → ' + NET_CD[2 + upLv('net')] : '') + ' giây.' },
   { id: 'luck', name: 'Bốc xịn', max: 5, c0: 440, r: 3.2, tell: () => 'Bốc đồ có ' + (upLv('luck') + 1) * 12 + '% ra thẳng đồ cấp 2.' },
 ];
 /* ---- and the ones bought with trophies: these stay for good ---- */

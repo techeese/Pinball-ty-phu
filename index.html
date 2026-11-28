@@ -114,7 +114,8 @@ body{
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 /* profile card on the menu, the profile screen, toasts */
 #ovMenu{gap:11px}
-.prof{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:11px 14px 10px;font-family:var(--body);cursor:pointer;touch-action:manipulation}
+.prof{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:11px 12px 10px 14px;font-family:var(--body);cursor:pointer;touch-action:manipulation}
+.prof .go{font:400 30px/1 var(--display);color:var(--punch);padding-bottom:4px}
 .prof:active{transform:translate(2px,3px);box-shadow:3px 3px 0 var(--punch)}
 .emb{width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);background:var(--tc,#9db0ff);display:grid;place-items:center;
   font:400 17px/1 var(--display);color:var(--ink);box-shadow:inset 0 -5px 0 rgba(16,21,74,.16)}
@@ -237,9 +238,11 @@ div.sg{cursor:default}
         <span class="ln" id="mStars"></span>
         <span class="ln" id="mBest"></span>
       </span>
+      <span class="go" aria-hidden="true">›</span>
     </button>
     <div class="links">
       <button class="link" id="bRules" type="button">Luật chơi và hướng dẫn</button>
+      <button class="link" id="bAchM" type="button">Thành tích</button>
       <button class="link" id="bSetM" type="button">Cài đặt</button>
     </div>
   </section>
@@ -330,7 +333,7 @@ div.sg{cursor:default}
       <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng và trả về ngần ấy tiền.</p>
-      <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc.</p>
+      <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc. Dưới tay gạt có <b>lưới</b>: nó cứu một quả bóng rơi rồi 20 giây sau mới hồi lại.</p>
       <p><b>Gõ vào trùm</b> để ném bồi: mỗi cú gõ là một đòn bằng một phần năm quả bóng lớn nhất. Không gõ cũng thắng, gõ thì nhanh hơn.</p>
       <p><b>Liên hoàn:</b> các đòn nối nhau trong 2,5 giây thì mỗi đòn mạnh thêm 2%, tới gấp đôi. <b>Chí mạng:</b> cứ mười đòn có một đòn mạnh gấp 2,5. Đòn nào cũng làm đầy vạch lửa dưới thanh máu; đầy vạch là <b>BỐC LỬA</b>, 8 giây mọi thứ gấp đôi.</p>
       <p><b>Bốc đồ</b> đặt một món vào ô trống bất kỳ. Kéo để đổi ô, kéo hai món giống nhau vào nhau để gộp lên cấp, kéo xuống nút BÁN để bán. Chạm vào một món để xem nó làm gì.</p>
@@ -1598,7 +1601,8 @@ function tick(h) {
       if (b.noFlip) { if (b.y < FL.y - 70) b.noFlip = false; }
       else { hitFlip(b, flips[0]); hitFlip(b, flips[1]); }
       if (jm) { if (b.vy > 0 && b.y > NET_Y) padBounce(b); }
-      else if (run.m.net > 0 && lvl.netCd <= 0 && b.vy > 0 && b.y > NET_Y && b.y < NET_Y + 40) netSave(b);
+      /* (Đấu Trùm: a ball that something else is about to save anyway is left to it, and the net stays whole) */
+      else if (run.m.net > 0 && lvl.netCd <= 0 && b.vy > 0 && b.y > NET_Y && b.y < NET_Y + 40 && !(b.saveT > 0 && !b.clone && arena())) netSave(b);
     }
     const s2 = b.vx * b.vx + b.vy * b.vy;
     if (s2 > VMAX * VMAX) { const k = VMAX / Math.sqrt(s2); b.vx *= k; b.vy *= k; }
@@ -1810,8 +1814,11 @@ function netSave(b) {
   ring(b.x, NET_Y, 8, 60, 0.35, MINT, 5); spark(b.x, NET_Y, MINT, 12, 300, 0.5);
   shake(4); Sfx.save();
   popup(b.x, NET_Y - 34, 'LƯỚI CỨU', MINT, 15, 0.9);
+  if (arena()) arenaNetSaved();
 }
-function netCooldown() { return [0, 20, 13, 8][Math.min(3, run.m.net)]; }
+/* seconds the net takes to mend after a save, by its level (the timed mode stops at 3, Đấu Trùm goes one further) */
+const NET_CD = [0, 20, 13, 8, 5];
+function netCooldown() { return NET_CD[Math.min(NET_CD.length - 1, run.m.net)]; }
 
 /* ---- joy mode: nothing falls off the table ---- */
 /* the spring pad under the flippers throws a ball back up the middle, never twice the same way */
@@ -2764,7 +2771,7 @@ const AUPS = [
   { id: 'base', name: 'Bơm căng', max: 60, c0: 120, r: 2.4, tell: () => 'Số gốc của bóng ' + fmt(ballBase()) + ' → ' + fmt(baseAt(upLv('base') + 1)) + '. Đồ trên sân cộng theo số gốc.' },
   { id: 'ball', name: 'Thêm bóng', max: 4, c0: 60, r: 5, tell: () => 'Thêm 1 quả bóng lên sân (đang có ' + ballsOwned() + ').' },
   { id: 'slot', name: 'Mở thêm ô', max: 9, c0: 80, r: 2.3, tell: () => 'Mở thêm 1 ô đặt đồ (đang mở ' + slotsOpen() + '/' + courtDef().slots.length + ').' },
-  { id: 'net', name: 'Lưới đỡ', max: 3, c0: 1000, r: 9, tell: () => 'Lưới dưới tay gạt hất bóng rơi lên lại, nghỉ ' + [20, 20, 13, 8][Math.min(3, upLv('net') + 1)] + ' giây giữa hai lần.' },
+  { id: 'net', name: 'Lưới hồi nhanh', max: 3, c0: 300, r: 6, tell: () => 'Lưới dưới tay gạt cứu bóng rơi rồi phải hồi lại: hồi trong ' + NET_CD[1 + upLv('net')] + (upLv('net') < 3 ? ' → ' + NET_CD[2 + upLv('net')] : '') + ' giây.' },
   { id: 'luck', name: 'Bốc xịn', max: 5, c0: 440, r: 3.2, tell: () => 'Bốc đồ có ' + (upLv('luck') + 1) * 12 + '% ra thẳng đồ cấp 2.' },
 ];
 /* ---- and the ones bought with trophies: these stay for good ---- */
@@ -2965,7 +2972,8 @@ function skillOpen(sk) { return AR().kills >= sk.need; }
 function skillCd(sk) { return sk.cd * Math.pow(0.92, treeLv('cool')); }
 /* the run's own modifiers that the rest of the game reads */
 function arenaApply() {
-  run.m.add = ballBase(); run.m.net = upLv('net'); run.m.hoopMul = dmgK();
+  /* the net under the flippers is there from the first minute; what the court's money buys is how fast it mends */
+  run.m.add = ballBase(); run.m.net = 1 + upLv('net'); run.m.hoopMul = dmgK();
   run.m.feverDur = AE.fastT; run.m.feverMul = 2; run.m.auto = !AR().flags.manual; run.m.maxBalls = 9; run.m.coolK = AE.coolK;
   run.feverNeed = AE.feverN;
 }
@@ -3325,6 +3333,12 @@ function cutMove(o) {
   ring(o.x, o.y, o.r, o.r + 50, 0.35, MINT, 5); shake(5); Sfx.shatter(1);
   bossSay(o, 'Ơ…?', 1);
   if (live() && !AR().flags.cut) { AR().flags.cut = 1; say('NGẮT CHIÊU: đánh trúng đủ ' + cutNeed(o) + ' lần lúc trùm hiện dấu ! thì chiêu của hắn hỏng', 4.5, true); }
+}
+/* the first time the net saves a ball, say what it is and that it comes back */
+function arenaNetSaved() {
+  const A = AR();
+  lvl.netSaves = (lvl.netSaves || 0) + 1;
+  if (live() && !A.flags.net) { A.flags.net = 1; S.dirty = true; say('LƯỚI CỨU: lưới dưới tay gạt đỡ một quả bóng rơi, rồi ' + netCooldown() + ' giây sau mới hồi lại. Mua «Lưới hồi nhanh» để hồi sớm hơn', 5, true); }
 }
 function arenaFever() {
   run.feverT = run.m.feverDur; run.fever = run.feverNeed; run.fevers++;
@@ -5420,7 +5434,7 @@ function uiShow(kind) {
 }
 
 function renderMenu() {
-  const t = tierInfo(), bn = bestOf('normal'), bj = bestOf('joy');
+  const t = tierInfo(), bn = bestOf('normal'), bj = bestOf('joy'), ar = S.prof.arena, bossOn = !!(ar && (ar.kills > 0 || ar.court > 0));
   fillEmb($('mEmb'), t);
   $('mTier').textContent = 'Hạng ' + t.cur.n;
   $('mBar').style.width = Math.round(t.frac * 100) + '%';
@@ -5429,9 +5443,10 @@ function renderMenu() {
   const parts = [];
   if (bn > 1) parts.push('Chơi màn ' + bn);
   if (bj > 1) parts.push('Sảng khoái màn ' + bj);
+  if (bossOn) parts.push('Đấu Trùm sân ' + (ar.court + 1));
   $('mBest').textContent = parts.length ? 'Kỷ lục: ' + parts.join(' · ') : 'Chưa có kỷ lục: chơi một lượt là có';
   /* the five-line how-to is for a first visit; after that the room goes to the profile */
-  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0;
+  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0 || achCount() > 0 || bossOn;
   $('mHow').hidden = back; $('bProf').hidden = !back;
   /* the self-playing mode shows as locked until the timed mode has been taken far enough */
   const open = joyOpen(), jb = $('bJoy');
@@ -5440,8 +5455,7 @@ function renderMenu() {
   $('jLock').hidden = open;
   $('jSub').textContent = open ? 'bóng không rơi, tay gạt tự đánh' : 'mở khi bạn tới màn ' + JOY_AT + ' ở chế độ Chơi';
   /* Đấu Trùm says where the player left off */
-  const ar = S.prof.arena;
-  $('bossSub').textContent = ar && (ar.kills > 0 || ar.court > 0) ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
+  $('bossSub').textContent = bossOn ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
 }
 /* a tap on the locked mode says what opens it, and how far the player has come */
 function joyLocked() {
@@ -5861,6 +5875,8 @@ function bindUi() {
   });
   $('bHelp').addEventListener('click', () => { Sfx.ui(); S.helpFrom = 'pause'; uiShow('help'); });
   $('bProf').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.profFrom = 'menu'; uiShow('prof'); });
+  /* the plain way in from the home screen, there on a first visit too: straight to the achievements */
+  $('bAchM').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.profFrom = 'menu'; S.profTab = 'ach'; uiShow('prof'); });
   $('bProfP').addEventListener('click', () => { Sfx.ui(); S.profFrom = 'pause'; uiShow('prof'); });
   $('eProf').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); S.profFrom = 'over'; uiShow('prof'); });
   $('bProfBack').addEventListener('click', () => { previewTok++; Sfx.ui(); uiShow(S.profFrom || 'menu'); });

@@ -104,7 +104,8 @@ body{
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 /* profile card on the menu, the profile screen, toasts */
 #ovMenu{gap:11px}
-.prof{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:11px 14px 10px;font-family:var(--body);cursor:pointer;touch-action:manipulation}
+.prof{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:11px 12px 10px 14px;font-family:var(--body);cursor:pointer;touch-action:manipulation}
+.prof .go{font:400 30px/1 var(--display);color:var(--punch);padding-bottom:4px}
 .prof:active{transform:translate(2px,3px);box-shadow:3px 3px 0 var(--punch)}
 .emb{width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);background:var(--tc,#9db0ff);display:grid;place-items:center;
   font:400 17px/1 var(--display);color:var(--ink);box-shadow:inset 0 -5px 0 rgba(16,21,74,.16)}

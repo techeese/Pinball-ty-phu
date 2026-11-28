@@ -26,6 +26,15 @@ const LOG = [];
   await page.waitForTimeout(1500);
   check('demo has balls bouncing', await st(() => __pb.balls.length) > 0);
   check('a first visit shows the five-line how-to and no profile card yet', await st(() => !document.getElementById('mHow').hidden && document.getElementById('bProf').hidden));
+  /* the achievements can be reached from the home screen on a first visit too */
+  await page.click('#bAchM'); await page.waitForTimeout(450);
+  const ach0 = await st(() => [document.getElementById('ovProf').classList.contains('on'), document.getElementById('tabAch').classList.contains('on'), __pb.S.profTab, document.querySelectorAll('#pfBody > *').length > 3]);
+  check('the home screen has a plain link to the achievements, and it opens them', JSON.stringify(ach0) === JSON.stringify([true, true, 'ach', true]), ach0);
+  await page.click('#bProfBack'); await page.waitForTimeout(450);
+  check('closing them leads back to the home screen', await st(() => document.getElementById('ovMenu').classList.contains('on') && !document.getElementById('ovProf').classList.contains('on')));
+  /* someone who has only played Đấu Trùm gets the profile card as well, with the court he has reached on it */
+  const bo = await st(() => { const P = __pb; P.S.prof.arena = P.blankArena(); P.S.prof.arena.kills = 7; P.S.prof.arena.court = 1; P.renderMenu(); const r = [document.getElementById('bProf').hidden, document.getElementById('mHow').hidden, document.getElementById('mBest').textContent, !!document.querySelector('#bProf .go')]; P.S.prof.arena = null; P.renderMenu(); r.push(document.getElementById('bProf').hidden); return r; });
+  check('a player who only knows Đấu Trùm sees the profile card too, and it shows that it opens', JSON.stringify(bo) === JSON.stringify([false, true, 'Kỷ lục: Đấu Trùm sân 2', true, true]), bo);
   await page.click('#bPlay');
   await page.waitForTimeout(300);
   check('the coach points at a number to tap before the first launch', await st(() => __pb.S.coach && __pb.S.coach.kind === 'tap' && __pb.S.coach.i === 0 && /thả bóng/.test(__pb.S.hint.text)), await st(() => [__pb.S.coach, __pb.S.hint && __pb.S.hint.text]));

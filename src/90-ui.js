@@ -120,7 +120,7 @@ function uiShow(kind) {
 }
 
 function renderMenu() {
-  const t = tierInfo(), bn = bestOf('normal'), bj = bestOf('joy');
+  const t = tierInfo(), bn = bestOf('normal'), bj = bestOf('joy'), ar = S.prof.arena, bossOn = !!(ar && (ar.kills > 0 || ar.court > 0));
   fillEmb($('mEmb'), t);
   $('mTier').textContent = 'Hạng ' + t.cur.n;
   $('mBar').style.width = Math.round(t.frac * 100) + '%';
@@ -129,9 +129,10 @@ function renderMenu() {
   const parts = [];
   if (bn > 1) parts.push('Chơi màn ' + bn);
   if (bj > 1) parts.push('Sảng khoái màn ' + bj);
+  if (bossOn) parts.push('Đấu Trùm sân ' + (ar.court + 1));
   $('mBest').textContent = parts.length ? 'Kỷ lục: ' + parts.join(' · ') : 'Chưa có kỷ lục: chơi một lượt là có';
   /* the five-line how-to is for a first visit; after that the room goes to the profile */
-  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0;
+  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0 || achCount() > 0 || bossOn;
   $('mHow').hidden = back; $('bProf').hidden = !back;
   /* the self-playing mode shows as locked until the timed mode has been taken far enough */
   const open = joyOpen(), jb = $('bJoy');
@@ -140,8 +141,7 @@ function renderMenu() {
   $('jLock').hidden = open;
   $('jSub').textContent = open ? 'bóng không rơi, tay gạt tự đánh' : 'mở khi bạn tới màn ' + JOY_AT + ' ở chế độ Chơi';
   /* Đấu Trùm says where the player left off */
-  const ar = S.prof.arena;
-  $('bossSub').textContent = ar && (ar.kills > 0 || ar.court > 0) ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
+  $('bossSub').textContent = bossOn ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
 }
 /* a tap on the locked mode says what opens it, and how far the player has come */
 function joyLocked() {
@@ -561,6 +561,8 @@ function bindUi() {
   });
   $('bHelp').addEventListener('click', () => { Sfx.ui(); S.helpFrom = 'pause'; uiShow('help'); });
   $('bProf').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.profFrom = 'menu'; uiShow('prof'); });
+  /* the plain way in from the home screen, there on a first visit too: straight to the achievements */
+  $('bAchM').addEventListener('click', () => { Sfx.init(); Sfx.ui(); S.profFrom = 'menu'; S.profTab = 'ach'; uiShow('prof'); });
   $('bProfP').addEventListener('click', () => { Sfx.ui(); S.profFrom = 'pause'; uiShow('prof'); });
   $('eProf').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); S.profFrom = 'over'; uiShow('prof'); });
   $('bProfBack').addEventListener('click', () => { previewTok++; Sfx.ui(); uiShow(S.profFrom || 'menu'); });

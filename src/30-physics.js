@@ -183,7 +183,8 @@ function tick(h) {
       if (b.noFlip) { if (b.y < FL.y - 70) b.noFlip = false; }
       else { hitFlip(b, flips[0]); hitFlip(b, flips[1]); }
       if (jm) { if (b.vy > 0 && b.y > NET_Y) padBounce(b); }
-      else if (run.m.net > 0 && lvl.netCd <= 0 && b.vy > 0 && b.y > NET_Y && b.y < NET_Y + 40) netSave(b);
+      /* (Đấu Trùm: a ball that something else is about to save anyway is left to it, and the net stays whole) */
+      else if (run.m.net > 0 && lvl.netCd <= 0 && b.vy > 0 && b.y > NET_Y && b.y < NET_Y + 40 && !(b.saveT > 0 && !b.clone && arena())) netSave(b);
     }
     const s2 = b.vx * b.vx + b.vy * b.vy;
     if (s2 > VMAX * VMAX) { const k = VMAX / Math.sqrt(s2); b.vx *= k; b.vy *= k; }
