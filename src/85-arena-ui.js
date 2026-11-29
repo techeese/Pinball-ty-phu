@@ -280,7 +280,7 @@ function drawBoss(c, o) {
   if (o.hurt > 0.05) { c.globalAlpha = alpha * o.hurt * 0.7; c.fillStyle = '#fff'; c.fillRect(-r, -r * 1.1, r * 2, r * 2.2); c.globalAlpha = alpha; }
   c.restore();
   body(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
-  if (lk.num) txt(c, lk.num, 0, r * 0.64, lk.num.length > 2 ? 12 : 15, lk.trim === INK || lk.trim === '#232b78' ? PAPER : INK, null, 0, FD, 400);
+  if (lk.num) txt(c, lk.num, 0, r * 0.64, lk.num.length > 2 ? 12 : 15, lk.numCol || (lk.trim === INK || lk.trim === '#232b78' ? PAPER : INK), null, 0, FD, 400);
 
   /* hat */
   c.strokeStyle = INK; c.lineWidth = 2.5;
@@ -294,6 +294,17 @@ function drawBoss(c, o) {
     case 'crown':
       c.beginPath(); c.moveTo(-20, top + 8); c.lineTo(-22, top - 14); c.lineTo(-10, top - 3); c.lineTo(0, top - 18); c.lineTo(10, top - 3); c.lineTo(22, top - 14); c.lineTo(20, top + 8); c.closePath();
       c.fillStyle = SUN; c.fill(); c.stroke(); c.fillStyle = PUNCH; circ(c, 0, top - 1, 3); c.fill(); break;
+    case 'helmet':      /* a builder's hard hat */
+      c.beginPath(); c.arc(0, top + 10, r * 0.6, Math.PI, 0); c.closePath(); c.fillStyle = SUN; c.fill(); c.stroke();
+      rr(c, -r * 0.74, top + 7, r * 1.48, 7, 3); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, top + 10 - r * 0.6); c.lineTo(0, top + 7); c.stroke(); break;
+    case 'tophat':      /* a banker's top hat */
+      rr(c, -r * 0.4, top - r * 0.52, r * 0.8, r * 0.62, 3); c.fillStyle = INK; c.fill(); c.stroke();
+      c.fillStyle = lk.trim; c.fillRect(-r * 0.4 + 1.5, top - r * 0.06, r * 0.8 - 3, r * 0.12);
+      rr(c, -r * 0.66, top + r * 0.08, r * 1.32, 7, 3); c.fillStyle = INK; c.fill(); c.stroke(); break;
+    case 'visor':       /* a dealer's green eyeshade */
+      c.beginPath(); c.ellipse(0, top + 14, r * 0.8, r * 0.22, 0, Math.PI, 0); c.closePath(); c.fillStyle = '#1fae82'; c.fill(); c.stroke();
+      rr(c, -r * 0.5, top + 6, r, 7, 3); c.fillStyle = lk.trim; c.fill(); c.stroke(); break;
     case 'comb':
       c.fillStyle = '#ff3b30';
       for (const q of [-10, 0, 10]) { circ(c, q, top - 2 - (q === 0 ? 4 : 0), 7); c.fill(); c.stroke(); }
@@ -643,12 +654,14 @@ function showCard() {
   box.textContent = '';
   for (const l of cdx.lines || []) box.append(el('p', '', l));
   $('bStory').textContent = cdx.btn || 'TIẾP';
+  $('bStoryAlt').hidden = !cdx.alt; $('bStoryAlt').textContent = cdx.alt || '';
   uiShow('story');
 }
-function cardOk() {
+function cardOk(other) {
   const cdx = cardQ.shift();
   uiHide(); S.paused = false;
-  if (cdx && cdx.then) cdx.then();
+  const go = cdx && (other ? cdx.thenAlt : cdx.then);
+  if (go) go();
   if (cardQ.length && !$('ovStory').classList.contains('on') && !$('ovComic').classList.contains('on')) showCard();
   if (S.dirty) saveBest();
 }

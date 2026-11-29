@@ -10,7 +10,13 @@ const CHAPTERS = [
   { name: 'Sàn Chứng Khoán', boss: 2 },
   { name: 'Ngõ Cầm Đồ', boss: 3 },
   { name: 'Cung điện Lạm Phát', boss: 4 },
+  { name: 'Công Trường Tháp Vàng', boss: 5 },
+  { name: 'Phố Biển Hiệu', boss: 6 },
+  { name: 'Sòng Bài Nổi', boss: 7 },
+  { name: 'Chợ Tiền Ảo', boss: 8 },
+  { name: 'Tháp Ngân Hàng', boss: 9 },
 ];
+STORY.chapters = CHAPTERS.length;
 const STORY_PAGES = (() => {
   const P = {};
   const pages = (key, cap, btn, list) => { list.cap = cap; list.btn = btn; P[key] = list; };
@@ -125,25 +131,149 @@ const STORY_PAGES = (() => {
     { bg: ['palace'], it: [['boss', 4, 258, 94, 0.86, 'idle'], ['sfx', '×2', 150, 60, 24, -0.2, SUN], ['sfx', '×2', 338, 46, 20, 0.2, SUN], ['sfx', '×2', 186, 112, 17, 0.1, SUN],
       ['say', 124, 8, 176, 'Ta in thêm một ít. Rồi thêm ít nữa. Vui mà!', 250, 48], ['bi', 70, 110, 22, 'angry', { look: 1 }]] },
     { bg: ['flat', { col: '#3b3f6b', rays: 'rgba(255,201,40,.22)', at: [104, 104] }], it: [['bi', 104, 104, 36, 'grit', { arms: 'fist' }],
-      ['shout', 178, 14, 150, 'Số của ông chỉ phồng lên. Số của tớ là tự kiếm!', 150, 82], ['capb', 'Mười màn cuối cùng.']] },
+      ['shout', 178, 14, 150, 'Số của ông chỉ phồng lên. Số của tớ là tự kiếm!', 150, 82], ['capb', 'Mười màn cuối của Phần 1.']] },
   ]);
-  pages('b5', 'CHƯƠNG 5 · TRÙM CUỐI: VUA LẠM PHÁT', 'VÀO TRẬN', [
+  pages('b5', 'CHƯƠNG 5 · TRÙM: VUA LẠM PHÁT', 'VÀO TRẬN', [
     { bg: ['palace'], it: [['boss', 4, 258, 94, 0.88, 'talk'], ['bi', 96, 107, 26, 'angry', { look: 1 }], kid2(38, 'angry', { look: 1 }), kid4(150, 'angry', { look: 1 }),
       ['shout', 140, 4, 170, 'Tiền của các ngươi, mai chỉ còn một nửa!', 250, 46]] },
     { bg: ['flat', { col: '#d63b3b', rays: 'rgba(255,201,40,.25)', at: [186, 100] }], it: [['bi', 186, 100, 34, 'grit', { arms: 'fist' }], ['ball', '2', 82, 120, 20, 'grit'], ['ball', '4', 292, 118, 23, 'grit'],
-      ['shout', 96, 6, 190, 'Còn bọn tớ thì hôm nay đông gấp đôi!', 186, 62], ['capb', 'Trận cuối. Đánh hết sức!']] },
+      ['shout', 96, 6, 190, 'Còn bọn tớ thì hôm nay đông gấp đôi!', 186, 62], ['capb', 'Trận cuối của Phần 1. Đánh hết sức!']] },
   ]);
-  pages('o5', 'CHƯƠNG 5 · XONG', 'TIẾP', [
+  pages('o5', 'CHƯƠNG 5 · HẾT PHẦN 1', 'NHẬN THƯỞNG', [
     { bg: ['palace'], it: [['boss', 4, 252, 102, 0.7, 'ko'], ['sfx', 'XÌIII…', 120, 56, 30, -0.12, PAPER], ['say', 196, 8, 140, 'Ta… xẹp mất rồi…', 254, 60]] },
     { bg: ['street'], it: [['sign', 268, 76, 168, 80, ['Giá: 1 TỶ', '!ĐÃ THANH TOÁN'], -0.04], ['bi', 84, 107, 27, 'cheer', { arms: 'up', crown: true }], ['coins', 150, 150, 9, 60, 6],
       ['cap', 'Giá sân trở về một tỷ. Và lần này thì Bi có đủ.']] },
-  ]);
-  pages('end', 'HẾT TRUYỆN', 'XEM KẾT QUẢ', [
     { bg: ['street', { dawn: true }], it: [['hoop', 44, 136, 1], ['sign', 232, 76, 190, 80, ['!SÂN PHỐ RỔ', 'của cả xóm', 'mở cửa suốt đêm'], 0.03, '#fff8ea'],
       ['cap', 'Sáng hôm sau, tấm bảng cũ được thay bằng tấm mới.']] },
     { bg: ['street', { dawn: true }], it: [kid2(60, 'think', { look: 1 }), kid4(112, 'happy', { look: 1 }), ['bi', 266, 105, 28, 'happy', { crown: true, num: '1B', look: -1 }],
       ['say', 8, 8, 150, 'Thành tỷ phú rồi, giờ cậu làm gì?', 96, 94], ['say', 196, 16, 150, 'Làm gì à? Nảy tiếp chứ!', 258, 62]] },
-    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 106, 32, 'cheer', { arms: 'up', crown: true, num: '1B' }], ['sfx', 'HẾT', 186, 26, 30, -0.05],
+    { bg: ['flat', { col: '#2b44e0', at: [116, 104] }], it: [['bi', 116, 108, 30, 'wow', { crown: true, num: '1B', look: 1 }], ['note', 268, 92, 130, 86, ['!THÔNG BÁO', 'Cả ngõ Phố Rổ', 'đã có chủ mới', '— Tháp Vàng —'], 0.06],
+      ['cap', 'Hết Phần 1. Nhưng ngay sáng hôm ấy, cả ngõ nhận được cùng một lá thư…']] },
+  ]);
+
+  /* a boss page's first panel in part two: the boss on the right says his line, Bi answers from the left
+     (the balloons are kept off the boss's hat) */
+  const faceOff = (bg, n, line, reply, o) => ({ bg, it: [['boss', n, 298, 98, 0.8, 'talk'], ['bi', 54, 111, 22, 'angry', Object.assign({ look: 1 }, o)],
+    ['shout', 26, 6, 178, line, 262, 78], ['say', 92, 88, 124, reply, 78, 108]] });
+
+  /* ====================== part two: the big city ======================
+     The court is saved, but the whole lane has been bought to build a tower on. To buy it back takes a thousand
+     billion, and five powers of the city hold a piece of the land each. */
+
+  /* ---------- chapter 6: the building site ---------- */
+  pages('c6', 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG', 'VÀO SÂN', [
+    { bg: ['site'], it: [['bi', 78, 110, 22, 'wow', { look: 1 }], kid2(128, 'sad', { look: 1 }),
+      ['cap', 'Thành phố Số. Nhìn đâu cũng thấy công trường của Tập đoàn Tháp Vàng.']] },
+    { bg: ['site'], it: [['sign', 250, 84, 176, 70, ['!THÁP VÀNG 99 TẦNG', 'xây trên ngõ Phố Rổ', 'Khởi công: tuần sau'], -0.03], ['bi', 76, 107, 25, 'angry', { look: 1 }],
+      ['say', 8, 34, 120, 'Trên ngõ của bọn tớ á?!', 72, 84]] },
+    { bg: ['flat', { col: '#3f5a78', rays: 'rgba(255,201,40,.2)', at: [104, 104] }], it: [['bi', 104, 104, 36, 'grit', { arms: 'fist' }],
+      ['shout', 176, 10, 156, 'Một tỷ cứu được cái sân. Cứu cả ngõ thì cần MỘT NGHÌN TỶ!', 150, 82], ['capb', 'Năm mảnh đất, năm ông chủ. Lại nảy thôi.']] },
+  ]);
+  pages('b6', 'CHƯƠNG 6 · TRÙM: BÀ TRÙM ĐỊA ỐC', 'VÀO TRẬN', [
+    faceOff(['site'], 5, 'Đất này của ta. Sân của các ngươi chỉ là ô đỗ xe!', 'Sân bóng không phải chỗ đỗ xe!'),
+    { bg: ['flat', { col: '#f2b400', rays: 'rgba(16,21,74,.14)', at: [262, 96] }], it: [['boss', 5, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }],
+      ['capb', 'Bà ta dựng rào chắn rồi tự vá lại. Phá thế thủ trước, đánh dồn sau.']] },
+  ]);
+  pages('o6', 'CHƯƠNG 6 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['site'], it: [['boss', 5, 256, 98, 0.84, 'ko'], ['sfx', 'RẦM!', 104, 56, 32, -0.14], ['note', 150, 124, 78, 44, ['!SỔ ĐỎ', 'mảnh 1'], -0.2],
+      ['say', 190, 8, 150, 'Thôi… ta bán lại, giá gốc.', 256, 58]] },
+    { bg: ['neon'], it: [['bi', 80, 110, 23, 'happy', { arms: 'up' }], kid2(134, 'cheer'),
+      ['cap', 'Mảnh đất đầu tiên đã về. Còn bốn mảnh, mỗi mảnh một ông chủ.'], ['shout', 196, 132, 150, 'Mua đi! Mua nữa đi!', 330, 120]] },
+  ]);
+
+  /* ---------- chapter 7: the street of signs ---------- */
+  pages('c7', 'CHƯƠNG 7 · PHỐ BIỂN HIỆU', 'VÀO SÂN', [
+    { bg: ['neon'], it: [['bi', 76, 110, 22, 'wow', { look: 1 }], kid2(126, 'wow', { look: 1 }), kid4(176, 'happy', { look: 1 }),
+      ['capb', 'Phố Biển Hiệu. Ở đây đèn không bao giờ tắt, còn ví thì không bao giờ đầy.']] },
+    { bg: ['neon'], it: [['boss', 6, 298, 98, 0.8, 'idle'], kid2(44, 'cheer', { look: 1 }), ['bi', 104, 109, 23, 'think', { look: 1 }],
+      ['say', 96, 6, 150, 'Bóng mới! Bóng xịn! Trả góp không đồng!', 266, 80], ['say', 6, 62, 70, 'Tớ muốn!', 44, 100]] },
+    { bg: ['neon'], it: [kid2(58, 'sad'), kid4(110, 'sad'), ['bi', 262, 107, 26, 'angry', { look: -1, arms: 'point' }],
+      ['cap', 'Tới tối, cả bọn hết sạch tiền mà chẳng nhớ nổi đã mua gì.'], ['say', 176, 46, 150, 'Phải tắt cái biển to nhất kia đi.', 262, 80]] },
+  ]);
+  pages('b7', 'CHƯƠNG 7 · TRÙM: ÔNG HOÀNG QUẢNG CÁO', 'VÀO TRẬN', [
+    faceOff(['neon'], 6, 'Mua đi! Mua nữa đi! Không cần cũng mua!', 'Tớ chỉ cần cái ngõ của tớ.'),
+    { bg: ['flat', { col: '#ff3ea5', at: [272, 104] }], it: [['boss', 6, 272, 106, 0.78, 'talk'], ['sfx', 'SALE!!!', 150, 92, 28, -0.14, SUN],
+      ['bi', 60, 122, 20, 'wow', { feet: false, tilt: -0.5 }], ['cap', 'Hắn quát rất to. Bóng văng ra thì gom lại rồi đánh tiếp.']] },
+  ]);
+  pages('o7', 'CHƯƠNG 7 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['neon', { off: true }], it: [['boss', 6, 258, 98, 0.84, 'ko'], ['sfx', 'TẮT!', 104, 60, 32, -0.14, PAPER],
+      ['say', 180, 8, 170, 'Hết… hết ngân sách quảng cáo rồi.', 258, 58]] },
+    { bg: ['neon', { off: true }], it: [['bi', 78, 110, 23, 'happy'], kid2(130, 'happy'), kid4(180, 'happy'), ['coins', 300, 150, 5, 30, 4],
+      ['cap', 'Đèn tắt, cả phố ngủ được một giấc. Mảnh đất thứ hai đã về.'], ['say', 204, 104, 150, 'Quay thêm ván nữa là gỡ ngay!', 352, 150]] },
+  ]);
+
+  /* ---------- chapter 8: the casino boat ---------- */
+  pages('c8', 'CHƯƠNG 8 · SÒNG BÀI NỔI', 'VÀO SÂN', [
+    { bg: ['casino'], it: [['bi', 76, 110, 22, 'think', { look: 1 }], kid2(126, 'wow', { look: 1 }),
+      ['cap', 'Sòng Bài Nổi: một con tàu đậu giữa sông, không có đồng hồ và không có cửa sổ.']] },
+    { bg: ['casino'], it: [['boss', 7, 298, 98, 0.8, 'idle'], kid2(66, 'cheer', { look: 1 }), ['coins', 126, 140, 5, 26, 2],
+      ['say', 100, 26, 150, 'Ván đầu ta cho thắng. Thấy dễ chưa?', 264, 84], ['say', 6, 70, 70, 'Dễ thật!', 64, 100]] },
+    { bg: ['casino'], it: [kid2(60, 'sad'), ['bi', 250, 107, 26, 'angry', { look: -1 }],
+      ['cap', 'Tới ván thứ mười thì không còn dễ nữa.'], ['say', 150, 40, 176, 'Máy này chỉ thua một kiểu: mình không chơi theo luật của nó.', 250, 80]] },
+  ]);
+  pages('b8', 'CHƯƠNG 8 · TRÙM: MÁY XÈNG MỘT TAY', 'VÀO TRẬN', [
+    faceOff(['casino'], 7, 'Quay thêm ván nữa là gỡ ngay!', 'Tớ không quay. Tớ nện.'),
+    { bg: ['flat', { col: '#5a2382', rays: 'rgba(255,201,40,.22)', at: [262, 96] }], it: [['boss', 7, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }], ['sfx', '7 7 ?', 150, 60, 26, -0.1, SUN],
+      ['capb', 'Nó vừa hồi máu vừa quát. Đánh dồn dập, đừng để nó kịp quay đủ ba hình.']] },
+  ]);
+  pages('o8', 'CHƯƠNG 8 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['casino'], it: [['boss', 7, 258, 98, 0.84, 'ko'], ['coins', 130, 110, 12, 80, 12], ['sfx', 'KENG!', 96, 50, 32, -0.14],
+      ['say', 190, 22, 150, 'Nổ hũ… mà là hũ của ngươi.', 258, 62]] },
+    { bg: ['bazaar'], it: [['bi', 78, 110, 23, 'happy', { arms: 'up' }], kid2(132, 'cheer'), ['coins', 100, 152, 6, 44, 7],
+      ['capb', 'Tiền thua của cả phố rơi ra như mưa. Mảnh đất thứ ba đã về.'], ['say', 190, 92, 150, 'Lên mặt trăng nào, các bạn nhỏ!', 340, 80]] },
+  ]);
+
+  /* ---------- chapter 9: the market of money that is not there ---------- */
+  pages('c9', 'CHƯƠNG 9 · CHỢ TIỀN ẢO', 'VÀO SÂN', [
+    { bg: ['bazaar'], it: [['bi', 76, 110, 22, 'wow', { look: 1 }], kid4(128, 'think', { look: 1 }),
+      ['capb', 'Chợ Tiền Ảo. Hàng ở đây không sờ được, còn giá thì đổi theo từng phút.']] },
+    { bg: ['bazaar'], it: [['boss', 8, 298, 98, 0.8, 'idle'], ['bi', 46, 110, 22, 'think', { look: 1 }], kid2(104, 'think', { look: 1 }),
+      ['say', 92, 4, 150, 'Đồng Ảo sắp lên mặt trăng! Mua trước khi quá muộn!', 266, 82], ['say', 134, 92, 104, 'Mặt trăng có xa không ạ?', 122, 112]] },
+    { bg: ['bazaar', { down: true }], it: [kid2(58, 'wow'), kid4(110, 'sad'), ['bi', 258, 107, 26, 'angry', { look: -1 }], ['sfx', 'RƠI!', 96, 82, 26, 0.16, '#ff5a6e'],
+      ['capb', 'Hoá ra mặt trăng là một con dốc.'], ['say', 190, 62, 150, 'Số thật thì phải tự nảy mà ra.', 258, 82]] },
+  ]);
+  pages('b9', 'CHƯƠNG 9 · TRÙM: TAY BUÔN TIỀN ẢO', 'VÀO TRẬN', [
+    faceOff(['bazaar', { down: true }], 8, 'Lên mặt trăng! Bám chắc vào!', 'Xuống đất nói chuyện đã!', { arms: 'point' }),
+    { bg: ['flat', { col: '#0e5a66', rays: 'rgba(166,226,46,.25)', at: [262, 96] }], it: [['boss', 8, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }],
+      ['capb', 'Hắn đủ cả ba chiêu và ra chiêu nhanh. Giữ bóng trên sân càng lâu càng tốt.']] },
+  ]);
+  pages('o9', 'CHƯƠNG 9 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['bazaar', { down: true }], it: [['boss', 8, 262, 100, 0.84, 'ko'], ['sfx', 'XẸT!', 96, 100, 32, -0.14, PAPER], ['say', 60, 8, 150, 'Về… về không rồi.', 232, 78]] },
+    { bg: ['dark'], it: [['bi', 78, 107, 25, 'smile', { look: 1 }], kid2(132, 'happy'),
+      ['fn', (c) => { c.save(); c.globalAlpha = 0.62; c.fillStyle = '#05061c'; c.fillRect(244, 20, 96, 116); c.fillRect(262, 4, 60, 18); c.restore(); c.fillStyle = SUN; c.fillRect(264, 60, 20, 8); c.fillRect(300, 60, 20, 8); }],
+      ['cap', 'Mảnh đất thứ tư đã về. Chỉ còn toà tháp cao nhất thành phố.'], ['say', 190, 146, 170, 'Ta to quá, không ai dám để ta đổ.', 292, 132]] },
+  ]);
+
+  /* ---------- chapter 10: the bank tower ---------- */
+  pages('c10', 'CHƯƠNG 10 · THÁP NGÂN HÀNG', 'VÀO SÂN', [
+    { bg: ['bank'], it: [['bi', 76, 111, 21, 'wow', { look: 1 }], kid2(124, 'wow', { look: 1 }),
+      ['cap', 'Tháp Ngân Hàng. Tiền của cả thành phố nằm trong này, kể cả tiền của Phố Rổ.']] },
+    { bg: ['bank'], it: [['boss', 9, 298, 98, 0.8, 'idle'], ['note', 204, 110, 50, 66, ['MẪU', '70', 'trang'], -0.1], ['bi', 74, 108, 24, 'wow', { look: 1 }],
+      ['say', 92, 4, 150, 'Gửi thì dễ. Rút thì… điền mẫu này đã.', 264, 82], ['say', 6, 52, 124, 'Bảy mươi trang?!', 72, 84]] },
+    { bg: ['flat', { col: '#7d2b22', rays: 'rgba(255,201,40,.22)', at: [186, 100] }], it: [['bi', 186, 100, 34, 'grit', { arms: 'fist' }], ['ball', '2', 82, 120, 20, 'grit'], ['ball', '4', 292, 118, 23, 'grit'],
+      ['shout', 100, 6, 180, 'Vậy thì bọn tớ rút bằng tay gạt!', 186, 62], ['capb', 'Mười màn cuối của Phần 2.']] },
+  ]);
+  pages('b10', 'CHƯƠNG 10 · TRÙM: NGÂN HÀNG NUỐT CHỬNG', 'VÀO TRẬN', [
+    faceOff(['bank'], 9, 'Ta to quá rồi, không ai dám để ta đổ!', 'Tớ dám.'),
+    { bg: ['flat', { col: '#963a2e', rays: 'rgba(255,248,234,.2)', at: [262, 96] }], it: [['boss', 9, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'grit', { look: 1, arms: 'fist' }],
+      ['capb', 'Trùm cuối Phần 2: thủ, hồi máu, quát, đủ cả, và ra chiêu rất nhanh.']] },
+  ]);
+  pages('o10', 'CHƯƠNG 10 · HẾT PHẦN 2', 'TIẾP', [
+    { bg: ['bank'], it: [['boss', 9, 250, 100, 0.84, 'ko'], ['coins', 120, 120, 12, 80, 15], ['sfx', 'ẦM!', 100, 50, 34, -0.14],
+      ['say', 176, 4, 170, 'Đổ… thật rồi. Cứu trợ đâu?!', 250, 56]] },
+    { bg: ['street', { dawn: true }], it: [['sign', 250, 76, 176, 80, ['!NGÕ PHỐ RỔ', 'của cả xóm', 'không bán'], 0.03, '#fff8ea'], ['bi', 84, 105, 27, 'cheer', { arms: 'up', crown: true, num: '1T' }], kid2(150, 'cheer'),
+      ['cap', 'Một nghìn tỷ, đủ từng đồng. Cả ngõ đã về tay cả xóm.']] },
+  ]);
+  /* shown after the last chapter there is yet, while the story is not all written */
+  pages('tbc10', 'CÒN TIẾP', 'XEM KẾT QUẢ', [
+    { bg: ['dark'], it: [['fn', (c) => { circ(c, 300, 62, 30); c.fillStyle = 'rgba(255,246,194,.2)'; c.fill(); circ(c, 300, 62, 22); c.fillStyle = '#fff6c2'; c.fill(); c.save(); c.globalAlpha = 0.9; c.fillStyle = '#05061c'; c.beginPath(); c.moveTo(190, 118); c.lineTo(340, 118); c.lineTo(318, 146); c.lineTo(208, 146); c.closePath(); c.fill(); c.fillRect(258, 44, 6, 76); c.beginPath(); c.moveTo(264, 48); c.lineTo(318, 78); c.lineTo(264, 100); c.closePath(); c.fill(); c.restore(); c.strokeStyle = 'rgba(255,248,234,.4)'; c.lineWidth = 2.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(20 + i * 96, 156 + (i % 2) * 6); c.quadraticCurveTo(50 + i * 96, 146 + (i % 2) * 6, 80 + i * 96, 156 + (i % 2) * 6); c.stroke(); } }], ['coins', 264, 112, 7, 44, 31],
+      ['cap', 'Đêm ấy, ngoài khơi có một con tàu chở đầy vàng đổi hướng về phía thành phố…']] },
+    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 112, 27, 'happy', { crown: true, num: '1T' }], ['sfx', 'CÒN TIẾP', 186, 26, 28, -0.04],
+      ['capb', 'Phần 3 đang được viết. Lượt chơi của bạn được giữ nguyên để chơi tiếp.']] },
+  ]);
+  /* (the last page of all, for when the twentieth chapter is written) */
+  pages('end', 'HẾT TRUYỆN', 'XEM KẾT QUẢ', [
+    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 112, 27, 'cheer', { arms: 'up', crown: true, num: '∞' }], ['sfx', 'HẾT', 186, 24, 30, -0.05],
       ['capb', '…mà chưa hết đâu: chế độ Vô tận vẫn đang chờ kỷ lục của bạn.']] },
   ]);
   return P;

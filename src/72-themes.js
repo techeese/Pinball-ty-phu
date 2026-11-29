@@ -70,3 +70,64 @@ function themeIx() {
   return Math.floor((Math.max(1, run.level) - 1) / 10) % THEMES.length;
 }
 function theme() { return THEMES[themeIx()]; }
+/* ---------- the looks of the story's second part: the big city ---------- */
+THEMES.push(
+  { id: 'site', name: 'Công Trường Tháp Vàng', floor: '#3f5a78', dark: '#34495f', light: '#527195', line: 'rgba(255,248,234,.42)', apron: '#f2b400', stripe: 'rgba(16,21,74,.5)',
+    /* a blueprint: squared paper, a tower drawn in outline, the arm of a crane */
+    deco(c) {
+      c.strokeStyle = 'rgba(140,220,255,.1)'; c.lineWidth = 1;
+      for (let x = 10; x < FW; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FH); c.stroke(); }
+      for (let y = 10; y < FH; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(FW, y); c.stroke(); }
+      c.strokeStyle = 'rgba(140,220,255,.24)'; c.lineWidth = 2;
+      c.strokeRect(286, 232, 70, 250);
+      for (let y = 262; y < 482; y += 30) { c.beginPath(); c.moveTo(286, y); c.lineTo(356, y); c.stroke(); }
+      c.beginPath(); c.moveTo(72, 500); c.lineTo(72, 190); c.lineTo(210, 190); c.moveTo(72, 190); c.lineTo(46, 216); c.moveTo(72, 190); c.lineTo(120, 232); c.moveTo(190, 190); c.lineTo(190, 236); c.stroke();
+      c.strokeRect(180, 236, 20, 16);
+    } },
+  { id: 'neon', name: 'Phố Biển Hiệu', floor: '#262d86', dark: '#1d2370', light: '#343ca6', line: 'rgba(62,230,193,.55)', apron: '#ff3ea5', stripe: 'rgba(16,21,74,.25)',
+    /* signs by night: tubes of light in three colours, and their glow */
+    deco(c) {
+      const tubes = [[40, 150, 96, 54, '#ff3ea5'], [286, 96, 92, 44, '#ffc928'], [250, 420, 120, 60, '#3ee6c1'], [46, 398, 84, 70, '#ffc928'], [300, 250, 70, 90, '#ff3ea5']];
+      for (const q of tubes) {
+        const g = c.createRadialGradient(q[0] + q[2] / 2, q[1] + q[3] / 2, 6, q[0] + q[2] / 2, q[1] + q[3] / 2, q[2]);
+        g.addColorStop(0, q[4] + '33'); g.addColorStop(1, q[4] + '00');
+        c.fillStyle = g; c.fillRect(q[0] - q[2] / 2, q[1] - q[2] / 2, q[2] * 2, q[3] + q[2]);
+        c.globalAlpha = 0.34; c.strokeStyle = q[4]; c.lineWidth = 3; rr(c, q[0], q[1], q[2], q[3], 10); c.stroke(); c.globalAlpha = 1;
+      }
+    } },
+  { id: 'casino', name: 'Sòng Bài Nổi', floor: '#5a2382', dark: '#4a1c6c', light: '#6f2f9e', line: 'rgba(255,201,40,.5)', apron: '#d63b3b', stripe: 'rgba(255,201,40,.28)',
+    /* a gaming table: the four suits, and the ring of a wheel round the centre circle */
+    deco(c) {
+      const suits = ['♠', '♥', '♦', '♣'];
+      c.globalAlpha = 0.13;
+      for (let r = 0, y = 60; y < FH; y += 74, r++) for (let k = 0, x = 40 + (r % 2) * 42; x < FW; x += 84, k++) txt(c, suits[(r + k) % 4], x, y, 30, (r + k) % 2 ? '#ff7a8a' : PAPER, null, 0, FB, 800);
+      c.globalAlpha = 0.3; c.strokeStyle = SUN; c.lineWidth = 2;
+      circ(c, FW / 2, 332, 96); c.stroke();
+      for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; c.beginPath(); c.moveTo(FW / 2 + Math.cos(a) * 74, 332 + Math.sin(a) * 74); c.lineTo(FW / 2 + Math.cos(a) * 96, 332 + Math.sin(a) * 96); c.stroke(); }
+      c.globalAlpha = 1;
+    } },
+  { id: 'bazaar', name: 'Chợ Tiền Ảo', floor: '#0e5a66', dark: '#0a4954', light: '#157383', line: 'rgba(166,226,46,.5)', apron: '#232b78', stripe: 'rgba(166,226,46,.3)',
+    /* a circuit board, and the path of a rocket that goes up and comes down */
+    deco(c) {
+      const rng = mulberry32(99);
+      c.strokeStyle = 'rgba(166,226,46,.16)'; c.fillStyle = 'rgba(166,226,46,.22)'; c.lineWidth = 2;
+      for (let i = 0; i < 16; i++) {
+        let x = 20 + Math.floor(rng() * 19) * 20, y = 30 + Math.floor(rng() * 28) * 20;
+        c.beginPath(); c.moveTo(x, y);
+        for (let k = 0; k < 3; k++) { if (k % 2) y += (rng() < 0.5 ? -1 : 1) * 40; else x += (rng() < 0.5 ? -1 : 1) * 60; c.lineTo(x, y); }
+        c.stroke(); circ(c, x, y, 3.5); c.fill();
+      }
+      c.setLineDash([7, 8]); c.strokeStyle = 'rgba(255,248,234,.3)'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(40, 520); c.quadraticCurveTo(190, -40, 372, 470); c.stroke(); c.setLineDash([]);
+    } },
+  { id: 'bank', name: 'Tháp Ngân Hàng', floor: '#7d2b22', dark: '#66221b', light: '#963a2e', line: 'rgba(255,201,40,.5)', apron: '#e8e2d0', stripe: 'rgba(16,21,74,.16)',
+    /* dark marble with its veins, and the door of the vault let into the floor */
+    deco(c) {
+      c.strokeStyle = 'rgba(255,233,184,.11)'; c.lineWidth = 2;
+      for (let k = 0; k < 7; k++) { c.beginPath(); c.moveTo(-20, 60 + k * 92); c.bezierCurveTo(110, 20 + k * 92, 230, 130 + k * 92, 440, 50 + k * 92); c.stroke(); }
+      c.globalAlpha = 0.3; c.strokeStyle = SUN; c.lineWidth = 3;
+      circ(c, FW / 2, 332, 60); c.stroke(); circ(c, FW / 2, 332, 22); c.stroke();
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(FW / 2 + Math.cos(a) * 22, 332 + Math.sin(a) * 22); c.lineTo(FW / 2 + Math.cos(a) * 50, 332 + Math.sin(a) * 50); c.stroke(); circ(c, FW / 2 + Math.cos(a) * 60, 332 + Math.sin(a) * 60, 4); c.stroke(); }
+      c.globalAlpha = 1;
+    } },
+);

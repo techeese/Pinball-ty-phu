@@ -1,4 +1,4 @@
-/* Pictures for looking at: every page of the story's comic as the player sees it, and the five courts.
+/* Pictures for looking at: every page of the story's comic as the player sees it, and every look of the court.
    node comicshots.cjs  -> test/out-comic/<key>-<n>.png and court<k>.png   (env KEYS="c1,b1" for some pages only) */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -39,7 +39,7 @@ function fontCss() {
     }
     await page.evaluate(() => { __pb.S.uiLock = 0; __pb.comicNext(); });
   }
-  /* the five looks of the court, on one crowded table of the endless mode */
+  /* every look of the court, on one crowded table of the endless mode */
   await page.evaluate(() => {
     const P = __pb; P.startGame('normal'); P.S.paused = true;
     for (const id of ['xadd', 'xadd', 'xmul', 'pig', 'spin', 'pegs']) P.applyUp(P.UP_BY_ID[id]);
@@ -47,7 +47,8 @@ function fontCss() {
     for (let i = 0; i < 3; i++) P.launchTile(i);
     for (let t = 0; t < 4; t += 4 * P.STEP) { for (let k = 0; k < 4; k++) P.tick(P.STEP); P.updateGame(4 * P.STEP, 4 * P.STEP); }
   });
-  for (let i = 0; i < 5; i++) { await page.evaluate((i) => { __pb.S.themePick = i; __pb.render(); }, i); await page.waitForTimeout(120); await page.screenshot({ path: path.join(OUT, 'court' + (i + 1) + '.png') }); made.push('court' + (i + 1)); }
+  const nT = await page.evaluate(() => __pb.THEMES.length);
+  for (let i = 0; i < nT; i++) { await page.evaluate((i) => { __pb.S.themePick = i; __pb.render(); }, i); await page.waitForTimeout(120); await page.screenshot({ path: path.join(OUT, 'court' + (i + 1) + '.png') }); made.push('court' + (i + 1)); }
   console.log(made.join(' '));
   console.log(errors.length ? 'PAGE ERRORS ' + JSON.stringify(errors) : 'no page errors');
   await browser.close(); server.close();

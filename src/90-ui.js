@@ -129,8 +129,10 @@ function renderMenu() {
   $('mStars').textContent = tierLine(t) + ' · ' + achCount() + '/' + ACH.length + ' thành tích';
   /* the story says where it stands; the endless mode, how far it has been taken */
   const w = storyWhere(), sd = S.prof.story.done;
-  $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name : w.done || sd ? 'đã phá đảo · chơi lại từ đầu' : STORY.chapters + ' chương · ' + storyLast() + ' màn';
+  $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.more ? 'chương ' + w.ch + ' đã mở · màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name
+    : w.done ? (w.wait ? 'đã qua ' + STORY.chapters + '/' + STORY.planned + ' chương · còn tiếp' : 'đã phá đảo · chơi lại từ đầu') : STORY.chapters + ' chương · ' + storyLast() + ' màn';
   $('playSub').textContent = bn > 1 ? 'kỷ lục: màn ' + bn : 'tính giờ, chơi tới khi thua';
+  $('mVer').textContent = 'bản ' + BUILD;
   const parts = [];
   if (bn > 1) parts.push('Vô tận màn ' + bn);
   if (bj > 1) parts.push('Sảng khoái màn ' + bj);
@@ -205,7 +207,7 @@ function renderProf(tab) {
   } else if (tab === 'hs') {
     const q = S.prof.story, w = storyWhere();
     body.append(el('h3', '', 'Cốt truyện'));
-    body.append(el('p', 'empty', (q.done ? 'Đã phá đảo ' + q.done + ' lần. ' : '') + (w.L ? 'Đang ở chương ' + w.ch + ': ' + CHAPTERS[w.ch - 1].name + ', màn ' + w.L + '.' : q.done ? '' : 'Chưa bắt đầu: ' + STORY.chapters + ' chương, ' + storyLast() + ' màn.')));
+    body.append(el('p', 'empty', (q.done ? 'Đã phá đảo ' + q.done + ' lần. ' : '') + (w.L ? 'Đang ở chương ' + w.ch + ': ' + CHAPTERS[w.ch - 1].name + ', màn ' + w.L + '.' : w.wait ? 'Đã qua cả ' + STORY.chapters + ' chương đang có trong ' + STORY.planned + ' chương của truyện. Còn tiếp.' : q.done ? '' : 'Chưa bắt đầu: ' + STORY.chapters + ' chương, ' + storyLast() + ' màn.')));
     if (ballRec('story') > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec('story'))));
     for (const mode of ['normal', 'joy']) {
       body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Vô tận'));
@@ -268,7 +270,7 @@ function renderProf(tab) {
     row('Lượt đã chơi', n('runs'));
     row('Thời gian trên sân', fmtTime(st.time));
     row('Màn đã qua', n('clears'));
-    row('Cốt truyện', S.prof.story.done ? 'đã phá đảo ' + S.prof.story.done + ' lần' : S.prof.story.ch ? 'xong ' + S.prof.story.ch + '/' + STORY.chapters + ' chương' : 'chưa xong chương nào');
+    row('Cốt truyện', S.prof.story.done ? 'đã phá đảo ' + S.prof.story.done + ' lần' : S.prof.story.ch ? 'xong ' + S.prof.story.ch + '/' + STORY.planned + ' chương' : 'chưa xong chương nào');
     row('Màn xa nhất, Vô tận', bestOf('normal') > 0 ? '' + bestOf('normal') : 'chưa có');
     row('Màn xa nhất, Sảng khoái', bestOf('joy') > 0 ? '' + bestOf('joy') : 'chưa có');
     row('Số lần vào rổ', n('dunks'));
@@ -342,7 +344,10 @@ function renderUp() {
   rb.hidden = again;
   if (again) {
     $('upT1').textContent = 'TIẾP SỨC';
-    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.';
+    /* (past the written curve it is the table the pacing starts from that comes down) */
+    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). ' + (run.level > STORY.fixed
+      ? 'Chỉ tiêu màn này giảm thêm ' + Math.round((1 - STORY.ease) * 100) + '%; các màn sau tính theo nhịp chơi của bạn.'
+      : 'Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.');
   }
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
@@ -390,7 +395,7 @@ function renderEnd(kind) {
   const st = $('eStats');
   st.textContent = '';
   const row = (k, v) => { st.append(el('dt', '', k), el('dd', '', v)); };
-  $('eNew').textContent = ''; $('eProf').hidden = kind === 'revive';
+  $('eNew').textContent = ''; $('eAlt').hidden = false; $('eProf').hidden = kind === 'revive';
   if (kind === 'revive') {
     $('eT1').textContent = 'HẾT GIỜ';
     $('eT2').textContent = (lvl.boss ? 'Màn ' + run.level + ': ' + lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu' : 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned))) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
@@ -402,16 +407,17 @@ function renderEnd(kind) {
   } else if (story()) {
     const q = storyState(), k = run.storyWon ? STORY.chapters : storyBack(), got = run.newAch || [];
     if (run.storyWon) {
-      $('eT1').textContent = 'PHÁ ĐẢO!';
-      $('eT2').textContent = 'Bi đã thành tỷ phú và Phố Rổ giữ được sân. Truyện thì hết, Vô tận thì còn mãi.';
+      const all = run.storyWon === 2;
+      $('eT1').textContent = all ? 'PHÁ ĐẢO!' : 'CÒN TIẾP…';
+      $('eT2').textContent = all ? 'Bạn đã đi hết cả ' + STORY.chapters + ' chương của truyện. Truyện thì hết, Vô tận thì còn mãi.' : 'Bạn đã qua cả ' + STORY.chapters + ' chương đang có. Truyện dài ' + STORY.planned + ' chương, các chương sau đang được viết; lượt chơi này được giữ nguyên để chơi tiếp.';
       $('eMain').textContent = 'VỀ MENU';
-      $('eAlt').textContent = 'Chơi lại cốt truyện từ đầu';
+      $('eAlt').textContent = 'Chơi lại cốt truyện từ đầu'; $('eAlt').hidden = !all;
       row('Đã qua', storyLast() + ' màn, ' + STORY.chapters + ' ông trùm');
       row('Số lần phải chơi lại chương', '' + (q.fails || 0));
       row('Tổng thu', '$' + fmt(run.total));
       row('Bóng to nhất', fmt(run.maxBall || 0));
       row('Thẻ đã lấy', '' + run.upList.length);
-      row('Số lần phá đảo', '' + (q.done || 1));
+      if (all) row('Số lần phá đảo', '' + (q.done || 1));
     } else {
       $('eT1').textContent = 'HẾT GIỜ';
       $('eT2').textContent = 'Chương ' + k + ' · ' + CHAPTERS[k - 1].name + ': dừng ở màn ' + run.level + ', ' + (lvl.boss ? lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu.' : 'còn thiếu $' + fmt(Math.max(0, run.target - run.earned)) + '.');
@@ -419,7 +425,7 @@ function renderEnd(kind) {
       $('eAlt').textContent = 'Về menu';
       row('Bắt đầu lại', 'màn ' + ((k - 1) * STORY.per + 1) + ' (đầu chương ' + k + ')');
       row('Tiếp sức', '+1 thẻ từ Hiếm trở lên');
-      row('Chỉ tiêu', 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
+      row('Chỉ tiêu', k * STORY.per > STORY.fixed ? 'màn đầu chương giảm ' + Math.round((1 - STORY.ease) * 100) + '%' : 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
       row('Hiệp phụ', 'ít nhất 1 lần');
       row('Đã thua', (q.tries[k - 1] || 1) + ' lần ở chương này');
     }
@@ -446,6 +452,7 @@ function renderHelp() {
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
   $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
+  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -668,11 +675,12 @@ function bindUi() {
   $('bArBack').addEventListener('click', () => { Sfx.ui(); closeSheet(); });
   for (const b of document.querySelectorAll('#ovArena .tab')) b.addEventListener('click', () => { Sfx.ui(); $('arBody').scrollTop = 0; renderArena(b.dataset.t); });
   $('bStory').addEventListener('click', () => { Sfx.ui(); cardOk(); });
+  $('bStoryAlt').addEventListener('click', () => { Sfx.ui(); cardOk(true); });
   /* the comic: a tap anywhere on the page brings the next panel */
   $('ovComic').addEventListener('click', () => { if (performance.now() > S.uiLock) comicNext(); });
   $('bComicSkip').addEventListener('click', (e) => { e.stopPropagation(); if (performance.now() > S.uiLock) { Sfx.ui(); comicEnd(); } });
   $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else if (story()) { Sfx.ui(); if (run.storyWon) goMenu(); else storyRetry(); } else { Sfx.ui(); startGame(run.mode); } });
-  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else if (story() && run.storyWon) storyNew(); else goMenu(); });
+  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else if (story() && run.storyWon === 2) storyNew(); else goMenu(); });
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
   cv.addEventListener('pointerup', (e) => onUp(e, false));
@@ -793,8 +801,10 @@ function simRun(opt) {
   /* each extra period: the level, and how much of its target had been made when it began and when it ended */
   const lost = [], revs = [];
   let revAt = null;
-  if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
-  const levels = [], maxL = opt.maxLevel || (opt.story ? 99 : 40), trace = {};
+  /* (opt.from: the story is taken up from a remembered run instead of from its first table) */
+  if (opt.story && opt.from) { S.simStory = blankStory(); S.simStory.ch = Math.floor(opt.from.level / STORY.per); if (!storyResume(opt.from)) { S.sim = false; S.fxOn = keep.fx; S.bot = null; return null; } }
+  else if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
+  const levels = [], maxL = opt.maxLevel || (opt.story ? 9999 : 40), trace = {};
   let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
   for (let guard = 0; guard < 6e6; guard++) {
     if (S.screen === 'play' || S.screen === 'clear') {
@@ -822,7 +832,7 @@ function simRun(opt) {
         break;
       }
     } else if (S.screen === 'upgrade') {
-      levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
+      levels.push({ L: run.level, t: +(lvl.clearTime || 0).toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
         gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
@@ -944,7 +954,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

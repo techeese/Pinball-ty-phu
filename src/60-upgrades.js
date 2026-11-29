@@ -73,7 +73,9 @@ for (const u of UPS) UP_BY_ID[u.id] = u;
 /* `rare` is the pick after a boss: nothing common in it, and the two best kinds come up far more often */
 const RAR_W_BOSS = [0, 6, 5, 3];
 function rollOffer(n, rare) {
-  let pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
+  /* (the story is long enough for the cards that have no limit to need one: STORY.pick) */
+  const cap = story() ? STORY.pick : {};
+  let pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && !(cnt(u.id) >= cap[u.id]) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
   let W = RAR_W;
   if (rare) {
     const good = pool.filter((u) => u.rar >= 1);

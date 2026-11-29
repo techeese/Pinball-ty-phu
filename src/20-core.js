@@ -53,10 +53,10 @@ function targetFor(L) {
     return nice(j);
   }
   let t = ECON.T1;
-  /* (the story's targets creep up more slowly and stop creeping after a while; see 71-story.js) */
-  const tale = story(), creep = tale ? STORY.creep : ECON.creep, cap = tale ? STORY.cap : Infinity;
-  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + creep * Math.min(i - 2, cap));
-  return nice(tale ? t * storyEase(L) : t);
+  /* (the story has targets of its own; see 71-story.js) */
+  if (story()) return nice(storyTarget(L));
+  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + ECON.creep * (i - 2));
+  return nice(t);
 }
 function addBase() { return unit(run.level) * run.m.add; }
 /* which note a hit plays. Normally it climbs with the combo; in joy the combo never breaks, so there the hits run up a
@@ -173,6 +173,7 @@ function newRun(mode, tale) {
 
 function startLevel(L) {
   const first = run.level === 0;
+  if (story()) storyPace(L);
   run.level = L; run.earned = 0; run.buys = 0; run.inBonus = 0;
   Sfx.setDense(joy());
   /* joy: money is counted per level (what is left over can only be spent on swapping cards), so buying has a rhythm again */
@@ -630,6 +631,7 @@ function levelClear() {
     if (run.level >= 10 && run.launches - lvl.launch0 === 1) award('oneball');
   }
   if (lvl.revived) { award('comeback'); run.revWon = (run.revWon || 0) + 1; }
+  if (story()) storyCleared();
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
   /* (a boss level is cleared by lvBossDown, which has made its own noise) */
   if (bossLv()) return;
@@ -687,6 +689,15 @@ function timeUp() {
 function offerRare() { return staged() && isBossLevel(run.level); }
 function openUpgrade() {
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, offerRare());
+  /* a run long enough to have taken every card there is gets money for the card it cannot choose, and goes on */
+  if (!S.offer.length) {
+    const gift = buyBase() * 3;
+    S.offer = null; run.money += gift;
+    if (bonusAfter(run.level)) startBonus(); else startLevel(run.level + 1);
+    /* (said after the next table is laid, or the table's own banner would take its place) */
+    banner('HẾT THẺ', 'Không còn thẻ nào để chọn: nhận $' + fmt(gift) + ' thay cho thẻ', 2.6);
+    return;
+  }
   if (run.total > S.best.total && !S.sim && !joy() && !story()) S.best.total = run.total;
   if (live()) { hsUpsert(); saveBest(); }
   /* (the story remembers that this table is won, so a player who leaves now comes back to its cards) */

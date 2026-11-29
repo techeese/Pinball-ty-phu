@@ -202,6 +202,17 @@ const LV_BOSSES = [
     in: 'Lãi mẹ đẻ lãi con. Trả đi.', out: 'Xoá nợ. Coi như chưa gặp.', moves: ['block', 'heal', 'shout'], every: 8 },
   { name: 'Vua Lạm Phát', look: { body: '#d63b3b', trim: '#ffc928', shape: 'round', hat: 'crown', eye: 'big', num: '×2' },
     in: 'Tiền của các ngươi, mai chỉ còn một nửa!', out: 'Ta… xẹp mất rồi…', moves: ['shout', 'block', 'heal'], every: 7, sway: 36 },
+  /* the five of the story's second part: the powers of the big city */
+  { name: 'Bà Trùm Địa Ốc', look: { body: '#d9512c', trim: '#ffc928', shape: 'tall', hat: 'helmet', eye: 'glasses', num: 'ĐẤT' },
+    in: 'Đất này của ta. Sân của các ngươi chỉ là ô đỗ xe!', out: 'Thôi… ta bán lại, giá gốc.', moves: ['block', 'heal'], every: 8 },
+  { name: 'Ông Hoàng Quảng Cáo', look: { body: '#ff3ea5', trim: '#3ee6c1', shape: 'round', hat: 'antenna', eye: 'big', num: 'SALE' },
+    in: 'Mua đi! Mua nữa đi! Không cần cũng mua!', out: 'Hết… hết ngân sách quảng cáo rồi.', moves: ['shout', 'block'], every: 8, sway: 32 },
+  { name: 'Máy Xèng Một Tay', look: { body: '#f2b400', trim: '#d63b3b', shape: 'box', hat: 'visor', eye: 'dot', num: '777', numCol: '#fff8ea' },
+    in: 'Quay thêm ván nữa là gỡ ngay!', out: 'Nổ hũ… mà là hũ của ngươi.', moves: ['heal', 'shout'], every: 8 },
+  { name: 'Tay Buôn Tiền Ảo', look: { body: '#a6e22e', trim: '#10154a', shape: 'tall', hat: 'cap', eye: 'big', num: 'ẢO' },
+    in: 'Lên mặt trăng! Mua trước khi quá muộn!', out: 'Về… về không rồi.', moves: ['shout', 'heal', 'block'], every: 7, sway: 30 },
+  { name: 'Ngân Hàng Nuốt Chửng', look: { body: '#e8e2d0', trim: '#f2b400', shape: 'box', hat: 'tophat', eye: 'sleepy', num: 'NGÂN' },
+    in: 'Ta to quá rồi, không ai dám để ta đổ!', out: 'Đổ… thật rồi. Cứu trợ đâu?!', moves: ['block', 'heal', 'shout'], every: 6 },
 ];
 /* the bumpers that stand round him; the player's own pieces and the pegs find room among them */
 const BOSS_TABLES = [
@@ -234,7 +245,9 @@ function lvBossHp(L) {
      and grow all the while, and they make that climb in about the same time on every level. So there his health is
      that sum, jq times over: being several times as much costs only seconds, because the balls grow by multiplying. */
   if (joy()) return nice(targetFor(L) * LVB.jq);
-  return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap)));
+  /* (far into the story he is as tough as the boss before him proved too weak: see STORY.bossAim) */
+  const paced = story() && L > STORY.fixed ? run.story.bq || 1 : 1;
+  return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap)) * paced);
 }
 function buildBossLevel(L) {
   const n = lvBossNo(L), def = lvBossDef(n), rng = mulberry32(L * 7919 + 17), cyc = Math.floor((L - 1) / LAYOUTS.length);
@@ -346,12 +359,14 @@ function lvBossDown(o, clutch) {
   if (clutch) { popup(o.x, o.y + o.r + 52, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1); bump('clutch'); run.clutches = (run.clutches || 0) + 1; }
   if (lvl.streak >= 10) popup(o.x, o.y - o.r - 64, 'LIÊN HOÀN ×' + lvl.streak, PAPER, 15, 1.6, 1);
   const jm = joy();
+  /* (far into the story a run may only hold so many extra periods: see STORY.lives) */
+  const full = !jm && story() && run.level > STORY.fixed && run.revives >= STORY.lives;
   run.bossKills = (run.bossKills || 0) + 1;
   if (jm) bump('jBoss');
   else {
     /* the trophy: one more extra period for the rest of the run (the joy mode cannot be lost and has no use for one) */
-    run.revives++;
-    popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
+    if (!full) run.revives++;
+    if (!full) popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
     bump('lvBoss');
     award('boss1');
     if (run.bossKills >= 3) award('boss3');
@@ -362,7 +377,7 @@ function lvBossDown(o, clutch) {
   ballSave();
   bossSay(o, o.def.out, 1.6);
   levelClear();
-  if (!S.sim) banner('HẠ TRÙM!', o.def.name + (jm ? ' · 3 thẻ từ Hiếm trở lên' : ' · thêm 1 hiệp phụ'), 2.6);
+  if (!S.sim) banner('HẠ TRÙM!', o.def.name + (jm || full ? ' · 3 thẻ từ Hiếm trở lên' : ' · thêm 1 hiệp phụ'), 2.6);
   confetti(110); slowmo(0.22, 0.75); flash(PAPER, 0.5); shake(12); Sfx.ko(true);
   ring(o.x, o.y, o.r, 260, 0.6, PAPER, 8); ring(o.x, o.y, 10, 170, 0.45, SUN, 6); spark(o.x, o.y, SUN, 30, 520, 0.9); spark(o.x, o.y, PAPER, 18, 380, 0.8);
 }

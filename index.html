@@ -219,6 +219,7 @@ div.sg{cursor:default}
 .demo canvas{display:block}
 .inl{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.ver{margin:-13px 0 0;font:800 10.5px/1 var(--fb);letter-spacing:.06em;color:rgba(255,248,234,.55);pointer-events:none}
 #ovSet{gap:12px}
 #ovSet .btn.alt{min-width:290px}
 .btn.alt.on{background:var(--mint);color:var(--ink);border-color:var(--paper)}
@@ -265,6 +266,7 @@ div.sg{cursor:default}
       <button class="link" id="bAchM" type="button">Thành tích</button>
       <button class="link" id="bSetM" type="button">Cài đặt</button>
     </div>
+    <p class="ver" id="mVer" aria-label="Số phiên bản đang chạy"></p>
   </section>
 
   <section class="ov" id="ovUp">
@@ -323,6 +325,7 @@ div.sg{cursor:default}
     <h2 class="ttl" id="stTitle"></h2>
     <div class="panel story" id="stBody"></div>
     <button class="btn" id="bStory" type="button">TIẾP</button>
+    <button class="link" id="bStoryAlt" type="button" hidden></button>
   </section>
 
   <section class="ov" id="ovComic">
@@ -364,8 +367,9 @@ div.sg{cursor:default}
       <p>Tiền bóng kiếm ở bàn thưởng đổ vào <b>két</b>, và két đầy tới đâu mở rương tới đó: rương 1 cho tiền, rương 2 thêm một quả bóng bằng số to nhất trong khay, rương 3 nhân đôi cả khay. Phần nhạt trên thanh két là số bóng đang trên sân sẽ trả lúc hết giờ.</p>
       <p>Màn 10, 20, 30… là <b>màn trùm</b>: không có rổ, một ông trùm đứng giữa sân và thanh trên cùng là máu của hắn. Máu đó tính theo sức khay của bạn lúc vào màn, nên trùm màn 30 cũng vừa sức như trùm màn 10. Ở màn này tay gạt tự đánh và tự nhắm vào trùm; bạn thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Bóng chạm trùm thì nện liền 3 phát, mỗi phát trừ máu bằng số trên bóng; đánh dồn dập thành liên hoàn. Hắn giơ tay thủ thì đánh cho hết vạch khiên. Hạ trùm được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.</p>
       <h3>Cốt truyện và Vô tận</h3>
-      <p><b>Cốt truyện</b> là 50 màn chia làm 5 chương. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
+      <p><b>Cốt truyện</b> hiện có <span id="hStN">100</span> màn trong <span id="hStC">10</span> chương; cả truyện dài <span id="hStP">20</span> chương, các chương sau đang được viết, và lượt chơi của bạn được giữ nguyên để chơi tiếp khi chúng ra. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
       <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm từ <span id="hEase">40</span>% trở lên (càng về cuối chương giảm càng nhiều), và có ít nhất 1 hiệp phụ.</p>
+      <p>Khay và thẻ theo bạn suốt cả truyện. Từ màn <span id="hStF">51</span>, chỉ tiêu và máu trùm tự chỉnh theo sức của bạn: màn trước qua nhanh thì màn sau khó hơn, qua chậm thì dễ hơn. Ba thẻ không có giới hạn (Số to, Bumper cộng mạnh hơn, Rổ vàng) thì ở Cốt truyện lấy được tối đa <span id="hStK">40</span> lần mỗi thẻ; khi không còn thẻ nào để chọn, bạn nhận tiền thay cho thẻ. Cũng từ màn đó, hạ trùm chỉ tặng hiệp phụ khi bạn đang giữ dưới <span id="hStL">3</span> hiệp phụ, và thua một lượt thì chỉ tiêu của màn đầu chương giảm một nửa.</p>
       <p><b>Vô tận</b> là chế độ đua kỷ lục: chỉ tiêu tăng mãi cho tới khi bạn thua. Cứ 10 màn sân lại đổi sang kiểu của chương kế tiếp trong truyện (Sảng khoái cũng vậy). Thành tích nhóm «Chế độ Vô tận» và bảng kỷ lục chỉ tính ở đây; Cốt truyện có nhóm thành tích riêng.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>
@@ -746,10 +750,10 @@ function targetFor(L) {
     return nice(j);
   }
   let t = ECON.T1;
-  /* (the story's targets creep up more slowly and stop creeping after a while; see 71-story.js) */
-  const tale = story(), creep = tale ? STORY.creep : ECON.creep, cap = tale ? STORY.cap : Infinity;
-  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + creep * Math.min(i - 2, cap));
-  return nice(tale ? t * storyEase(L) : t);
+  /* (the story has targets of its own; see 71-story.js) */
+  if (story()) return nice(storyTarget(L));
+  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + ECON.creep * (i - 2));
+  return nice(t);
 }
 function addBase() { return unit(run.level) * run.m.add; }
 /* which note a hit plays. Normally it climbs with the combo; in joy the combo never breaks, so there the hits run up a
@@ -866,6 +870,7 @@ function newRun(mode, tale) {
 
 function startLevel(L) {
   const first = run.level === 0;
+  if (story()) storyPace(L);
   run.level = L; run.earned = 0; run.buys = 0; run.inBonus = 0;
   Sfx.setDense(joy());
   /* joy: money is counted per level (what is left over can only be spent on swapping cards), so buying has a rhythm again */
@@ -1323,6 +1328,7 @@ function levelClear() {
     if (run.level >= 10 && run.launches - lvl.launch0 === 1) award('oneball');
   }
   if (lvl.revived) { award('comeback'); run.revWon = (run.revWon || 0) + 1; }
+  if (story()) storyCleared();
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
   /* (a boss level is cleared by lvBossDown, which has made its own noise) */
   if (bossLv()) return;
@@ -1380,6 +1386,15 @@ function timeUp() {
 function offerRare() { return staged() && isBossLevel(run.level); }
 function openUpgrade() {
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, offerRare());
+  /* a run long enough to have taken every card there is gets money for the card it cannot choose, and goes on */
+  if (!S.offer.length) {
+    const gift = buyBase() * 3;
+    S.offer = null; run.money += gift;
+    if (bonusAfter(run.level)) startBonus(); else startLevel(run.level + 1);
+    /* (said after the next table is laid, or the table's own banner would take its place) */
+    banner('HẾT THẺ', 'Không còn thẻ nào để chọn: nhận $' + fmt(gift) + ' thay cho thẻ', 2.6);
+    return;
+  }
   if (run.total > S.best.total && !S.sim && !joy() && !story()) S.best.total = run.total;
   if (live()) { hsUpsert(); saveBest(); }
   /* (the story remembers that this table is won, so a player who leaves now comes back to its cards) */
@@ -2802,7 +2817,9 @@ for (const u of UPS) UP_BY_ID[u.id] = u;
 /* `rare` is the pick after a boss: nothing common in it, and the two best kinds come up far more often */
 const RAR_W_BOSS = [0, 6, 5, 3];
 function rollOffer(n, rare) {
-  let pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
+  /* (the story is long enough for the cards that have no limit to need one: STORY.pick) */
+  const cap = story() ? STORY.pick : {};
+  let pool = UPS.filter((u) => (u.max === undefined || cnt(u.id) < u.max) && !(cnt(u.id) >= cap[u.id]) && (!u.ok || u.ok()) && (u.rar < 3 || run.level >= 3));
   let W = RAR_W;
   if (rare) {
     const good = pool.filter((u) => u.rar >= 1);
@@ -3016,9 +3033,14 @@ ACH.push(
   { id: 'st2', g: 7, pts: 2, name: 'Miễn thuế', desc: 'Cốt truyện: qua chương 2, hạ Lão Thu Thuế.' },
   { id: 'st3', g: 7, pts: 2, name: 'Bắt cá mập', desc: 'Cốt truyện: qua chương 3, hạ Cá Mập Chứng Khoán.' },
   { id: 'st4', g: 7, pts: 3, name: 'Xoá nợ', desc: 'Cốt truyện: qua chương 4, hạ Chủ Nợ Mặt Lạnh.' },
-  { id: 'st5', g: 7, pts: 4, name: 'Tỷ phú Phố Rổ', desc: 'Phá đảo Cốt truyện: hạ Vua Lạm Phát ở màn 50.' },
-  { id: 'stClean', g: 7, pts: 2, name: 'Một mạch', desc: 'Cốt truyện: qua chương 3, 4 hoặc 5 mà không thua lần nào trong chương đó.' },
-  { id: 'stFlawless', g: 7, pts: 4, name: 'Không vấp lần nào', desc: 'Phá đảo Cốt truyện mà không phải chơi lại chương nào.' },
+  { id: 'st5', g: 7, pts: 4, name: 'Tỷ phú Phố Rổ', desc: 'Cốt truyện: qua chương 5, hạ Vua Lạm Phát. Hết Phần 1.' },
+  { id: 'stClean', g: 7, pts: 2, name: 'Một mạch', desc: 'Cốt truyện: qua một chương từ chương 3 trở đi mà không thua lần nào trong chương đó.' },
+  { id: 'stFlawless', g: 7, pts: 4, name: 'Không vấp lần nào', desc: 'Qua trọn Phần 1 của Cốt truyện (chương 1 đến 5) mà không phải chơi lại chương nào.' },
+  { id: 'st6', g: 7, pts: 2, name: 'Chủ đất mới', desc: 'Cốt truyện: qua chương 6, hạ Bà Trùm Địa Ốc.' },
+  { id: 'st7', g: 7, pts: 2, name: 'Tắt đèn', desc: 'Cốt truyện: qua chương 7, hạ Ông Hoàng Quảng Cáo.' },
+  { id: 'st8', g: 7, pts: 3, name: 'Nổ hũ', desc: 'Cốt truyện: qua chương 8, hạ Máy Xèng Một Tay.' },
+  { id: 'st9', g: 7, pts: 3, name: 'Về mặt đất', desc: 'Cốt truyện: qua chương 9, hạ Tay Buôn Tiền Ảo.' },
+  { id: 'st10', g: 7, pts: 4, name: 'Cả ngõ về tay', desc: 'Cốt truyện: qua chương 10, hạ Ngân Hàng Nuốt Chửng. Hết Phần 2.' },
 );
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;
@@ -4571,6 +4593,17 @@ const LV_BOSSES = [
     in: 'Lãi mẹ đẻ lãi con. Trả đi.', out: 'Xoá nợ. Coi như chưa gặp.', moves: ['block', 'heal', 'shout'], every: 8 },
   { name: 'Vua Lạm Phát', look: { body: '#d63b3b', trim: '#ffc928', shape: 'round', hat: 'crown', eye: 'big', num: '×2' },
     in: 'Tiền của các ngươi, mai chỉ còn một nửa!', out: 'Ta… xẹp mất rồi…', moves: ['shout', 'block', 'heal'], every: 7, sway: 36 },
+  /* the five of the story's second part: the powers of the big city */
+  { name: 'Bà Trùm Địa Ốc', look: { body: '#d9512c', trim: '#ffc928', shape: 'tall', hat: 'helmet', eye: 'glasses', num: 'ĐẤT' },
+    in: 'Đất này của ta. Sân của các ngươi chỉ là ô đỗ xe!', out: 'Thôi… ta bán lại, giá gốc.', moves: ['block', 'heal'], every: 8 },
+  { name: 'Ông Hoàng Quảng Cáo', look: { body: '#ff3ea5', trim: '#3ee6c1', shape: 'round', hat: 'antenna', eye: 'big', num: 'SALE' },
+    in: 'Mua đi! Mua nữa đi! Không cần cũng mua!', out: 'Hết… hết ngân sách quảng cáo rồi.', moves: ['shout', 'block'], every: 8, sway: 32 },
+  { name: 'Máy Xèng Một Tay', look: { body: '#f2b400', trim: '#d63b3b', shape: 'box', hat: 'visor', eye: 'dot', num: '777', numCol: '#fff8ea' },
+    in: 'Quay thêm ván nữa là gỡ ngay!', out: 'Nổ hũ… mà là hũ của ngươi.', moves: ['heal', 'shout'], every: 8 },
+  { name: 'Tay Buôn Tiền Ảo', look: { body: '#a6e22e', trim: '#10154a', shape: 'tall', hat: 'cap', eye: 'big', num: 'ẢO' },
+    in: 'Lên mặt trăng! Mua trước khi quá muộn!', out: 'Về… về không rồi.', moves: ['shout', 'heal', 'block'], every: 7, sway: 30 },
+  { name: 'Ngân Hàng Nuốt Chửng', look: { body: '#e8e2d0', trim: '#f2b400', shape: 'box', hat: 'tophat', eye: 'sleepy', num: 'NGÂN' },
+    in: 'Ta to quá rồi, không ai dám để ta đổ!', out: 'Đổ… thật rồi. Cứu trợ đâu?!', moves: ['block', 'heal', 'shout'], every: 6 },
 ];
 /* the bumpers that stand round him; the player's own pieces and the pegs find room among them */
 const BOSS_TABLES = [
@@ -4603,7 +4636,9 @@ function lvBossHp(L) {
      and grow all the while, and they make that climb in about the same time on every level. So there his health is
      that sum, jq times over: being several times as much costs only seconds, because the balls grow by multiplying. */
   if (joy()) return nice(targetFor(L) * LVB.jq);
-  return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap)));
+  /* (far into the story he is as tough as the boss before him proved too weak: see STORY.bossAim) */
+  const paced = story() && L > STORY.fixed ? run.story.bq || 1 : 1;
+  return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap)) * paced);
 }
 function buildBossLevel(L) {
   const n = lvBossNo(L), def = lvBossDef(n), rng = mulberry32(L * 7919 + 17), cyc = Math.floor((L - 1) / LAYOUTS.length);
@@ -4715,12 +4750,14 @@ function lvBossDown(o, clutch) {
   if (clutch) { popup(o.x, o.y + o.r + 52, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1); bump('clutch'); run.clutches = (run.clutches || 0) + 1; }
   if (lvl.streak >= 10) popup(o.x, o.y - o.r - 64, 'LIÊN HOÀN ×' + lvl.streak, PAPER, 15, 1.6, 1);
   const jm = joy();
+  /* (far into the story a run may only hold so many extra periods: see STORY.lives) */
+  const full = !jm && story() && run.level > STORY.fixed && run.revives >= STORY.lives;
   run.bossKills = (run.bossKills || 0) + 1;
   if (jm) bump('jBoss');
   else {
     /* the trophy: one more extra period for the rest of the run (the joy mode cannot be lost and has no use for one) */
-    run.revives++;
-    popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
+    if (!full) run.revives++;
+    if (!full) popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
     bump('lvBoss');
     award('boss1');
     if (run.bossKills >= 3) award('boss3');
@@ -4731,7 +4768,7 @@ function lvBossDown(o, clutch) {
   ballSave();
   bossSay(o, o.def.out, 1.6);
   levelClear();
-  if (!S.sim) banner('HẠ TRÙM!', o.def.name + (jm ? ' · 3 thẻ từ Hiếm trở lên' : ' · thêm 1 hiệp phụ'), 2.6);
+  if (!S.sim) banner('HẠ TRÙM!', o.def.name + (jm || full ? ' · 3 thẻ từ Hiếm trở lên' : ' · thêm 1 hiệp phụ'), 2.6);
   confetti(110); slowmo(0.22, 0.75); flash(PAPER, 0.5); shake(12); Sfx.ko(true);
   ring(o.x, o.y, o.r, 260, 0.6, PAPER, 8); ring(o.x, o.y, 10, 170, 0.45, SUN, 6); spark(o.x, o.y, SUN, 30, 520, 0.9); spark(o.x, o.y, PAPER, 18, 380, 0.8);
 }
@@ -4963,11 +5000,55 @@ function updateFx(dt) {
    the chapter's last tables that are far out of reach of a tray that could not get through its first ones (ten tables
    are 36 times apart). Three lost runs make a chapter's first table eight times easier and its last about sixty times.
    Measured with bots that pick cards at random: see the README. */
-const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93 };
+/* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
+   (put up by one with every release) */
+const BUILD = 21;
+const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
+  /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
+     `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:
+     `flat` times harder than the last (the curve's own last step) if the last was cleared in `aim` seconds, more if
+     it went faster and less if it went slower, by the power `beta`, never outside gmin..gmax. A run that is carried
+     through two hundred tables can be a thousand times stronger or weaker than any curve written beforehand would
+     allow for: the cards that can be taken without end (the tray doubled, the bumpers half as strong again) had bots
+     at table 200 with balls of 1e227 against a target of 1e94, and bosses falling in three seconds. A boss's health
+     is paced the same way, by how long the boss before him lasted (`bossAim`). `pick`: how often the story lets those
+     endless cards be taken, which keeps every number far inside what a number can hold. `lives`: a boss gives an
+     extra period only to a run that holds fewer than this many (twenty bosses would otherwise leave a run that
+     cannot be lost). */
+  planned: 20, fixed: 50, flat: 1.49, aim: 46, beta: 0.8, gmin: 1.12, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3 };
+/* the target of table L of the story, before it is rounded */
+function storyTarget(L) {
+  let t = ECON.T1;
+  for (let i = 2, n = Math.min(L, STORY.fixed); i <= n; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + STORY.creep * Math.min(i - 2, STORY.cap));
+  if (L > STORY.fixed) {
+    const a = run.story.tg;
+    if (a && a.L > STORY.fixed) t = a.v * Math.pow(ECON.INFL * STORY.flat, L - a.L);
+    else t *= Math.pow(ECON.INFL * STORY.flat, L - STORY.fixed);
+  }
+  return t * storyEase(L);
+}
+/* table L is about to be laid: past the written curve, its target is set by how the table before it went */
+function storyPace(L) {
+  if (L <= STORY.fixed) return;
+  const q = run.story, prev = L - 1, last = q.last;
+  /* (what the table before asked for, with whatever its chapter's lost runs took off it: a run that needed that help
+     to get this far is not met with the full weight again) */
+  const pv = storyTarget(prev);
+  let g = STORY.flat;
+  if (last && last.L === prev && !last.boss) g = clamp(STORY.flat * Math.pow(STORY.aim / clamp(last.t, 6, 120), STORY.beta), STORY.gmin, STORY.gmax);
+  q.tg = { L, v: pv * ECON.INFL * g };
+}
+/* a table of the story has been cleared: how long it took is what the next one is paced by */
+function storyCleared() {
+  const boss = bossLv(), t = lvl.revived ? ECON.time + ECON.reviveT * 0.5 : run.timeMax - run.timeLeft;
+  run.story.last = { L: run.level, t, boss };
+  if (boss && run.level >= STORY.fixed) run.story.bq = clamp((run.story.bq || 1) * Math.pow(STORY.bossAim / clamp(t, 3, 90), 0.7), 0.5, 1e12);
+}
 /* what a table's target is multiplied by, for the runs that have been lost in its chapter */
 function storyEase(L) {
   const q = run.story;
-  if (!(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
+  /* (past the written curve a lost run lowers the target the pacing starts from instead: storyRetry) */
+  if (L > STORY.fixed || !(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
   return Math.pow(STORY.ease, q.soft) * Math.pow(STORY.slope, q.soft * ((L - 1) % STORY.per));
 }
 function story() { return !!run && !!run.story; }
@@ -4977,19 +5058,22 @@ function chapterOf(L) { return clamp(Math.ceil(Math.max(1, L) / STORY.per), 1, S
 function storyLast() { return STORY.chapters * STORY.per; }
 /* the chapter a lost run goes back to: the one that was begun last */
 function storyBack() { const st = storyState(); return chapterOf(st.cp ? st.cp.level : run.level); }
-function blankStory() { return { ch: 0, cp: null, live: null, tries: [0, 0, 0, 0, 0], seen: {}, done: 0, fails: 0 }; }
+function blankStory() { return { v: 2, ch: 0, cp: null, live: null, wait: null, tries: [0, 0, 0, 0, 0], seen: {}, done: 0, fails: 0 }; }
 /* ch: chapters cleared in this telling; cp: the run as it stood when the chapter being played began; live: the run as it
    stood when the table being played began (or its card screen opened); tries: lost runs, chapter by chapter;
-   seen: which pages of the comic have been shown; done: how many times the story has been finished */
+   seen: which pages of the comic have been shown; done: how many times the whole story has been finished;
+   wait: the run as it stood when the last chapter there is yet was cleared, kept to go on from when more are written */
 function storyFromSave(v) {
   const b = blankStory();
   if (!v || typeof v !== 'object') return b;
   const ok = (s) => (s && typeof s === 'object' && s.m && Array.isArray(s.tiles) && s.story && s.level >= 1 ? s : null);
   b.ch = clamp(v.ch | 0, 0, STORY.chapters);
-  b.cp = ok(v.cp); b.live = ok(v.live);
-  if (Array.isArray(v.tries)) for (let i = 0; i < b.tries.length; i++) b.tries[i] = Math.max(0, v.tries[i] | 0);
+  b.cp = ok(v.cp); b.live = ok(v.live); b.wait = ok(v.wait);
+  if (Array.isArray(v.tries)) for (let i = 0; i < v.tries.length && i < 60; i++) b.tries[i] = Math.max(0, v.tries[i] | 0);
   if (v.seen && typeof v.seen === 'object' && !Array.isArray(v.seen)) b.seen = v.seen;
-  b.done = Math.max(0, v.done | 0); b.fails = Math.max(0, v.fails | 0); b.owed = v.owed ? 1 : 0;
+  /* (v: 2 is the story of twenty chapters. A save from when it was five chapters long counted its endings in `done`:
+     that was the end of part one, which `ch` still says, and not of the story as it is now) */
+  b.done = v.v === 2 ? Math.max(0, v.done | 0) : 0; b.fails = Math.max(0, v.fails | 0); b.owed = v.owed ? 1 : 0;
   return b;
 }
 /* (a test bot's story is kept apart from the player's) */
@@ -5005,9 +5089,12 @@ function storyAutoSave() {
 }
 /* where the story stands, for the menu: the chapter and table a tap would go to */
 function storyWhere() {
-  const st = S.prof.story;
+  const st = S.prof.story, next = { ch: st.ch + 1, L: st.ch * STORY.per + 1 };
   if (st.live) return { ch: chapterOf(st.live.level), L: st.live.level, live: true };
-  if (st.ch >= STORY.chapters) return { ch: 0, L: 0, done: true };
+  /* every chapter there is has been cleared: more to come, or (one day) the whole tale told */
+  if (st.ch >= STORY.chapters) return { ch: 0, L: 0, done: true, wait: STORY.chapters < STORY.planned };
+  /* chapters have been added since the last one was cleared */
+  if (st.wait || (!st.cp && st.ch >= 1 && STORY_KITS[st.ch])) return Object.assign(next, { more: true, kit: !st.wait });
   if (st.cp) return { ch: chapterOf(st.cp.level), L: st.cp.level, live: false };
   return { ch: 0, L: 0, done: false };
 }
@@ -5015,7 +5102,7 @@ function storyWhere() {
 /* ---------- starting, leaving and coming back ---------- */
 function storyNew() {
   const st = storyState();
-  st.ch = 0; st.cp = null; st.live = null; st.tries = [0, 0, 0, 0, 0]; st.seen = {}; st.fails = 0; st.owed = 0;
+  st.ch = 0; st.cp = null; st.live = null; st.wait = null; st.tries = [0, 0, 0, 0, 0]; st.seen = {}; st.fails = 0; st.owed = 0;
   if (S.sim) { newRun('normal', true); return; }
   S.demo = false; S.paused = false;
   releaseAll(); uiHide();
@@ -5034,15 +5121,47 @@ function storyResume(snap) {
 }
 /* the menu's button: on with the table that was left, or the chapter that is next, or the whole story from its first page */
 function storyEnter() {
-  const st = S.prof.story;
+  const st = S.prof.story, w = storyWhere();
+  /* every chapter there is yet has been cleared: there is nothing to go on to, only the tale to start again */
+  if (w.done && !st.live) {
+    storyCard({ cap: 'CỐT TRUYỆN', title: w.wait ? 'Còn tiếp…' : 'Đã phá đảo', btn: 'ĐÃ HIỂU', alt: 'Chơi lại từ màn 1', then: goMenu, thenAlt: storyAgain,
+      lines: w.wait ? ['Bạn đã qua cả ' + STORY.chapters + ' chương đang có (' + storyLast() + ' màn). Truyện dài ' + STORY.planned + ' chương, các chương sau đang được viết.', st.wait ? 'Lượt chơi của bạn được giữ nguyên: khi có chương mới, bấm vào Cốt truyện là chơi tiếp, với khay và thẻ đang có.' : 'Khi có chương mới, bấm vào Cốt truyện để chơi tiếp.'] : ['Bạn đã qua cả ' + STORY.chapters + ' chương của truyện.'] });
+    return;
+  }
+  /* chapters were added after the last one was cleared, at a time when the run was not kept */
+  if (w.more && w.kit) {
+    storyCard({ cap: 'CỐT TRUYỆN', title: 'Chương ' + w.ch + ' đã mở', btn: 'VÀO MÀN ' + w.L, alt: 'Chơi lại từ màn 1', then: storyKit, thenAlt: storyNew,
+      lines: ['Truyện đã có thêm chương. Lượt chơi mà bạn dùng để qua chương ' + st.ch + ' không còn được lưu, nên có hai cách đi tiếp:', 'Vào thẳng màn ' + w.L + ' với một đội hình mẫu: khay và thẻ của một lượt chơi trung bình tới đó.', 'Hoặc chơi lại từ màn 1 để mang đội hình của chính bạn sang. Từ nay lượt chơi luôn được giữ lại.'] });
+    return;
+  }
   S.demo = false; S.paused = false;
   releaseAll(); uiHide();
   if (st.live && storyResume(st.live)) { nowPlaying(); return; }
   st.live = null;
+  if (st.wait && st.ch < STORY.chapters) { const snap = st.wait; if (storyResume(snap)) { st.wait = null; st.live = snap; storySave(); nowPlaying(); return; } }
   /* (a run that was lost and left: the new try it is owed starts here) */
   if (st.ch < STORY.chapters && st.cp && st.owed) { storyRetry(); return; }
   if (st.ch < STORY.chapters && st.cp && storyResume(st.cp)) { st.live = st.cp; nowPlaying(); return; }
   storyNew();
+}
+
+/* the tale from its first page, asked for from a card over the menu: one more tap, because it gives up a kept run */
+function storyAgain() {
+  storyCard({ cap: 'CỐT TRUYỆN', title: 'Chơi lại từ đầu?', btn: 'QUAY LẠI', alt: 'Chơi lại từ màn 1', then: goMenu, thenAlt: storyNew,
+    lines: ['Truyện sẽ bắt đầu lại từ màn 1 với khay ban đầu. Lượt chơi đang được giữ (khay và thẻ bạn có) sẽ mất. Thành tích thì vẫn còn.'] });
+}
+/* on from the chapters that were there before, with a made-up run: the tray and cards a middling run has by then */
+function storyKit() {
+  const st = S.prof.story;
+  let snap = null;
+  try { snap = JSON.parse(JSON.stringify(STORY_KITS[st.ch])); } catch (e) { snap = null; }
+  /* (a made-up run sets out against the player's own records, not against a bot's) */
+  if (snap) { snap.story.t0 = Date.now(); snap.ballPb = ballRec('story'); }
+  S.demo = false; S.paused = false;
+  releaseAll(); uiHide();
+  if (!snap || !storyResume(snap)) { storyNew(); return; }
+  st.live = snap; storySave();
+  nowPlaying();
 }
 
 /* ---------- the run itself ---------- */
@@ -5074,17 +5193,20 @@ function storyBossDown() {
     bump('stBoss');
     award('st' + k);
     if (k >= 3 && !(st.tries[k - 1] > 0)) award('stClean');
+    if (k === 5 && st.fails === 0) award('stFlawless');
   }
-  if (k >= STORY.chapters) { storyTell('o' + k, () => storyTell('end', storyFinish)); return; }
+  if (k >= STORY.chapters) { storyTell('o' + k, () => storyTell(STORY.chapters >= STORY.planned ? 'end' : 'tbc' + k, storyFinish)); return; }
   storyTell('o' + k, openUpgrade);
 }
-/* the last boss is down: the story is told */
+/* the boss of the last chapter there is yet is down. If the story is all written, it is told; if not, the run is kept
+   as it stands (its table cleared, its cards still to choose) to go on from when there is more */
 function storyFinish() {
-  const st = storyState();
-  st.done = (st.done || 0) + 1; st.ch = STORY.chapters; st.live = null; st.cp = null;
-  run.storyWon = true;
+  const st = storyState(), all = STORY.chapters >= STORY.planned;
+  st.ch = STORY.chapters; st.live = null; st.cp = null;
+  if (all) { st.done = (st.done || 0) + 1; st.wait = null; } else st.wait = storySnap();
+  run.storyWon = all ? 2 : 1;
   S.screen = 'over'; S.coach = null;
-  if (live()) { ballSave(); if (st.fails === 0) award('stFlawless'); }
+  if (live()) ballSave();
   storySave();
   if (S.sim) return;
   confetti(120); Sfx.ach(true);
@@ -5093,6 +5215,7 @@ function storyFinish() {
 /* a run of the story is lost: it goes back to where its chapter began */
 function storyFail() {
   const st = storyState(), k = storyBack();
+  while (st.tries.length < k) st.tries.push(0);
   st.live = null; st.tries[k - 1] = (st.tries[k - 1] || 0) + 1; st.fails = (st.fails || 0) + 1; st.owed = 1;
   if (live()) ballSave();
   storySave();
@@ -5106,7 +5229,8 @@ function storyRetry() {
   /* the chapter's targets come down with every run lost in it (the table that is laid already has its old target:
      storyBoosted lays it again) */
   const k = chapterOf(run.level);
-  run.story.softCh = k; run.story.soft = st.tries[k - 1] || 0;
+  if (run.level > STORY.fixed) run.story.tg = { L: run.level, v: storyTarget(run.level) * STORY.ease };
+  else { run.story.softCh = k; run.story.soft = st.tries[k - 1] || 0; }
   run.target = targetFor(run.level);
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, true);
   if (S.sim) { chooseUpgrade(Math.floor(Math.random() * S.offer.length)); return; }
@@ -5196,6 +5320,67 @@ function themeIx() {
   return Math.floor((Math.max(1, run.level) - 1) / 10) % THEMES.length;
 }
 function theme() { return THEMES[themeIx()]; }
+/* ---------- the looks of the story's second part: the big city ---------- */
+THEMES.push(
+  { id: 'site', name: 'Công Trường Tháp Vàng', floor: '#3f5a78', dark: '#34495f', light: '#527195', line: 'rgba(255,248,234,.42)', apron: '#f2b400', stripe: 'rgba(16,21,74,.5)',
+    /* a blueprint: squared paper, a tower drawn in outline, the arm of a crane */
+    deco(c) {
+      c.strokeStyle = 'rgba(140,220,255,.1)'; c.lineWidth = 1;
+      for (let x = 10; x < FW; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FH); c.stroke(); }
+      for (let y = 10; y < FH; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(FW, y); c.stroke(); }
+      c.strokeStyle = 'rgba(140,220,255,.24)'; c.lineWidth = 2;
+      c.strokeRect(286, 232, 70, 250);
+      for (let y = 262; y < 482; y += 30) { c.beginPath(); c.moveTo(286, y); c.lineTo(356, y); c.stroke(); }
+      c.beginPath(); c.moveTo(72, 500); c.lineTo(72, 190); c.lineTo(210, 190); c.moveTo(72, 190); c.lineTo(46, 216); c.moveTo(72, 190); c.lineTo(120, 232); c.moveTo(190, 190); c.lineTo(190, 236); c.stroke();
+      c.strokeRect(180, 236, 20, 16);
+    } },
+  { id: 'neon', name: 'Phố Biển Hiệu', floor: '#262d86', dark: '#1d2370', light: '#343ca6', line: 'rgba(62,230,193,.55)', apron: '#ff3ea5', stripe: 'rgba(16,21,74,.25)',
+    /* signs by night: tubes of light in three colours, and their glow */
+    deco(c) {
+      const tubes = [[40, 150, 96, 54, '#ff3ea5'], [286, 96, 92, 44, '#ffc928'], [250, 420, 120, 60, '#3ee6c1'], [46, 398, 84, 70, '#ffc928'], [300, 250, 70, 90, '#ff3ea5']];
+      for (const q of tubes) {
+        const g = c.createRadialGradient(q[0] + q[2] / 2, q[1] + q[3] / 2, 6, q[0] + q[2] / 2, q[1] + q[3] / 2, q[2]);
+        g.addColorStop(0, q[4] + '33'); g.addColorStop(1, q[4] + '00');
+        c.fillStyle = g; c.fillRect(q[0] - q[2] / 2, q[1] - q[2] / 2, q[2] * 2, q[3] + q[2]);
+        c.globalAlpha = 0.34; c.strokeStyle = q[4]; c.lineWidth = 3; rr(c, q[0], q[1], q[2], q[3], 10); c.stroke(); c.globalAlpha = 1;
+      }
+    } },
+  { id: 'casino', name: 'Sòng Bài Nổi', floor: '#5a2382', dark: '#4a1c6c', light: '#6f2f9e', line: 'rgba(255,201,40,.5)', apron: '#d63b3b', stripe: 'rgba(255,201,40,.28)',
+    /* a gaming table: the four suits, and the ring of a wheel round the centre circle */
+    deco(c) {
+      const suits = ['♠', '♥', '♦', '♣'];
+      c.globalAlpha = 0.13;
+      for (let r = 0, y = 60; y < FH; y += 74, r++) for (let k = 0, x = 40 + (r % 2) * 42; x < FW; x += 84, k++) txt(c, suits[(r + k) % 4], x, y, 30, (r + k) % 2 ? '#ff7a8a' : PAPER, null, 0, FB, 800);
+      c.globalAlpha = 0.3; c.strokeStyle = SUN; c.lineWidth = 2;
+      circ(c, FW / 2, 332, 96); c.stroke();
+      for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; c.beginPath(); c.moveTo(FW / 2 + Math.cos(a) * 74, 332 + Math.sin(a) * 74); c.lineTo(FW / 2 + Math.cos(a) * 96, 332 + Math.sin(a) * 96); c.stroke(); }
+      c.globalAlpha = 1;
+    } },
+  { id: 'bazaar', name: 'Chợ Tiền Ảo', floor: '#0e5a66', dark: '#0a4954', light: '#157383', line: 'rgba(166,226,46,.5)', apron: '#232b78', stripe: 'rgba(166,226,46,.3)',
+    /* a circuit board, and the path of a rocket that goes up and comes down */
+    deco(c) {
+      const rng = mulberry32(99);
+      c.strokeStyle = 'rgba(166,226,46,.16)'; c.fillStyle = 'rgba(166,226,46,.22)'; c.lineWidth = 2;
+      for (let i = 0; i < 16; i++) {
+        let x = 20 + Math.floor(rng() * 19) * 20, y = 30 + Math.floor(rng() * 28) * 20;
+        c.beginPath(); c.moveTo(x, y);
+        for (let k = 0; k < 3; k++) { if (k % 2) y += (rng() < 0.5 ? -1 : 1) * 40; else x += (rng() < 0.5 ? -1 : 1) * 60; c.lineTo(x, y); }
+        c.stroke(); circ(c, x, y, 3.5); c.fill();
+      }
+      c.setLineDash([7, 8]); c.strokeStyle = 'rgba(255,248,234,.3)'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(40, 520); c.quadraticCurveTo(190, -40, 372, 470); c.stroke(); c.setLineDash([]);
+    } },
+  { id: 'bank', name: 'Tháp Ngân Hàng', floor: '#7d2b22', dark: '#66221b', light: '#963a2e', line: 'rgba(255,201,40,.5)', apron: '#e8e2d0', stripe: 'rgba(16,21,74,.16)',
+    /* dark marble with its veins, and the door of the vault let into the floor */
+    deco(c) {
+      c.strokeStyle = 'rgba(255,233,184,.11)'; c.lineWidth = 2;
+      for (let k = 0; k < 7; k++) { c.beginPath(); c.moveTo(-20, 60 + k * 92); c.bezierCurveTo(110, 20 + k * 92, 230, 130 + k * 92, 440, 50 + k * 92); c.stroke(); }
+      c.globalAlpha = 0.3; c.strokeStyle = SUN; c.lineWidth = 3;
+      circ(c, FW / 2, 332, 60); c.stroke(); circ(c, FW / 2, 332, 22); c.stroke();
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(FW / 2 + Math.cos(a) * 22, 332 + Math.sin(a) * 22); c.lineTo(FW / 2 + Math.cos(a) * 50, 332 + Math.sin(a) * 50); c.stroke(); circ(c, FW / 2 + Math.cos(a) * 60, 332 + Math.sin(a) * 60, 4); c.stroke(); }
+      c.globalAlpha = 1;
+    } },
+);
 /* ===================== the comic: pages of panels drawn by the game's own pen =====================
    A page of the tale is a few panels, shown one tap at a time. A panel is data: a backdrop and a list of things to draw
    on it (the hero, other balls, a boss, props, speech), in stage units on a sheet CM.w by CM.h. Everything is drawn with
@@ -5243,7 +5428,7 @@ function panelText(p) {
   for (const it of p.it || []) {
     if (it[0] === 'cap' || it[0] === 'capb') out.push(it[1]);
     else if (it[0] === 'say' || it[0] === 'shout' || it[0] === 'think') out.push(it[4]);
-    else if (it[0] === 'sign') out.push(it[5].join(' '));
+    else if (it[0] === 'sign' || it[0] === 'note') out.push(it[5].map((t) => t.replace(/^!/, '')).join(' '));
   }
   return out.join(' ');
 }
@@ -5413,6 +5598,19 @@ function cmSign(c, x, y, w, h, lines, rot, col) {
   }
   c.restore();
 }
+/* a sheet of paper with a few words on it: a letter, a form, a notice */
+function cmNote(c, x, y, w, h, lines, rot) {
+  c.save();
+  c.translate(x, y); c.rotate(rot || 0);
+  c.fillStyle = SHADOW; rr(c, -w / 2 + 3, -h / 2 + 4, w, h, 3); c.fill();
+  rr(c, -w / 2, -h / 2, w, h, 3); c.fillStyle = '#fffdf5'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  const lh = Math.min(15, (h - 10) / lines.length);
+  for (let i = 0; i < lines.length; i++) {
+    const big = lines[i].charAt(0) === '!', t = big ? lines[i].slice(1) : lines[i];
+    txt(c, t, 0, -((lines.length - 1) * lh) / 2 + i * lh, big ? lh * 0.95 : lh * 0.78, big ? PUNCH : INK, null, 0, big ? FD : FB, big ? 400 : 800);
+  }
+  c.restore();
+}
 function cmCoins(c, x, y, n, spread, seed) {
   const rng = mulberry32(seed || 7);
   for (let i = 0; i < n; i++) {
@@ -5560,6 +5758,82 @@ const CM_BG = {
     for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#2f3258' : '#4b5086'; c.fillRect(x, gy, 31, H - gy); }
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
   },
+  /* a building site: a tower going up, a crane, a fence of warning stripes */
+  site(c, W, H) {
+    const gy = H * CM.gy, g = c.createLinearGradient(0, 0, 0, gy);
+    g.addColorStop(0, '#7ec8ff'); g.addColorStop(1, '#e4f4ff');
+    c.fillStyle = g; c.fillRect(0, 0, W, gy);
+    c.strokeStyle = '#34495f'; c.lineWidth = 3;
+    for (let y = gy; y > 8; y -= 26) { c.strokeRect(236, y - 26, 104, 26); c.beginPath(); c.moveTo(236, y); c.lineTo(288, y - 26); c.lineTo(340, y); c.stroke(); }
+    c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(58, gy); c.lineTo(58, 18); c.lineTo(190, 18); c.moveTo(58, 18); c.lineTo(30, 40); c.moveTo(58, 18); c.lineTo(100, 52); c.moveTo(164, 18); c.lineTo(164, 60); c.stroke();
+    rr(c, 152, 60, 24, 16, 3); c.fillStyle = SUN; c.fill(); c.lineWidth = 2.5; c.stroke();
+    c.fillStyle = '#c98a4b'; c.fillRect(0, gy, W, H - gy);
+    for (let x = -10, i = 0; x < W; x += 22, i++) { c.fillStyle = i % 2 ? INK : SUN; c.beginPath(); c.moveTo(x, gy); c.lineTo(x + 22, gy); c.lineTo(x + 12, gy + 12); c.lineTo(x - 10, gy + 12); c.closePath(); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the street of signs by night */
+  neon(c, W, H, o) {
+    const gy = H * CM.gy, g = c.createLinearGradient(0, 0, 0, gy);
+    g.addColorStop(0, '#0b0e36'); g.addColorStop(1, '#262d86');
+    c.fillStyle = g; c.fillRect(0, 0, W, gy);
+    const off = o && o.off, cols = ['#ff3ea5', '#ffc928', '#3ee6c1', '#ff6a3d'];
+    let x = -8;
+    for (let i = 0; x < W; i++) {
+      const w = 46 + ((i * 13) % 26), h = 70 + ((i * 29) % 52);
+      c.fillStyle = '#10154a'; c.fillRect(x, gy - h, w, h);
+      const col = cols[i % cols.length];
+      if (!off) { const q = c.createRadialGradient(x + w / 2, gy - h + 26, 4, x + w / 2, gy - h + 26, 40); q.addColorStop(0, col + '66'); q.addColorStop(1, col + '00'); c.fillStyle = q; c.fillRect(x - 20, gy - h - 20, w + 40, 90); }
+      c.strokeStyle = off ? '#3a4080' : col; c.lineWidth = 3; rr(c, x + 6, gy - h + 10, w - 12, 30, 6); c.stroke();
+      c.lineWidth = 2; c.beginPath(); c.moveTo(x + 13, gy - h + 21); c.lineTo(x + w - 13, gy - h + 21); c.moveTo(x + 13, gy - h + 30); c.lineTo(x + w - 20, gy - h + 30); c.stroke();
+      x += w + 4;
+    }
+    c.fillStyle = '#171c58'; c.fillRect(0, gy, W, H - gy);
+    if (!off) for (let i = 0; i < 7; i++) { const q = c.createLinearGradient(0, gy, 0, H); q.addColorStop(0, cols[i % cols.length] + '70'); q.addColorStop(1, cols[i % cols.length] + '00'); c.fillStyle = q; c.fillRect(14 + i * 54, gy + 2, 22, H - gy - 2); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the gaming hall: curtains, a row of bulbs, a carpet of diamonds */
+  casino(c, W, H) {
+    const gy = H * CM.gy;
+    for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#6e1626' : '#851c30'; c.fillRect(x, 0, 31, gy); }
+    c.fillStyle = '#10154a'; c.fillRect(0, 0, W, 16);
+    for (let x = 12; x < W; x += 24) { circ(c, x, 8, 5); c.fillStyle = (x / 24) % 2 < 1 ? SUN : '#fff6c2'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); }
+    c.fillStyle = '#4a1c6c'; c.fillRect(0, gy, W, H - gy);
+    c.fillStyle = 'rgba(255,201,40,.3)';
+    for (let x = 14; x < W; x += 36) { c.beginPath(); c.moveTo(x, gy + 6); c.lineTo(x + 12, gy + 24); c.lineTo(x, gy + 42); c.lineTo(x - 12, gy + 24); c.closePath(); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the market of money that is not there: a wall of screens (o.down: every line on them falling) */
+  bazaar(c, W, H, o) {
+    const gy = H * CM.gy, down = o && o.down, rng = mulberry32(down ? 8 : 21);
+    c.fillStyle = '#0a3a44'; c.fillRect(0, 0, W, gy);
+    for (let k = 0; k < 5; k++) {
+      const x = 10 + k * 72, y = 12 + (k % 2) * 14, w = 62, h = 50;
+      rr(c, x, y, w, h, 5); c.fillStyle = '#04181d'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      c.strokeStyle = down ? '#ff5a6e' : '#a6e22e'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath();
+      let yy = y + (down ? 12 : h - 12);
+      for (let i = 0; i <= 6; i++) { const xx = x + 6 + i * ((w - 12) / 6); yy = clamp(yy + (down ? 1 : -1) * (2 + rng() * 7) + (rng() - 0.5) * 6, y + 6, y + h - 6); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); }
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(166,226,46,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 86); c.bezierCurveTo(90, 112, 190, 78, 372, 104); c.stroke();
+    c.fillStyle = '#06262d'; c.fillRect(0, gy, W, H - gy);
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the bank: fluted columns, and the round door of the vault */
+  bank(c, W, H) {
+    const gy = H * CM.gy;
+    c.fillStyle = '#e8e2d0'; c.fillRect(0, 0, W, gy);
+    for (let x = 14; x < W; x += 92) {
+      c.fillStyle = '#cfc7ae'; c.fillRect(x, 10, 26, gy - 10);
+      c.strokeStyle = 'rgba(16,21,74,.25)'; c.lineWidth = 1.5; for (let q = 6; q < 26; q += 7) { c.beginPath(); c.moveTo(x + q, 14); c.lineTo(x + q, gy); c.stroke(); }
+      c.fillStyle = '#f2b400'; c.fillRect(x - 4, 4, 34, 8);
+    }
+    circ(c, 300, 74, 44); c.fillStyle = '#8d97b3'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+    circ(c, 300, 74, 30); c.stroke(); circ(c, 300, 74, 8); c.fillStyle = SUN; c.fill(); c.stroke();
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; c.beginPath(); c.moveTo(300 + Math.cos(a) * 8, 74 + Math.sin(a) * 8); c.lineTo(300 + Math.cos(a) * 28, 74 + Math.sin(a) * 28); c.stroke(); }
+    for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#963a2e' : '#7d2b22'; c.fillRect(x, gy, 31, H - gy); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
   /* one flat colour with rays: for the moment something happens. o: col, rays, at */
   flat(c, W, H, o) {
     c.fillStyle = (o && o.col) || PUNCH; c.fillRect(0, 0, W, H);
@@ -5595,6 +5869,7 @@ function drawPanel(c, p) {
       case 'capb': caption(c, it[1], W, H, true); break;
       case 'sfx': c.save(); c.translate(it[2], it[3]); c.rotate(it[5] || 0); txt(c, it[1], 0, 0, it[4] || 26, it[6] || SUN, INK, (it[4] || 26) * 0.26, FD, 400); c.restore(); break;
       case 'sign': cmSign(c, it[1], it[2], it[3], it[4], it[5], it[6], it[7]); break;
+      case 'note': cmNote(c, it[1], it[2], it[3], it[4], it[5], it[6]); break;
       case 'coins': cmCoins(c, it[1], it[2], it[3], it[4], it[5]); break;
       case 'hoop': cmHoop(c, it[1], it[2], it[3]); break;
       case 'bump': cmBumper(c, it[1], it[2], it[3], it[4], it[5]); break;
@@ -5615,7 +5890,13 @@ const CHAPTERS = [
   { name: 'Sàn Chứng Khoán', boss: 2 },
   { name: 'Ngõ Cầm Đồ', boss: 3 },
   { name: 'Cung điện Lạm Phát', boss: 4 },
+  { name: 'Công Trường Tháp Vàng', boss: 5 },
+  { name: 'Phố Biển Hiệu', boss: 6 },
+  { name: 'Sòng Bài Nổi', boss: 7 },
+  { name: 'Chợ Tiền Ảo', boss: 8 },
+  { name: 'Tháp Ngân Hàng', boss: 9 },
 ];
+STORY.chapters = CHAPTERS.length;
 const STORY_PAGES = (() => {
   const P = {};
   const pages = (key, cap, btn, list) => { list.cap = cap; list.btn = btn; P[key] = list; };
@@ -5730,29 +6011,159 @@ const STORY_PAGES = (() => {
     { bg: ['palace'], it: [['boss', 4, 258, 94, 0.86, 'idle'], ['sfx', '×2', 150, 60, 24, -0.2, SUN], ['sfx', '×2', 338, 46, 20, 0.2, SUN], ['sfx', '×2', 186, 112, 17, 0.1, SUN],
       ['say', 124, 8, 176, 'Ta in thêm một ít. Rồi thêm ít nữa. Vui mà!', 250, 48], ['bi', 70, 110, 22, 'angry', { look: 1 }]] },
     { bg: ['flat', { col: '#3b3f6b', rays: 'rgba(255,201,40,.22)', at: [104, 104] }], it: [['bi', 104, 104, 36, 'grit', { arms: 'fist' }],
-      ['shout', 178, 14, 150, 'Số của ông chỉ phồng lên. Số của tớ là tự kiếm!', 150, 82], ['capb', 'Mười màn cuối cùng.']] },
+      ['shout', 178, 14, 150, 'Số của ông chỉ phồng lên. Số của tớ là tự kiếm!', 150, 82], ['capb', 'Mười màn cuối của Phần 1.']] },
   ]);
-  pages('b5', 'CHƯƠNG 5 · TRÙM CUỐI: VUA LẠM PHÁT', 'VÀO TRẬN', [
+  pages('b5', 'CHƯƠNG 5 · TRÙM: VUA LẠM PHÁT', 'VÀO TRẬN', [
     { bg: ['palace'], it: [['boss', 4, 258, 94, 0.88, 'talk'], ['bi', 96, 107, 26, 'angry', { look: 1 }], kid2(38, 'angry', { look: 1 }), kid4(150, 'angry', { look: 1 }),
       ['shout', 140, 4, 170, 'Tiền của các ngươi, mai chỉ còn một nửa!', 250, 46]] },
     { bg: ['flat', { col: '#d63b3b', rays: 'rgba(255,201,40,.25)', at: [186, 100] }], it: [['bi', 186, 100, 34, 'grit', { arms: 'fist' }], ['ball', '2', 82, 120, 20, 'grit'], ['ball', '4', 292, 118, 23, 'grit'],
-      ['shout', 96, 6, 190, 'Còn bọn tớ thì hôm nay đông gấp đôi!', 186, 62], ['capb', 'Trận cuối. Đánh hết sức!']] },
+      ['shout', 96, 6, 190, 'Còn bọn tớ thì hôm nay đông gấp đôi!', 186, 62], ['capb', 'Trận cuối của Phần 1. Đánh hết sức!']] },
   ]);
-  pages('o5', 'CHƯƠNG 5 · XONG', 'TIẾP', [
+  pages('o5', 'CHƯƠNG 5 · HẾT PHẦN 1', 'NHẬN THƯỞNG', [
     { bg: ['palace'], it: [['boss', 4, 252, 102, 0.7, 'ko'], ['sfx', 'XÌIII…', 120, 56, 30, -0.12, PAPER], ['say', 196, 8, 140, 'Ta… xẹp mất rồi…', 254, 60]] },
     { bg: ['street'], it: [['sign', 268, 76, 168, 80, ['Giá: 1 TỶ', '!ĐÃ THANH TOÁN'], -0.04], ['bi', 84, 107, 27, 'cheer', { arms: 'up', crown: true }], ['coins', 150, 150, 9, 60, 6],
       ['cap', 'Giá sân trở về một tỷ. Và lần này thì Bi có đủ.']] },
-  ]);
-  pages('end', 'HẾT TRUYỆN', 'XEM KẾT QUẢ', [
     { bg: ['street', { dawn: true }], it: [['hoop', 44, 136, 1], ['sign', 232, 76, 190, 80, ['!SÂN PHỐ RỔ', 'của cả xóm', 'mở cửa suốt đêm'], 0.03, '#fff8ea'],
       ['cap', 'Sáng hôm sau, tấm bảng cũ được thay bằng tấm mới.']] },
     { bg: ['street', { dawn: true }], it: [kid2(60, 'think', { look: 1 }), kid4(112, 'happy', { look: 1 }), ['bi', 266, 105, 28, 'happy', { crown: true, num: '1B', look: -1 }],
       ['say', 8, 8, 150, 'Thành tỷ phú rồi, giờ cậu làm gì?', 96, 94], ['say', 196, 16, 150, 'Làm gì à? Nảy tiếp chứ!', 258, 62]] },
-    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 106, 32, 'cheer', { arms: 'up', crown: true, num: '1B' }], ['sfx', 'HẾT', 186, 26, 30, -0.05],
+    { bg: ['flat', { col: '#2b44e0', at: [116, 104] }], it: [['bi', 116, 108, 30, 'wow', { crown: true, num: '1B', look: 1 }], ['note', 268, 92, 130, 86, ['!THÔNG BÁO', 'Cả ngõ Phố Rổ', 'đã có chủ mới', '— Tháp Vàng —'], 0.06],
+      ['cap', 'Hết Phần 1. Nhưng ngay sáng hôm ấy, cả ngõ nhận được cùng một lá thư…']] },
+  ]);
+
+  /* a boss page's first panel in part two: the boss on the right says his line, Bi answers from the left
+     (the balloons are kept off the boss's hat) */
+  const faceOff = (bg, n, line, reply, o) => ({ bg, it: [['boss', n, 298, 98, 0.8, 'talk'], ['bi', 54, 111, 22, 'angry', Object.assign({ look: 1 }, o)],
+    ['shout', 26, 6, 178, line, 262, 78], ['say', 92, 88, 124, reply, 78, 108]] });
+
+  /* ====================== part two: the big city ======================
+     The court is saved, but the whole lane has been bought to build a tower on. To buy it back takes a thousand
+     billion, and five powers of the city hold a piece of the land each. */
+
+  /* ---------- chapter 6: the building site ---------- */
+  pages('c6', 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG', 'VÀO SÂN', [
+    { bg: ['site'], it: [['bi', 78, 110, 22, 'wow', { look: 1 }], kid2(128, 'sad', { look: 1 }),
+      ['cap', 'Thành phố Số. Nhìn đâu cũng thấy công trường của Tập đoàn Tháp Vàng.']] },
+    { bg: ['site'], it: [['sign', 250, 84, 176, 70, ['!THÁP VÀNG 99 TẦNG', 'xây trên ngõ Phố Rổ', 'Khởi công: tuần sau'], -0.03], ['bi', 76, 107, 25, 'angry', { look: 1 }],
+      ['say', 8, 34, 120, 'Trên ngõ của bọn tớ á?!', 72, 84]] },
+    { bg: ['flat', { col: '#3f5a78', rays: 'rgba(255,201,40,.2)', at: [104, 104] }], it: [['bi', 104, 104, 36, 'grit', { arms: 'fist' }],
+      ['shout', 176, 10, 156, 'Một tỷ cứu được cái sân. Cứu cả ngõ thì cần MỘT NGHÌN TỶ!', 150, 82], ['capb', 'Năm mảnh đất, năm ông chủ. Lại nảy thôi.']] },
+  ]);
+  pages('b6', 'CHƯƠNG 6 · TRÙM: BÀ TRÙM ĐỊA ỐC', 'VÀO TRẬN', [
+    faceOff(['site'], 5, 'Đất này của ta. Sân của các ngươi chỉ là ô đỗ xe!', 'Sân bóng không phải chỗ đỗ xe!'),
+    { bg: ['flat', { col: '#f2b400', rays: 'rgba(16,21,74,.14)', at: [262, 96] }], it: [['boss', 5, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }],
+      ['capb', 'Bà ta dựng rào chắn rồi tự vá lại. Phá thế thủ trước, đánh dồn sau.']] },
+  ]);
+  pages('o6', 'CHƯƠNG 6 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['site'], it: [['boss', 5, 256, 98, 0.84, 'ko'], ['sfx', 'RẦM!', 104, 56, 32, -0.14], ['note', 150, 124, 78, 44, ['!SỔ ĐỎ', 'mảnh 1'], -0.2],
+      ['say', 190, 8, 150, 'Thôi… ta bán lại, giá gốc.', 256, 58]] },
+    { bg: ['neon'], it: [['bi', 80, 110, 23, 'happy', { arms: 'up' }], kid2(134, 'cheer'),
+      ['cap', 'Mảnh đất đầu tiên đã về. Còn bốn mảnh, mỗi mảnh một ông chủ.'], ['shout', 196, 132, 150, 'Mua đi! Mua nữa đi!', 330, 120]] },
+  ]);
+
+  /* ---------- chapter 7: the street of signs ---------- */
+  pages('c7', 'CHƯƠNG 7 · PHỐ BIỂN HIỆU', 'VÀO SÂN', [
+    { bg: ['neon'], it: [['bi', 76, 110, 22, 'wow', { look: 1 }], kid2(126, 'wow', { look: 1 }), kid4(176, 'happy', { look: 1 }),
+      ['capb', 'Phố Biển Hiệu. Ở đây đèn không bao giờ tắt, còn ví thì không bao giờ đầy.']] },
+    { bg: ['neon'], it: [['boss', 6, 298, 98, 0.8, 'idle'], kid2(44, 'cheer', { look: 1 }), ['bi', 104, 109, 23, 'think', { look: 1 }],
+      ['say', 96, 6, 150, 'Bóng mới! Bóng xịn! Trả góp không đồng!', 266, 80], ['say', 6, 62, 70, 'Tớ muốn!', 44, 100]] },
+    { bg: ['neon'], it: [kid2(58, 'sad'), kid4(110, 'sad'), ['bi', 262, 107, 26, 'angry', { look: -1, arms: 'point' }],
+      ['cap', 'Tới tối, cả bọn hết sạch tiền mà chẳng nhớ nổi đã mua gì.'], ['say', 176, 46, 150, 'Phải tắt cái biển to nhất kia đi.', 262, 80]] },
+  ]);
+  pages('b7', 'CHƯƠNG 7 · TRÙM: ÔNG HOÀNG QUẢNG CÁO', 'VÀO TRẬN', [
+    faceOff(['neon'], 6, 'Mua đi! Mua nữa đi! Không cần cũng mua!', 'Tớ chỉ cần cái ngõ của tớ.'),
+    { bg: ['flat', { col: '#ff3ea5', at: [272, 104] }], it: [['boss', 6, 272, 106, 0.78, 'talk'], ['sfx', 'SALE!!!', 150, 92, 28, -0.14, SUN],
+      ['bi', 60, 122, 20, 'wow', { feet: false, tilt: -0.5 }], ['cap', 'Hắn quát rất to. Bóng văng ra thì gom lại rồi đánh tiếp.']] },
+  ]);
+  pages('o7', 'CHƯƠNG 7 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['neon', { off: true }], it: [['boss', 6, 258, 98, 0.84, 'ko'], ['sfx', 'TẮT!', 104, 60, 32, -0.14, PAPER],
+      ['say', 180, 8, 170, 'Hết… hết ngân sách quảng cáo rồi.', 258, 58]] },
+    { bg: ['neon', { off: true }], it: [['bi', 78, 110, 23, 'happy'], kid2(130, 'happy'), kid4(180, 'happy'), ['coins', 300, 150, 5, 30, 4],
+      ['cap', 'Đèn tắt, cả phố ngủ được một giấc. Mảnh đất thứ hai đã về.'], ['say', 204, 104, 150, 'Quay thêm ván nữa là gỡ ngay!', 352, 150]] },
+  ]);
+
+  /* ---------- chapter 8: the casino boat ---------- */
+  pages('c8', 'CHƯƠNG 8 · SÒNG BÀI NỔI', 'VÀO SÂN', [
+    { bg: ['casino'], it: [['bi', 76, 110, 22, 'think', { look: 1 }], kid2(126, 'wow', { look: 1 }),
+      ['cap', 'Sòng Bài Nổi: một con tàu đậu giữa sông, không có đồng hồ và không có cửa sổ.']] },
+    { bg: ['casino'], it: [['boss', 7, 298, 98, 0.8, 'idle'], kid2(66, 'cheer', { look: 1 }), ['coins', 126, 140, 5, 26, 2],
+      ['say', 100, 26, 150, 'Ván đầu ta cho thắng. Thấy dễ chưa?', 264, 84], ['say', 6, 70, 70, 'Dễ thật!', 64, 100]] },
+    { bg: ['casino'], it: [kid2(60, 'sad'), ['bi', 250, 107, 26, 'angry', { look: -1 }],
+      ['cap', 'Tới ván thứ mười thì không còn dễ nữa.'], ['say', 150, 40, 176, 'Máy này chỉ thua một kiểu: mình không chơi theo luật của nó.', 250, 80]] },
+  ]);
+  pages('b8', 'CHƯƠNG 8 · TRÙM: MÁY XÈNG MỘT TAY', 'VÀO TRẬN', [
+    faceOff(['casino'], 7, 'Quay thêm ván nữa là gỡ ngay!', 'Tớ không quay. Tớ nện.'),
+    { bg: ['flat', { col: '#5a2382', rays: 'rgba(255,201,40,.22)', at: [262, 96] }], it: [['boss', 7, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }], ['sfx', '7 7 ?', 150, 60, 26, -0.1, SUN],
+      ['capb', 'Nó vừa hồi máu vừa quát. Đánh dồn dập, đừng để nó kịp quay đủ ba hình.']] },
+  ]);
+  pages('o8', 'CHƯƠNG 8 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['casino'], it: [['boss', 7, 258, 98, 0.84, 'ko'], ['coins', 130, 110, 12, 80, 12], ['sfx', 'KENG!', 96, 50, 32, -0.14],
+      ['say', 190, 22, 150, 'Nổ hũ… mà là hũ của ngươi.', 258, 62]] },
+    { bg: ['bazaar'], it: [['bi', 78, 110, 23, 'happy', { arms: 'up' }], kid2(132, 'cheer'), ['coins', 100, 152, 6, 44, 7],
+      ['capb', 'Tiền thua của cả phố rơi ra như mưa. Mảnh đất thứ ba đã về.'], ['say', 190, 92, 150, 'Lên mặt trăng nào, các bạn nhỏ!', 340, 80]] },
+  ]);
+
+  /* ---------- chapter 9: the market of money that is not there ---------- */
+  pages('c9', 'CHƯƠNG 9 · CHỢ TIỀN ẢO', 'VÀO SÂN', [
+    { bg: ['bazaar'], it: [['bi', 76, 110, 22, 'wow', { look: 1 }], kid4(128, 'think', { look: 1 }),
+      ['capb', 'Chợ Tiền Ảo. Hàng ở đây không sờ được, còn giá thì đổi theo từng phút.']] },
+    { bg: ['bazaar'], it: [['boss', 8, 298, 98, 0.8, 'idle'], ['bi', 46, 110, 22, 'think', { look: 1 }], kid2(104, 'think', { look: 1 }),
+      ['say', 92, 4, 150, 'Đồng Ảo sắp lên mặt trăng! Mua trước khi quá muộn!', 266, 82], ['say', 134, 92, 104, 'Mặt trăng có xa không ạ?', 122, 112]] },
+    { bg: ['bazaar', { down: true }], it: [kid2(58, 'wow'), kid4(110, 'sad'), ['bi', 258, 107, 26, 'angry', { look: -1 }], ['sfx', 'RƠI!', 96, 82, 26, 0.16, '#ff5a6e'],
+      ['capb', 'Hoá ra mặt trăng là một con dốc.'], ['say', 190, 62, 150, 'Số thật thì phải tự nảy mà ra.', 258, 82]] },
+  ]);
+  pages('b9', 'CHƯƠNG 9 · TRÙM: TAY BUÔN TIỀN ẢO', 'VÀO TRẬN', [
+    faceOff(['bazaar', { down: true }], 8, 'Lên mặt trăng! Bám chắc vào!', 'Xuống đất nói chuyện đã!', { arms: 'point' }),
+    { bg: ['flat', { col: '#0e5a66', rays: 'rgba(166,226,46,.25)', at: [262, 96] }], it: [['boss', 8, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'think', { look: 1 }],
+      ['capb', 'Hắn đủ cả ba chiêu và ra chiêu nhanh. Giữ bóng trên sân càng lâu càng tốt.']] },
+  ]);
+  pages('o9', 'CHƯƠNG 9 · XONG', 'NHẬN THƯỞNG', [
+    { bg: ['bazaar', { down: true }], it: [['boss', 8, 262, 100, 0.84, 'ko'], ['sfx', 'XẸT!', 96, 100, 32, -0.14, PAPER], ['say', 60, 8, 150, 'Về… về không rồi.', 232, 78]] },
+    { bg: ['dark'], it: [['bi', 78, 107, 25, 'smile', { look: 1 }], kid2(132, 'happy'),
+      ['fn', (c) => { c.save(); c.globalAlpha = 0.62; c.fillStyle = '#05061c'; c.fillRect(244, 20, 96, 116); c.fillRect(262, 4, 60, 18); c.restore(); c.fillStyle = SUN; c.fillRect(264, 60, 20, 8); c.fillRect(300, 60, 20, 8); }],
+      ['cap', 'Mảnh đất thứ tư đã về. Chỉ còn toà tháp cao nhất thành phố.'], ['say', 190, 146, 170, 'Ta to quá, không ai dám để ta đổ.', 292, 132]] },
+  ]);
+
+  /* ---------- chapter 10: the bank tower ---------- */
+  pages('c10', 'CHƯƠNG 10 · THÁP NGÂN HÀNG', 'VÀO SÂN', [
+    { bg: ['bank'], it: [['bi', 76, 111, 21, 'wow', { look: 1 }], kid2(124, 'wow', { look: 1 }),
+      ['cap', 'Tháp Ngân Hàng. Tiền của cả thành phố nằm trong này, kể cả tiền của Phố Rổ.']] },
+    { bg: ['bank'], it: [['boss', 9, 298, 98, 0.8, 'idle'], ['note', 204, 110, 50, 66, ['MẪU', '70', 'trang'], -0.1], ['bi', 74, 108, 24, 'wow', { look: 1 }],
+      ['say', 92, 4, 150, 'Gửi thì dễ. Rút thì… điền mẫu này đã.', 264, 82], ['say', 6, 52, 124, 'Bảy mươi trang?!', 72, 84]] },
+    { bg: ['flat', { col: '#7d2b22', rays: 'rgba(255,201,40,.22)', at: [186, 100] }], it: [['bi', 186, 100, 34, 'grit', { arms: 'fist' }], ['ball', '2', 82, 120, 20, 'grit'], ['ball', '4', 292, 118, 23, 'grit'],
+      ['shout', 100, 6, 180, 'Vậy thì bọn tớ rút bằng tay gạt!', 186, 62], ['capb', 'Mười màn cuối của Phần 2.']] },
+  ]);
+  pages('b10', 'CHƯƠNG 10 · TRÙM: NGÂN HÀNG NUỐT CHỬNG', 'VÀO TRẬN', [
+    faceOff(['bank'], 9, 'Ta to quá rồi, không ai dám để ta đổ!', 'Tớ dám.'),
+    { bg: ['flat', { col: '#963a2e', rays: 'rgba(255,248,234,.2)', at: [262, 96] }], it: [['boss', 9, 262, 98, 0.8, 'arms'], ['bi', 92, 107, 25, 'grit', { look: 1, arms: 'fist' }],
+      ['capb', 'Trùm cuối Phần 2: thủ, hồi máu, quát, đủ cả, và ra chiêu rất nhanh.']] },
+  ]);
+  pages('o10', 'CHƯƠNG 10 · HẾT PHẦN 2', 'TIẾP', [
+    { bg: ['bank'], it: [['boss', 9, 250, 100, 0.84, 'ko'], ['coins', 120, 120, 12, 80, 15], ['sfx', 'ẦM!', 100, 50, 34, -0.14],
+      ['say', 176, 4, 170, 'Đổ… thật rồi. Cứu trợ đâu?!', 250, 56]] },
+    { bg: ['street', { dawn: true }], it: [['sign', 250, 76, 176, 80, ['!NGÕ PHỐ RỔ', 'của cả xóm', 'không bán'], 0.03, '#fff8ea'], ['bi', 84, 105, 27, 'cheer', { arms: 'up', crown: true, num: '1T' }], kid2(150, 'cheer'),
+      ['cap', 'Một nghìn tỷ, đủ từng đồng. Cả ngõ đã về tay cả xóm.']] },
+  ]);
+  /* shown after the last chapter there is yet, while the story is not all written */
+  pages('tbc10', 'CÒN TIẾP', 'XEM KẾT QUẢ', [
+    { bg: ['dark'], it: [['fn', (c) => { circ(c, 300, 62, 30); c.fillStyle = 'rgba(255,246,194,.2)'; c.fill(); circ(c, 300, 62, 22); c.fillStyle = '#fff6c2'; c.fill(); c.save(); c.globalAlpha = 0.9; c.fillStyle = '#05061c'; c.beginPath(); c.moveTo(190, 118); c.lineTo(340, 118); c.lineTo(318, 146); c.lineTo(208, 146); c.closePath(); c.fill(); c.fillRect(258, 44, 6, 76); c.beginPath(); c.moveTo(264, 48); c.lineTo(318, 78); c.lineTo(264, 100); c.closePath(); c.fill(); c.restore(); c.strokeStyle = 'rgba(255,248,234,.4)'; c.lineWidth = 2.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(20 + i * 96, 156 + (i % 2) * 6); c.quadraticCurveTo(50 + i * 96, 146 + (i % 2) * 6, 80 + i * 96, 156 + (i % 2) * 6); c.stroke(); } }], ['coins', 264, 112, 7, 44, 31],
+      ['cap', 'Đêm ấy, ngoài khơi có một con tàu chở đầy vàng đổi hướng về phía thành phố…']] },
+    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 112, 27, 'happy', { crown: true, num: '1T' }], ['sfx', 'CÒN TIẾP', 186, 26, 28, -0.04],
+      ['capb', 'Phần 3 đang được viết. Lượt chơi của bạn được giữ nguyên để chơi tiếp.']] },
+  ]);
+  /* (the last page of all, for when the twentieth chapter is written) */
+  pages('end', 'HẾT TRUYỆN', 'XEM KẾT QUẢ', [
+    { bg: ['flat', { col: '#2b44e0', at: [186, 104] }], it: [['bi', 186, 112, 27, 'cheer', { arms: 'up', crown: true, num: '∞' }], ['sfx', 'HẾT', 186, 24, 30, -0.05],
       ['capb', '…mà chưa hết đâu: chế độ Vô tận vẫn đang chờ kỷ lục của bạn.']] },
   ]);
   return P;
 })();
+/* The sample line-ups of the story (made by test/storykit.cjs, not written by hand): STORY_KITS[k] is the run of a
+   middling bot as it stood with the boss of chapter k down, its records wiped. It is offered to a player who cleared
+   chapter k before the story kept runs at the end of its last chapter, and so has no run of their own to go on with. */
+const STORY_KITS = {
+  5: {"mode":"normal","level":50,"money":1.7482955811251626e+23,"total":3.7312945839892663e+23,"earned":2.8e+23,"target":2.8e+23,"buys":6,"slots":7,"tiles":[{"id":107,"v":9223372036854776000,"type":"norm","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":101,"v":36893488147419103000,"type":"norm","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":106,"v":36893488147419103000,"type":"norm","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":103,"v":73786976294838210000,"type":"norm","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":65,"v":147573952589676410000,"type":"fire","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":75,"v":73786976294838210000,"type":"fire","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},{"id":19,"v":73786976294838210000,"type":"mag","st":"ready","cool":0,"coolMax":1,"pop":0,"shk":0},null],"nid":108,"revives":6,"maxBall":0,"maxGrow":1,"maxFold":1,"maxLob":0,"ballPb":0,"ballAch":0,"ballNext":0,"ballBeat":false,"timeLeft":63.833333333334025,"timeMax":76,"clockOn":true,"lastSec":64,"combo":0,"comboT":0,"maxCombo":0,"bestDunk":0,"dunks":663,"fever":150,"feverT":1.6666666666665408,"feverNeed":150,"fevers":45,"up":{"mag":3,"magUp":2,"pig":2,"cool":1,"comboAdd":1,"xadd":3,"mulUp":2,"pegs":1,"slot":1,"feverUp":2,"dup":1,"auto":1,"addUp":2,"hoopMul":3,"time":2,"maxb":1,"fire":3,"fireUp":2,"insure":1,"net":2,"dunkUp":1,"cheap":3,"twin":1,"spin":1,"bomb":2,"tier":1,"ghost":1,"bonus":2,"lowG":1},"upList":["mag","magUp","pig","cool","comboAdd","xadd","mulUp","pegs","slot","feverUp","dup","pig","auto","addUp","hoopMul","xadd","time","maxb","hoopMul","fire","fireUp","addUp","insure","fireUp","net","dunkUp","fire","cheap","mulUp","mag","twin","spin","bomb","magUp","tier","feverUp","bomb","cheap","net","fire","time","mag","ghost","cheap","bonus","bonus","xadd","lowG","hoopMul"],"m":{"add":2.25,"mulBonus":0.2,"hoopMul":2.1999999999999997,"hoopW":1,"feverMul":4,"feverDur":11,"cost":0.3429999999999999,"free":0,"bonus":4,"insure":0.35,"net":3,"comboAdd":0.04,"auto":true,"lowG":true,"hoop2":false,"extra":["pig","add","dup","pig","add","spin","add"],"pegs":1,"zap":1,"bombN":6,"fire":3,"gold":2,"ghost":1,"twin":1,"mag":2.25,"tier":0,"dunkGrow":0.3,"maxBalls":4,"timeAdd":16,"coolK":0.5,"clash":1,"toy":1},"tut":{"launched":true,"multi":true,"dunked":true,"bought":true,"merged":true},"time":1049.400000005766,"launches":248,"drains":9,"mile":3,"hitN":11304,"ageSum":77.45833333333184,"nudges":1,"story":{"t0":0,"kit":5,"last":{"L":50,"t":12.166666666665975,"boss":true},"bq":1.315},"inBonus":0,"cleanRow":7,"clutches":8,"clashN":800,"padHits":151,"feeds":81,"fedDunks":30,"lastBonus":{"id":"spin","no":9,"got":1,"u":3.848,"tier":3},"bonusLog":[{"id":"spin","no":1,"got":2,"u":3.852,"tier":4},{"id":"spring","no":2,"got":3,"u":4.941,"tier":5},{"id":"pig","no":3,"got":2,"u":2.925,"tier":2},{"id":"dup","no":4,"got":2,"u":2.602,"tier":2},{"id":"spin","no":5,"got":3,"u":4.285,"tier":4},{"id":"spring","no":6,"got":3,"u":9.676,"tier":10},{"id":"pig","no":7,"got":3,"u":3.31,"tier":2},{"id":"dup","no":8,"got":3,"u":3.091,"tier":2},{"id":"spin","no":9,"got":1,"u":3.848,"tier":3}],"chests":22,"bossAt":50,"bossHp":2.8e+23,"cuts":5,"bossKills":5},
+};
 /* ===================== render: flat painted-court look, ink outlines, hard shadows ===================== */
 const FD = '"Bungee", "Baloo 2", ui-rounded, system-ui, sans-serif';
 const FB = '"Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif';
@@ -7081,7 +7492,7 @@ function drawBoss(c, o) {
   if (o.hurt > 0.05) { c.globalAlpha = alpha * o.hurt * 0.7; c.fillStyle = '#fff'; c.fillRect(-r, -r * 1.1, r * 2, r * 2.2); c.globalAlpha = alpha; }
   c.restore();
   body(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
-  if (lk.num) txt(c, lk.num, 0, r * 0.64, lk.num.length > 2 ? 12 : 15, lk.trim === INK || lk.trim === '#232b78' ? PAPER : INK, null, 0, FD, 400);
+  if (lk.num) txt(c, lk.num, 0, r * 0.64, lk.num.length > 2 ? 12 : 15, lk.numCol || (lk.trim === INK || lk.trim === '#232b78' ? PAPER : INK), null, 0, FD, 400);
 
   /* hat */
   c.strokeStyle = INK; c.lineWidth = 2.5;
@@ -7095,6 +7506,17 @@ function drawBoss(c, o) {
     case 'crown':
       c.beginPath(); c.moveTo(-20, top + 8); c.lineTo(-22, top - 14); c.lineTo(-10, top - 3); c.lineTo(0, top - 18); c.lineTo(10, top - 3); c.lineTo(22, top - 14); c.lineTo(20, top + 8); c.closePath();
       c.fillStyle = SUN; c.fill(); c.stroke(); c.fillStyle = PUNCH; circ(c, 0, top - 1, 3); c.fill(); break;
+    case 'helmet':      /* a builder's hard hat */
+      c.beginPath(); c.arc(0, top + 10, r * 0.6, Math.PI, 0); c.closePath(); c.fillStyle = SUN; c.fill(); c.stroke();
+      rr(c, -r * 0.74, top + 7, r * 1.48, 7, 3); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, top + 10 - r * 0.6); c.lineTo(0, top + 7); c.stroke(); break;
+    case 'tophat':      /* a banker's top hat */
+      rr(c, -r * 0.4, top - r * 0.52, r * 0.8, r * 0.62, 3); c.fillStyle = INK; c.fill(); c.stroke();
+      c.fillStyle = lk.trim; c.fillRect(-r * 0.4 + 1.5, top - r * 0.06, r * 0.8 - 3, r * 0.12);
+      rr(c, -r * 0.66, top + r * 0.08, r * 1.32, 7, 3); c.fillStyle = INK; c.fill(); c.stroke(); break;
+    case 'visor':       /* a dealer's green eyeshade */
+      c.beginPath(); c.ellipse(0, top + 14, r * 0.8, r * 0.22, 0, Math.PI, 0); c.closePath(); c.fillStyle = '#1fae82'; c.fill(); c.stroke();
+      rr(c, -r * 0.5, top + 6, r, 7, 3); c.fillStyle = lk.trim; c.fill(); c.stroke(); break;
     case 'comb':
       c.fillStyle = '#ff3b30';
       for (const q of [-10, 0, 10]) { circ(c, q, top - 2 - (q === 0 ? 4 : 0), 7); c.fill(); c.stroke(); }
@@ -7444,12 +7866,14 @@ function showCard() {
   box.textContent = '';
   for (const l of cdx.lines || []) box.append(el('p', '', l));
   $('bStory').textContent = cdx.btn || 'TIẾP';
+  $('bStoryAlt').hidden = !cdx.alt; $('bStoryAlt').textContent = cdx.alt || '';
   uiShow('story');
 }
-function cardOk() {
+function cardOk(other) {
   const cdx = cardQ.shift();
   uiHide(); S.paused = false;
-  if (cdx && cdx.then) cdx.then();
+  const go = cdx && (other ? cdx.thenAlt : cdx.then);
+  if (go) go();
   if (cardQ.length && !$('ovStory').classList.contains('on') && !$('ovComic').classList.contains('on')) showCard();
   if (S.dirty) saveBest();
 }
@@ -7584,8 +8008,10 @@ function renderMenu() {
   $('mStars').textContent = tierLine(t) + ' · ' + achCount() + '/' + ACH.length + ' thành tích';
   /* the story says where it stands; the endless mode, how far it has been taken */
   const w = storyWhere(), sd = S.prof.story.done;
-  $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name : w.done || sd ? 'đã phá đảo · chơi lại từ đầu' : STORY.chapters + ' chương · ' + storyLast() + ' màn';
+  $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.more ? 'chương ' + w.ch + ' đã mở · màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name
+    : w.done ? (w.wait ? 'đã qua ' + STORY.chapters + '/' + STORY.planned + ' chương · còn tiếp' : 'đã phá đảo · chơi lại từ đầu') : STORY.chapters + ' chương · ' + storyLast() + ' màn';
   $('playSub').textContent = bn > 1 ? 'kỷ lục: màn ' + bn : 'tính giờ, chơi tới khi thua';
+  $('mVer').textContent = 'bản ' + BUILD;
   const parts = [];
   if (bn > 1) parts.push('Vô tận màn ' + bn);
   if (bj > 1) parts.push('Sảng khoái màn ' + bj);
@@ -7660,7 +8086,7 @@ function renderProf(tab) {
   } else if (tab === 'hs') {
     const q = S.prof.story, w = storyWhere();
     body.append(el('h3', '', 'Cốt truyện'));
-    body.append(el('p', 'empty', (q.done ? 'Đã phá đảo ' + q.done + ' lần. ' : '') + (w.L ? 'Đang ở chương ' + w.ch + ': ' + CHAPTERS[w.ch - 1].name + ', màn ' + w.L + '.' : q.done ? '' : 'Chưa bắt đầu: ' + STORY.chapters + ' chương, ' + storyLast() + ' màn.')));
+    body.append(el('p', 'empty', (q.done ? 'Đã phá đảo ' + q.done + ' lần. ' : '') + (w.L ? 'Đang ở chương ' + w.ch + ': ' + CHAPTERS[w.ch - 1].name + ', màn ' + w.L + '.' : w.wait ? 'Đã qua cả ' + STORY.chapters + ' chương đang có trong ' + STORY.planned + ' chương của truyện. Còn tiếp.' : q.done ? '' : 'Chưa bắt đầu: ' + STORY.chapters + ' chương, ' + storyLast() + ' màn.')));
     if (ballRec('story') > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec('story'))));
     for (const mode of ['normal', 'joy']) {
       body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Vô tận'));
@@ -7723,7 +8149,7 @@ function renderProf(tab) {
     row('Lượt đã chơi', n('runs'));
     row('Thời gian trên sân', fmtTime(st.time));
     row('Màn đã qua', n('clears'));
-    row('Cốt truyện', S.prof.story.done ? 'đã phá đảo ' + S.prof.story.done + ' lần' : S.prof.story.ch ? 'xong ' + S.prof.story.ch + '/' + STORY.chapters + ' chương' : 'chưa xong chương nào');
+    row('Cốt truyện', S.prof.story.done ? 'đã phá đảo ' + S.prof.story.done + ' lần' : S.prof.story.ch ? 'xong ' + S.prof.story.ch + '/' + STORY.planned + ' chương' : 'chưa xong chương nào');
     row('Màn xa nhất, Vô tận', bestOf('normal') > 0 ? '' + bestOf('normal') : 'chưa có');
     row('Màn xa nhất, Sảng khoái', bestOf('joy') > 0 ? '' + bestOf('joy') : 'chưa có');
     row('Số lần vào rổ', n('dunks'));
@@ -7797,7 +8223,10 @@ function renderUp() {
   rb.hidden = again;
   if (again) {
     $('upT1').textContent = 'TIẾP SỨC';
-    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.';
+    /* (past the written curve it is the table the pacing starts from that comes down) */
+    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). ' + (run.level > STORY.fixed
+      ? 'Chỉ tiêu màn này giảm thêm ' + Math.round((1 - STORY.ease) * 100) + '%; các màn sau tính theo nhịp chơi của bạn.'
+      : 'Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.');
   }
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
@@ -7845,7 +8274,7 @@ function renderEnd(kind) {
   const st = $('eStats');
   st.textContent = '';
   const row = (k, v) => { st.append(el('dt', '', k), el('dd', '', v)); };
-  $('eNew').textContent = ''; $('eProf').hidden = kind === 'revive';
+  $('eNew').textContent = ''; $('eAlt').hidden = false; $('eProf').hidden = kind === 'revive';
   if (kind === 'revive') {
     $('eT1').textContent = 'HẾT GIỜ';
     $('eT2').textContent = (lvl.boss ? 'Màn ' + run.level + ': ' + lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu' : 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned))) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
@@ -7857,16 +8286,17 @@ function renderEnd(kind) {
   } else if (story()) {
     const q = storyState(), k = run.storyWon ? STORY.chapters : storyBack(), got = run.newAch || [];
     if (run.storyWon) {
-      $('eT1').textContent = 'PHÁ ĐẢO!';
-      $('eT2').textContent = 'Bi đã thành tỷ phú và Phố Rổ giữ được sân. Truyện thì hết, Vô tận thì còn mãi.';
+      const all = run.storyWon === 2;
+      $('eT1').textContent = all ? 'PHÁ ĐẢO!' : 'CÒN TIẾP…';
+      $('eT2').textContent = all ? 'Bạn đã đi hết cả ' + STORY.chapters + ' chương của truyện. Truyện thì hết, Vô tận thì còn mãi.' : 'Bạn đã qua cả ' + STORY.chapters + ' chương đang có. Truyện dài ' + STORY.planned + ' chương, các chương sau đang được viết; lượt chơi này được giữ nguyên để chơi tiếp.';
       $('eMain').textContent = 'VỀ MENU';
-      $('eAlt').textContent = 'Chơi lại cốt truyện từ đầu';
+      $('eAlt').textContent = 'Chơi lại cốt truyện từ đầu'; $('eAlt').hidden = !all;
       row('Đã qua', storyLast() + ' màn, ' + STORY.chapters + ' ông trùm');
       row('Số lần phải chơi lại chương', '' + (q.fails || 0));
       row('Tổng thu', '$' + fmt(run.total));
       row('Bóng to nhất', fmt(run.maxBall || 0));
       row('Thẻ đã lấy', '' + run.upList.length);
-      row('Số lần phá đảo', '' + (q.done || 1));
+      if (all) row('Số lần phá đảo', '' + (q.done || 1));
     } else {
       $('eT1').textContent = 'HẾT GIỜ';
       $('eT2').textContent = 'Chương ' + k + ' · ' + CHAPTERS[k - 1].name + ': dừng ở màn ' + run.level + ', ' + (lvl.boss ? lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu.' : 'còn thiếu $' + fmt(Math.max(0, run.target - run.earned)) + '.');
@@ -7874,7 +8304,7 @@ function renderEnd(kind) {
       $('eAlt').textContent = 'Về menu';
       row('Bắt đầu lại', 'màn ' + ((k - 1) * STORY.per + 1) + ' (đầu chương ' + k + ')');
       row('Tiếp sức', '+1 thẻ từ Hiếm trở lên');
-      row('Chỉ tiêu', 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
+      row('Chỉ tiêu', k * STORY.per > STORY.fixed ? 'màn đầu chương giảm ' + Math.round((1 - STORY.ease) * 100) + '%' : 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
       row('Hiệp phụ', 'ít nhất 1 lần');
       row('Đã thua', (q.tries[k - 1] || 1) + ' lần ở chương này');
     }
@@ -7901,6 +8331,7 @@ function renderHelp() {
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
   $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
+  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -8123,11 +8554,12 @@ function bindUi() {
   $('bArBack').addEventListener('click', () => { Sfx.ui(); closeSheet(); });
   for (const b of document.querySelectorAll('#ovArena .tab')) b.addEventListener('click', () => { Sfx.ui(); $('arBody').scrollTop = 0; renderArena(b.dataset.t); });
   $('bStory').addEventListener('click', () => { Sfx.ui(); cardOk(); });
+  $('bStoryAlt').addEventListener('click', () => { Sfx.ui(); cardOk(true); });
   /* the comic: a tap anywhere on the page brings the next panel */
   $('ovComic').addEventListener('click', () => { if (performance.now() > S.uiLock) comicNext(); });
   $('bComicSkip').addEventListener('click', (e) => { e.stopPropagation(); if (performance.now() > S.uiLock) { Sfx.ui(); comicEnd(); } });
   $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else if (story()) { Sfx.ui(); if (run.storyWon) goMenu(); else storyRetry(); } else { Sfx.ui(); startGame(run.mode); } });
-  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else if (story() && run.storyWon) storyNew(); else goMenu(); });
+  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else if (story() && run.storyWon === 2) storyNew(); else goMenu(); });
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
   cv.addEventListener('pointerup', (e) => onUp(e, false));
@@ -8248,8 +8680,10 @@ function simRun(opt) {
   /* each extra period: the level, and how much of its target had been made when it began and when it ended */
   const lost = [], revs = [];
   let revAt = null;
-  if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
-  const levels = [], maxL = opt.maxLevel || (opt.story ? 99 : 40), trace = {};
+  /* (opt.from: the story is taken up from a remembered run instead of from its first table) */
+  if (opt.story && opt.from) { S.simStory = blankStory(); S.simStory.ch = Math.floor(opt.from.level / STORY.per); if (!storyResume(opt.from)) { S.sim = false; S.fxOn = keep.fx; S.bot = null; return null; } }
+  else if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
+  const levels = [], maxL = opt.maxLevel || (opt.story ? 9999 : 40), trace = {};
   let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
   for (let guard = 0; guard < 6e6; guard++) {
     if (S.screen === 'play' || S.screen === 'clear') {
@@ -8277,7 +8711,7 @@ function simRun(opt) {
         break;
       }
     } else if (S.screen === 'upgrade') {
-      levels.push({ L: run.level, t: +lvl.clearTime.toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
+      levels.push({ L: run.level, t: +(lvl.clearTime || 0).toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
         gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
@@ -8399,7 +8833,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

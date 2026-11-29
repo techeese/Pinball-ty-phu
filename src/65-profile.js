@@ -190,9 +190,14 @@ ACH.push(
   { id: 'st2', g: 7, pts: 2, name: 'Miễn thuế', desc: 'Cốt truyện: qua chương 2, hạ Lão Thu Thuế.' },
   { id: 'st3', g: 7, pts: 2, name: 'Bắt cá mập', desc: 'Cốt truyện: qua chương 3, hạ Cá Mập Chứng Khoán.' },
   { id: 'st4', g: 7, pts: 3, name: 'Xoá nợ', desc: 'Cốt truyện: qua chương 4, hạ Chủ Nợ Mặt Lạnh.' },
-  { id: 'st5', g: 7, pts: 4, name: 'Tỷ phú Phố Rổ', desc: 'Phá đảo Cốt truyện: hạ Vua Lạm Phát ở màn 50.' },
-  { id: 'stClean', g: 7, pts: 2, name: 'Một mạch', desc: 'Cốt truyện: qua chương 3, 4 hoặc 5 mà không thua lần nào trong chương đó.' },
-  { id: 'stFlawless', g: 7, pts: 4, name: 'Không vấp lần nào', desc: 'Phá đảo Cốt truyện mà không phải chơi lại chương nào.' },
+  { id: 'st5', g: 7, pts: 4, name: 'Tỷ phú Phố Rổ', desc: 'Cốt truyện: qua chương 5, hạ Vua Lạm Phát. Hết Phần 1.' },
+  { id: 'stClean', g: 7, pts: 2, name: 'Một mạch', desc: 'Cốt truyện: qua một chương từ chương 3 trở đi mà không thua lần nào trong chương đó.' },
+  { id: 'stFlawless', g: 7, pts: 4, name: 'Không vấp lần nào', desc: 'Qua trọn Phần 1 của Cốt truyện (chương 1 đến 5) mà không phải chơi lại chương nào.' },
+  { id: 'st6', g: 7, pts: 2, name: 'Chủ đất mới', desc: 'Cốt truyện: qua chương 6, hạ Bà Trùm Địa Ốc.' },
+  { id: 'st7', g: 7, pts: 2, name: 'Tắt đèn', desc: 'Cốt truyện: qua chương 7, hạ Ông Hoàng Quảng Cáo.' },
+  { id: 'st8', g: 7, pts: 3, name: 'Nổ hũ', desc: 'Cốt truyện: qua chương 8, hạ Máy Xèng Một Tay.' },
+  { id: 'st9', g: 7, pts: 3, name: 'Về mặt đất', desc: 'Cốt truyện: qua chương 9, hạ Tay Buôn Tiền Ảo.' },
+  { id: 'st10', g: 7, pts: 4, name: 'Cả ngõ về tay', desc: 'Cốt truyện: qua chương 10, hạ Ngân Hàng Nuốt Chửng. Hết Phần 2.' },
 );
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;

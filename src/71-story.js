@@ -16,11 +16,55 @@
    the chapter's last tables that are far out of reach of a tray that could not get through its first ones (ten tables
    are 36 times apart). Three lost runs make a chapter's first table eight times easier and its last about sixty times.
    Measured with bots that pick cards at random: see the README. */
-const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93 };
+/* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
+   (put up by one with every release) */
+const BUILD = 21;
+const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
+  /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
+     `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:
+     `flat` times harder than the last (the curve's own last step) if the last was cleared in `aim` seconds, more if
+     it went faster and less if it went slower, by the power `beta`, never outside gmin..gmax. A run that is carried
+     through two hundred tables can be a thousand times stronger or weaker than any curve written beforehand would
+     allow for: the cards that can be taken without end (the tray doubled, the bumpers half as strong again) had bots
+     at table 200 with balls of 1e227 against a target of 1e94, and bosses falling in three seconds. A boss's health
+     is paced the same way, by how long the boss before him lasted (`bossAim`). `pick`: how often the story lets those
+     endless cards be taken, which keeps every number far inside what a number can hold. `lives`: a boss gives an
+     extra period only to a run that holds fewer than this many (twenty bosses would otherwise leave a run that
+     cannot be lost). */
+  planned: 20, fixed: 50, flat: 1.49, aim: 46, beta: 0.8, gmin: 1.12, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3 };
+/* the target of table L of the story, before it is rounded */
+function storyTarget(L) {
+  let t = ECON.T1;
+  for (let i = 2, n = Math.min(L, STORY.fixed); i <= n; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + STORY.creep * Math.min(i - 2, STORY.cap));
+  if (L > STORY.fixed) {
+    const a = run.story.tg;
+    if (a && a.L > STORY.fixed) t = a.v * Math.pow(ECON.INFL * STORY.flat, L - a.L);
+    else t *= Math.pow(ECON.INFL * STORY.flat, L - STORY.fixed);
+  }
+  return t * storyEase(L);
+}
+/* table L is about to be laid: past the written curve, its target is set by how the table before it went */
+function storyPace(L) {
+  if (L <= STORY.fixed) return;
+  const q = run.story, prev = L - 1, last = q.last;
+  /* (what the table before asked for, with whatever its chapter's lost runs took off it: a run that needed that help
+     to get this far is not met with the full weight again) */
+  const pv = storyTarget(prev);
+  let g = STORY.flat;
+  if (last && last.L === prev && !last.boss) g = clamp(STORY.flat * Math.pow(STORY.aim / clamp(last.t, 6, 120), STORY.beta), STORY.gmin, STORY.gmax);
+  q.tg = { L, v: pv * ECON.INFL * g };
+}
+/* a table of the story has been cleared: how long it took is what the next one is paced by */
+function storyCleared() {
+  const boss = bossLv(), t = lvl.revived ? ECON.time + ECON.reviveT * 0.5 : run.timeMax - run.timeLeft;
+  run.story.last = { L: run.level, t, boss };
+  if (boss && run.level >= STORY.fixed) run.story.bq = clamp((run.story.bq || 1) * Math.pow(STORY.bossAim / clamp(t, 3, 90), 0.7), 0.5, 1e12);
+}
 /* what a table's target is multiplied by, for the runs that have been lost in its chapter */
 function storyEase(L) {
   const q = run.story;
-  if (!(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
+  /* (past the written curve a lost run lowers the target the pacing starts from instead: storyRetry) */
+  if (L > STORY.fixed || !(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
   return Math.pow(STORY.ease, q.soft) * Math.pow(STORY.slope, q.soft * ((L - 1) % STORY.per));
 }
 function story() { return !!run && !!run.story; }
@@ -30,19 +74,22 @@ function chapterOf(L) { return clamp(Math.ceil(Math.max(1, L) / STORY.per), 1, S
 function storyLast() { return STORY.chapters * STORY.per; }
 /* the chapter a lost run goes back to: the one that was begun last */
 function storyBack() { const st = storyState(); return chapterOf(st.cp ? st.cp.level : run.level); }
-function blankStory() { return { ch: 0, cp: null, live: null, tries: [0, 0, 0, 0, 0], seen: {}, done: 0, fails: 0 }; }
+function blankStory() { return { v: 2, ch: 0, cp: null, live: null, wait: null, tries: [0, 0, 0, 0, 0], seen: {}, done: 0, fails: 0 }; }
 /* ch: chapters cleared in this telling; cp: the run as it stood when the chapter being played began; live: the run as it
    stood when the table being played began (or its card screen opened); tries: lost runs, chapter by chapter;
-   seen: which pages of the comic have been shown; done: how many times the story has been finished */
+   seen: which pages of the comic have been shown; done: how many times the whole story has been finished;
+   wait: the run as it stood when the last chapter there is yet was cleared, kept to go on from when more are written */
 function storyFromSave(v) {
   const b = blankStory();
   if (!v || typeof v !== 'object') return b;
   const ok = (s) => (s && typeof s === 'object' && s.m && Array.isArray(s.tiles) && s.story && s.level >= 1 ? s : null);
   b.ch = clamp(v.ch | 0, 0, STORY.chapters);
-  b.cp = ok(v.cp); b.live = ok(v.live);
-  if (Array.isArray(v.tries)) for (let i = 0; i < b.tries.length; i++) b.tries[i] = Math.max(0, v.tries[i] | 0);
+  b.cp = ok(v.cp); b.live = ok(v.live); b.wait = ok(v.wait);
+  if (Array.isArray(v.tries)) for (let i = 0; i < v.tries.length && i < 60; i++) b.tries[i] = Math.max(0, v.tries[i] | 0);
   if (v.seen && typeof v.seen === 'object' && !Array.isArray(v.seen)) b.seen = v.seen;
-  b.done = Math.max(0, v.done | 0); b.fails = Math.max(0, v.fails | 0); b.owed = v.owed ? 1 : 0;
+  /* (v: 2 is the story of twenty chapters. A save from when it was five chapters long counted its endings in `done`:
+     that was the end of part one, which `ch` still says, and not of the story as it is now) */
+  b.done = v.v === 2 ? Math.max(0, v.done | 0) : 0; b.fails = Math.max(0, v.fails | 0); b.owed = v.owed ? 1 : 0;
   return b;
 }
 /* (a test bot's story is kept apart from the player's) */
@@ -58,9 +105,12 @@ function storyAutoSave() {
 }
 /* where the story stands, for the menu: the chapter and table a tap would go to */
 function storyWhere() {
-  const st = S.prof.story;
+  const st = S.prof.story, next = { ch: st.ch + 1, L: st.ch * STORY.per + 1 };
   if (st.live) return { ch: chapterOf(st.live.level), L: st.live.level, live: true };
-  if (st.ch >= STORY.chapters) return { ch: 0, L: 0, done: true };
+  /* every chapter there is has been cleared: more to come, or (one day) the whole tale told */
+  if (st.ch >= STORY.chapters) return { ch: 0, L: 0, done: true, wait: STORY.chapters < STORY.planned };
+  /* chapters have been added since the last one was cleared */
+  if (st.wait || (!st.cp && st.ch >= 1 && STORY_KITS[st.ch])) return Object.assign(next, { more: true, kit: !st.wait });
   if (st.cp) return { ch: chapterOf(st.cp.level), L: st.cp.level, live: false };
   return { ch: 0, L: 0, done: false };
 }
@@ -68,7 +118,7 @@ function storyWhere() {
 /* ---------- starting, leaving and coming back ---------- */
 function storyNew() {
   const st = storyState();
-  st.ch = 0; st.cp = null; st.live = null; st.tries = [0, 0, 0, 0, 0]; st.seen = {}; st.fails = 0; st.owed = 0;
+  st.ch = 0; st.cp = null; st.live = null; st.wait = null; st.tries = [0, 0, 0, 0, 0]; st.seen = {}; st.fails = 0; st.owed = 0;
   if (S.sim) { newRun('normal', true); return; }
   S.demo = false; S.paused = false;
   releaseAll(); uiHide();
@@ -87,15 +137,47 @@ function storyResume(snap) {
 }
 /* the menu's button: on with the table that was left, or the chapter that is next, or the whole story from its first page */
 function storyEnter() {
-  const st = S.prof.story;
+  const st = S.prof.story, w = storyWhere();
+  /* every chapter there is yet has been cleared: there is nothing to go on to, only the tale to start again */
+  if (w.done && !st.live) {
+    storyCard({ cap: 'CỐT TRUYỆN', title: w.wait ? 'Còn tiếp…' : 'Đã phá đảo', btn: 'ĐÃ HIỂU', alt: 'Chơi lại từ màn 1', then: goMenu, thenAlt: storyAgain,
+      lines: w.wait ? ['Bạn đã qua cả ' + STORY.chapters + ' chương đang có (' + storyLast() + ' màn). Truyện dài ' + STORY.planned + ' chương, các chương sau đang được viết.', st.wait ? 'Lượt chơi của bạn được giữ nguyên: khi có chương mới, bấm vào Cốt truyện là chơi tiếp, với khay và thẻ đang có.' : 'Khi có chương mới, bấm vào Cốt truyện để chơi tiếp.'] : ['Bạn đã qua cả ' + STORY.chapters + ' chương của truyện.'] });
+    return;
+  }
+  /* chapters were added after the last one was cleared, at a time when the run was not kept */
+  if (w.more && w.kit) {
+    storyCard({ cap: 'CỐT TRUYỆN', title: 'Chương ' + w.ch + ' đã mở', btn: 'VÀO MÀN ' + w.L, alt: 'Chơi lại từ màn 1', then: storyKit, thenAlt: storyNew,
+      lines: ['Truyện đã có thêm chương. Lượt chơi mà bạn dùng để qua chương ' + st.ch + ' không còn được lưu, nên có hai cách đi tiếp:', 'Vào thẳng màn ' + w.L + ' với một đội hình mẫu: khay và thẻ của một lượt chơi trung bình tới đó.', 'Hoặc chơi lại từ màn 1 để mang đội hình của chính bạn sang. Từ nay lượt chơi luôn được giữ lại.'] });
+    return;
+  }
   S.demo = false; S.paused = false;
   releaseAll(); uiHide();
   if (st.live && storyResume(st.live)) { nowPlaying(); return; }
   st.live = null;
+  if (st.wait && st.ch < STORY.chapters) { const snap = st.wait; if (storyResume(snap)) { st.wait = null; st.live = snap; storySave(); nowPlaying(); return; } }
   /* (a run that was lost and left: the new try it is owed starts here) */
   if (st.ch < STORY.chapters && st.cp && st.owed) { storyRetry(); return; }
   if (st.ch < STORY.chapters && st.cp && storyResume(st.cp)) { st.live = st.cp; nowPlaying(); return; }
   storyNew();
+}
+
+/* the tale from its first page, asked for from a card over the menu: one more tap, because it gives up a kept run */
+function storyAgain() {
+  storyCard({ cap: 'CỐT TRUYỆN', title: 'Chơi lại từ đầu?', btn: 'QUAY LẠI', alt: 'Chơi lại từ màn 1', then: goMenu, thenAlt: storyNew,
+    lines: ['Truyện sẽ bắt đầu lại từ màn 1 với khay ban đầu. Lượt chơi đang được giữ (khay và thẻ bạn có) sẽ mất. Thành tích thì vẫn còn.'] });
+}
+/* on from the chapters that were there before, with a made-up run: the tray and cards a middling run has by then */
+function storyKit() {
+  const st = S.prof.story;
+  let snap = null;
+  try { snap = JSON.parse(JSON.stringify(STORY_KITS[st.ch])); } catch (e) { snap = null; }
+  /* (a made-up run sets out against the player's own records, not against a bot's) */
+  if (snap) { snap.story.t0 = Date.now(); snap.ballPb = ballRec('story'); }
+  S.demo = false; S.paused = false;
+  releaseAll(); uiHide();
+  if (!snap || !storyResume(snap)) { storyNew(); return; }
+  st.live = snap; storySave();
+  nowPlaying();
 }
 
 /* ---------- the run itself ---------- */
@@ -127,17 +209,20 @@ function storyBossDown() {
     bump('stBoss');
     award('st' + k);
     if (k >= 3 && !(st.tries[k - 1] > 0)) award('stClean');
+    if (k === 5 && st.fails === 0) award('stFlawless');
   }
-  if (k >= STORY.chapters) { storyTell('o' + k, () => storyTell('end', storyFinish)); return; }
+  if (k >= STORY.chapters) { storyTell('o' + k, () => storyTell(STORY.chapters >= STORY.planned ? 'end' : 'tbc' + k, storyFinish)); return; }
   storyTell('o' + k, openUpgrade);
 }
-/* the last boss is down: the story is told */
+/* the boss of the last chapter there is yet is down. If the story is all written, it is told; if not, the run is kept
+   as it stands (its table cleared, its cards still to choose) to go on from when there is more */
 function storyFinish() {
-  const st = storyState();
-  st.done = (st.done || 0) + 1; st.ch = STORY.chapters; st.live = null; st.cp = null;
-  run.storyWon = true;
+  const st = storyState(), all = STORY.chapters >= STORY.planned;
+  st.ch = STORY.chapters; st.live = null; st.cp = null;
+  if (all) { st.done = (st.done || 0) + 1; st.wait = null; } else st.wait = storySnap();
+  run.storyWon = all ? 2 : 1;
   S.screen = 'over'; S.coach = null;
-  if (live()) { ballSave(); if (st.fails === 0) award('stFlawless'); }
+  if (live()) ballSave();
   storySave();
   if (S.sim) return;
   confetti(120); Sfx.ach(true);
@@ -146,6 +231,7 @@ function storyFinish() {
 /* a run of the story is lost: it goes back to where its chapter began */
 function storyFail() {
   const st = storyState(), k = storyBack();
+  while (st.tries.length < k) st.tries.push(0);
   st.live = null; st.tries[k - 1] = (st.tries[k - 1] || 0) + 1; st.fails = (st.fails || 0) + 1; st.owed = 1;
   if (live()) ballSave();
   storySave();
@@ -159,7 +245,8 @@ function storyRetry() {
   /* the chapter's targets come down with every run lost in it (the table that is laid already has its old target:
      storyBoosted lays it again) */
   const k = chapterOf(run.level);
-  run.story.softCh = k; run.story.soft = st.tries[k - 1] || 0;
+  if (run.level > STORY.fixed) run.story.tg = { L: run.level, v: storyTarget(run.level) * STORY.ease };
+  else { run.story.softCh = k; run.story.soft = st.tries[k - 1] || 0; }
   run.target = targetFor(run.level);
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, true);
   if (S.sim) { chooseUpgrade(Math.floor(Math.random() * S.offer.length)); return; }

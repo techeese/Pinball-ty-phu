@@ -49,6 +49,7 @@
       <button class="link" id="bAchM" type="button">Thành tích</button>
       <button class="link" id="bSetM" type="button">Cài đặt</button>
     </div>
+    <p class="ver" id="mVer" aria-label="Số phiên bản đang chạy"></p>
   </section>
 
   <section class="ov" id="ovUp">
@@ -107,6 +108,7 @@
     <h2 class="ttl" id="stTitle"></h2>
     <div class="panel story" id="stBody"></div>
     <button class="btn" id="bStory" type="button">TIẾP</button>
+    <button class="link" id="bStoryAlt" type="button" hidden></button>
   </section>
 
   <section class="ov" id="ovComic">
@@ -148,8 +150,9 @@
       <p>Tiền bóng kiếm ở bàn thưởng đổ vào <b>két</b>, và két đầy tới đâu mở rương tới đó: rương 1 cho tiền, rương 2 thêm một quả bóng bằng số to nhất trong khay, rương 3 nhân đôi cả khay. Phần nhạt trên thanh két là số bóng đang trên sân sẽ trả lúc hết giờ.</p>
       <p>Màn 10, 20, 30… là <b>màn trùm</b>: không có rổ, một ông trùm đứng giữa sân và thanh trên cùng là máu của hắn. Máu đó tính theo sức khay của bạn lúc vào màn, nên trùm màn 30 cũng vừa sức như trùm màn 10. Ở màn này tay gạt tự đánh và tự nhắm vào trùm; bạn thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Bóng chạm trùm thì nện liền 3 phát, mỗi phát trừ máu bằng số trên bóng; đánh dồn dập thành liên hoàn. Hắn giơ tay thủ thì đánh cho hết vạch khiên. Hạ trùm được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.</p>
       <h3>Cốt truyện và Vô tận</h3>
-      <p><b>Cốt truyện</b> là 50 màn chia làm 5 chương. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
+      <p><b>Cốt truyện</b> hiện có <span id="hStN">100</span> màn trong <span id="hStC">10</span> chương; cả truyện dài <span id="hStP">20</span> chương, các chương sau đang được viết, và lượt chơi của bạn được giữ nguyên để chơi tiếp khi chúng ra. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
       <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm từ <span id="hEase">40</span>% trở lên (càng về cuối chương giảm càng nhiều), và có ít nhất 1 hiệp phụ.</p>
+      <p>Khay và thẻ theo bạn suốt cả truyện. Từ màn <span id="hStF">51</span>, chỉ tiêu và máu trùm tự chỉnh theo sức của bạn: màn trước qua nhanh thì màn sau khó hơn, qua chậm thì dễ hơn. Ba thẻ không có giới hạn (Số to, Bumper cộng mạnh hơn, Rổ vàng) thì ở Cốt truyện lấy được tối đa <span id="hStK">40</span> lần mỗi thẻ; khi không còn thẻ nào để chọn, bạn nhận tiền thay cho thẻ. Cũng từ màn đó, hạ trùm chỉ tặng hiệp phụ khi bạn đang giữ dưới <span id="hStL">3</span> hiệp phụ, và thua một lượt thì chỉ tiêu của màn đầu chương giảm một nửa.</p>
       <p><b>Vô tận</b> là chế độ đua kỷ lục: chỉ tiêu tăng mãi cho tới khi bạn thua. Cứ 10 màn sân lại đổi sang kiểu của chương kế tiếp trong truyện (Sảng khoái cũng vậy). Thành tích nhóm «Chế độ Vô tận» và bảng kỷ lục chỉ tính ở đây; Cốt truyện có nhóm thành tích riêng.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>

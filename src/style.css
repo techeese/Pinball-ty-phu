@@ -209,6 +209,7 @@ div.sg{cursor:default}
 .demo canvas{display:block}
 .inl{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.ver{margin:-13px 0 0;font:800 10.5px/1 var(--fb);letter-spacing:.06em;color:rgba(255,248,234,.55);pointer-events:none}
 #ovSet{gap:12px}
 #ovSet .btn.alt{min-width:290px}
 .btn.alt.on{background:var(--mint);color:var(--ink);border-color:var(--paper)}

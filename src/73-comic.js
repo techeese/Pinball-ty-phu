@@ -45,7 +45,7 @@ function panelText(p) {
   for (const it of p.it || []) {
     if (it[0] === 'cap' || it[0] === 'capb') out.push(it[1]);
     else if (it[0] === 'say' || it[0] === 'shout' || it[0] === 'think') out.push(it[4]);
-    else if (it[0] === 'sign') out.push(it[5].join(' '));
+    else if (it[0] === 'sign' || it[0] === 'note') out.push(it[5].map((t) => t.replace(/^!/, '')).join(' '));
   }
   return out.join(' ');
 }
@@ -215,6 +215,19 @@ function cmSign(c, x, y, w, h, lines, rot, col) {
   }
   c.restore();
 }
+/* a sheet of paper with a few words on it: a letter, a form, a notice */
+function cmNote(c, x, y, w, h, lines, rot) {
+  c.save();
+  c.translate(x, y); c.rotate(rot || 0);
+  c.fillStyle = SHADOW; rr(c, -w / 2 + 3, -h / 2 + 4, w, h, 3); c.fill();
+  rr(c, -w / 2, -h / 2, w, h, 3); c.fillStyle = '#fffdf5'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  const lh = Math.min(15, (h - 10) / lines.length);
+  for (let i = 0; i < lines.length; i++) {
+    const big = lines[i].charAt(0) === '!', t = big ? lines[i].slice(1) : lines[i];
+    txt(c, t, 0, -((lines.length - 1) * lh) / 2 + i * lh, big ? lh * 0.95 : lh * 0.78, big ? PUNCH : INK, null, 0, big ? FD : FB, big ? 400 : 800);
+  }
+  c.restore();
+}
 function cmCoins(c, x, y, n, spread, seed) {
   const rng = mulberry32(seed || 7);
   for (let i = 0; i < n; i++) {
@@ -362,6 +375,82 @@ const CM_BG = {
     for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#2f3258' : '#4b5086'; c.fillRect(x, gy, 31, H - gy); }
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
   },
+  /* a building site: a tower going up, a crane, a fence of warning stripes */
+  site(c, W, H) {
+    const gy = H * CM.gy, g = c.createLinearGradient(0, 0, 0, gy);
+    g.addColorStop(0, '#7ec8ff'); g.addColorStop(1, '#e4f4ff');
+    c.fillStyle = g; c.fillRect(0, 0, W, gy);
+    c.strokeStyle = '#34495f'; c.lineWidth = 3;
+    for (let y = gy; y > 8; y -= 26) { c.strokeRect(236, y - 26, 104, 26); c.beginPath(); c.moveTo(236, y); c.lineTo(288, y - 26); c.lineTo(340, y); c.stroke(); }
+    c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(58, gy); c.lineTo(58, 18); c.lineTo(190, 18); c.moveTo(58, 18); c.lineTo(30, 40); c.moveTo(58, 18); c.lineTo(100, 52); c.moveTo(164, 18); c.lineTo(164, 60); c.stroke();
+    rr(c, 152, 60, 24, 16, 3); c.fillStyle = SUN; c.fill(); c.lineWidth = 2.5; c.stroke();
+    c.fillStyle = '#c98a4b'; c.fillRect(0, gy, W, H - gy);
+    for (let x = -10, i = 0; x < W; x += 22, i++) { c.fillStyle = i % 2 ? INK : SUN; c.beginPath(); c.moveTo(x, gy); c.lineTo(x + 22, gy); c.lineTo(x + 12, gy + 12); c.lineTo(x - 10, gy + 12); c.closePath(); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the street of signs by night */
+  neon(c, W, H, o) {
+    const gy = H * CM.gy, g = c.createLinearGradient(0, 0, 0, gy);
+    g.addColorStop(0, '#0b0e36'); g.addColorStop(1, '#262d86');
+    c.fillStyle = g; c.fillRect(0, 0, W, gy);
+    const off = o && o.off, cols = ['#ff3ea5', '#ffc928', '#3ee6c1', '#ff6a3d'];
+    let x = -8;
+    for (let i = 0; x < W; i++) {
+      const w = 46 + ((i * 13) % 26), h = 70 + ((i * 29) % 52);
+      c.fillStyle = '#10154a'; c.fillRect(x, gy - h, w, h);
+      const col = cols[i % cols.length];
+      if (!off) { const q = c.createRadialGradient(x + w / 2, gy - h + 26, 4, x + w / 2, gy - h + 26, 40); q.addColorStop(0, col + '66'); q.addColorStop(1, col + '00'); c.fillStyle = q; c.fillRect(x - 20, gy - h - 20, w + 40, 90); }
+      c.strokeStyle = off ? '#3a4080' : col; c.lineWidth = 3; rr(c, x + 6, gy - h + 10, w - 12, 30, 6); c.stroke();
+      c.lineWidth = 2; c.beginPath(); c.moveTo(x + 13, gy - h + 21); c.lineTo(x + w - 13, gy - h + 21); c.moveTo(x + 13, gy - h + 30); c.lineTo(x + w - 20, gy - h + 30); c.stroke();
+      x += w + 4;
+    }
+    c.fillStyle = '#171c58'; c.fillRect(0, gy, W, H - gy);
+    if (!off) for (let i = 0; i < 7; i++) { const q = c.createLinearGradient(0, gy, 0, H); q.addColorStop(0, cols[i % cols.length] + '70'); q.addColorStop(1, cols[i % cols.length] + '00'); c.fillStyle = q; c.fillRect(14 + i * 54, gy + 2, 22, H - gy - 2); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the gaming hall: curtains, a row of bulbs, a carpet of diamonds */
+  casino(c, W, H) {
+    const gy = H * CM.gy;
+    for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#6e1626' : '#851c30'; c.fillRect(x, 0, 31, gy); }
+    c.fillStyle = '#10154a'; c.fillRect(0, 0, W, 16);
+    for (let x = 12; x < W; x += 24) { circ(c, x, 8, 5); c.fillStyle = (x / 24) % 2 < 1 ? SUN : '#fff6c2'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); }
+    c.fillStyle = '#4a1c6c'; c.fillRect(0, gy, W, H - gy);
+    c.fillStyle = 'rgba(255,201,40,.3)';
+    for (let x = 14; x < W; x += 36) { c.beginPath(); c.moveTo(x, gy + 6); c.lineTo(x + 12, gy + 24); c.lineTo(x, gy + 42); c.lineTo(x - 12, gy + 24); c.closePath(); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the market of money that is not there: a wall of screens (o.down: every line on them falling) */
+  bazaar(c, W, H, o) {
+    const gy = H * CM.gy, down = o && o.down, rng = mulberry32(down ? 8 : 21);
+    c.fillStyle = '#0a3a44'; c.fillRect(0, 0, W, gy);
+    for (let k = 0; k < 5; k++) {
+      const x = 10 + k * 72, y = 12 + (k % 2) * 14, w = 62, h = 50;
+      rr(c, x, y, w, h, 5); c.fillStyle = '#04181d'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      c.strokeStyle = down ? '#ff5a6e' : '#a6e22e'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath();
+      let yy = y + (down ? 12 : h - 12);
+      for (let i = 0; i <= 6; i++) { const xx = x + 6 + i * ((w - 12) / 6); yy = clamp(yy + (down ? 1 : -1) * (2 + rng() * 7) + (rng() - 0.5) * 6, y + 6, y + h - 6); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); }
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(166,226,46,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 86); c.bezierCurveTo(90, 112, 190, 78, 372, 104); c.stroke();
+    c.fillStyle = '#06262d'; c.fillRect(0, gy, W, H - gy);
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
+  /* the bank: fluted columns, and the round door of the vault */
+  bank(c, W, H) {
+    const gy = H * CM.gy;
+    c.fillStyle = '#e8e2d0'; c.fillRect(0, 0, W, gy);
+    for (let x = 14; x < W; x += 92) {
+      c.fillStyle = '#cfc7ae'; c.fillRect(x, 10, 26, gy - 10);
+      c.strokeStyle = 'rgba(16,21,74,.25)'; c.lineWidth = 1.5; for (let q = 6; q < 26; q += 7) { c.beginPath(); c.moveTo(x + q, 14); c.lineTo(x + q, gy); c.stroke(); }
+      c.fillStyle = '#f2b400'; c.fillRect(x - 4, 4, 34, 8);
+    }
+    circ(c, 300, 74, 44); c.fillStyle = '#8d97b3'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+    circ(c, 300, 74, 30); c.stroke(); circ(c, 300, 74, 8); c.fillStyle = SUN; c.fill(); c.stroke();
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; c.beginPath(); c.moveTo(300 + Math.cos(a) * 8, 74 + Math.sin(a) * 8); c.lineTo(300 + Math.cos(a) * 28, 74 + Math.sin(a) * 28); c.stroke(); }
+    for (let i = 0, x = 0; x < W; x += 31, i++) { c.fillStyle = i % 2 ? '#963a2e' : '#7d2b22'; c.fillRect(x, gy, 31, H - gy); }
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+  },
   /* one flat colour with rays: for the moment something happens. o: col, rays, at */
   flat(c, W, H, o) {
     c.fillStyle = (o && o.col) || PUNCH; c.fillRect(0, 0, W, H);
@@ -397,6 +486,7 @@ function drawPanel(c, p) {
       case 'capb': caption(c, it[1], W, H, true); break;
       case 'sfx': c.save(); c.translate(it[2], it[3]); c.rotate(it[5] || 0); txt(c, it[1], 0, 0, it[4] || 26, it[6] || SUN, INK, (it[4] || 26) * 0.26, FD, 400); c.restore(); break;
       case 'sign': cmSign(c, it[1], it[2], it[3], it[4], it[5], it[6], it[7]); break;
+      case 'note': cmNote(c, it[1], it[2], it[3], it[4], it[5], it[6]); break;
       case 'coins': cmCoins(c, it[1], it[2], it[3], it[4], it[5]); break;
       case 'hoop': cmHoop(c, it[1], it[2], it[3]); break;
       case 'bump': cmBumper(c, it[1], it[2], it[3], it[4], it[5]); break;

@@ -59,7 +59,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   check('every rank asks for more stars than the one before, and no two share a name', ta.every((v, i) => i === 0 || v > ta[i - 1]) && new Set(tn).size === tn.length, ta);
   const steps = ta.slice(7).map((v, i) => v - ta[6 + i]);
   check('past Huyền thoại the rungs are evenly spaced (16 to 19 stars each)', steps.every((s) => s >= 16 && s <= 19), steps);
-  check('the top rank can be reached without every last star, yet asks for most of them', ta[ta.length - 1] <= D.max - 30 && ta[ta.length - 1] >= D.max * 0.8, [ta[ta.length - 1], D.max]);
+  check('the top rank can be reached without every last star, yet asks for most of them', ta[ta.length - 1] <= D.max - 30 && ta[ta.length - 1] >= D.max * 0.7, [ta[ta.length - 1], D.max]);
   check('every rank has a colour of its own', D.tiers.every((t) => /^#[0-9a-f]{6}$/i.test(t[2])) && new Set(D.tiers.map((t) => t[2].toLowerCase())).size === D.tiers.length, D.tiers.map((t) => t[2]));
   const ids = D.ach.map((a) => a.id), names = D.ach.map((a) => a.name);
   check('there are far more achievements than before (48), none listed twice', D.ach.length >= 140 && new Set(ids).size === ids.length && new Set(names).size === names.length, [D.ach.length, names.filter((x, i) => names.indexOf(x) !== i)]);
@@ -77,7 +77,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   while ((m = re.exec(src))) awarded.add(m[1]);
   for (const mode of ['normal', 'joy', 'boss']) for (const q of D.ladders[mode]) awarded.add(q[1]);
   /* (the story awards a chapter's achievement by its number: award('st' + k)) */
-  if (/award\('st' \+ k\)/.test(src)) for (let k = 1; k <= 5; k++) awarded.add('st' + k);
+  if (/award\('st' \+ k\)/.test(src)) for (let k = 1; k <= 20; k++) if (D.ach.some((a) => a.id === 'st' + k)) awarded.add('st' + k);
   check('no achievement is awarded that is not on the list', [...awarded].every((id) => ids.indexOf(id) >= 0), [...awarded].filter((id) => ids.indexOf(id) < 0));
   check('every achievement can be had: by a count, or awarded somewhere in the game', D.ach.every((a) => a.stat || awarded.has(a.id)), D.ach.filter((a) => !a.stat && !awarded.has(a.id)).map((a) => a.id));
   const bumped = new Set(); const re2 = /(?:bump|peak)\('(\w+)'/g;

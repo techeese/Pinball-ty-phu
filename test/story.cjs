@@ -1,4 +1,4 @@
-/* Checks for the story mode, its comic, the courts' looks and the renamed endless mode.  node story.cjs */
+/* Checks for the story mode (ten chapters of twenty so far), its comic, the courts' looks and the renamed endless mode.  node story.cjs */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -41,8 +41,9 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   await helpers();
 
   /* ---------- the menu ---------- */
-  let r = await ev(() => { const g = (id) => document.getElementById(id); return [g('bTale').textContent, g('bPlay').textContent, !!g('bJoy'), !!g('bBoss'), g('bTale').querySelector('.new').textContent, document.querySelectorAll('#ovMenu .modes .btn').length]; });
-  check('the menu offers four modes: the story (marked new), the endless mode, the joy mode and Đấu Trùm', /^MỚICỐT TRUYỆN5 chương · 50 màn$/.test(r[0]) && /^VÔ TẬNtính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 4, r);
+  let r = await ev(() => { const g = (id) => document.getElementById(id); return [g('bTale').textContent, g('bPlay').textContent, !!g('bJoy'), !!g('bBoss'), g('bTale').querySelector('.new').textContent, document.querySelectorAll('#ovMenu .modes .btn').length, g('mVer').textContent, __pb.BUILD, (() => { const v = g('mVer').getBoundingClientRect(), l = g('bSetM').getBoundingClientRect(), m = g('ovMenu').getBoundingClientRect(); return v.height > 0 && v.top > l.top + l.height * 0.6 && v.bottom < m.bottom - 40; })()]; });
+  check('the menu offers four modes: the story (marked new), the endless mode, the joy mode and Đấu Trùm', /^MỚICỐT TRUYỆN10 chương · 100 màn$/.test(r[0]) && /^VÔ TẬNtính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 4, r);
+  check('and says under its links which release this is', r[6] === 'bản ' + r[7] && r[7] >= 21 && r[8] === true, r);
 
   /* ---------- the tale opens ---------- */
   await tapEl('#bTale'); await page.waitForTimeout(500);
@@ -181,7 +182,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.then = [P.S.screen, P.run.level, st.owed];
     return a;
   });
-  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/5 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.25 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
+  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/10 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.25 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
   r = await ev(() => {
     const P = __pb; P.S.paused = true; T.at(13); T.read(); P.run.revives = 1; P.run.timeLeft = 0.05; P.run.clockOn = true; P.S.paused = false;
     T.until(() => P.S.screen === 'revive' || P.S.screen === 'over', 5);
@@ -189,30 +190,218 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   });
   check('an extra period works here as it does in the endless mode', r[0] === 'revive' && r[1] === 'HIỆP PHỤ' && r[2] === 'play' && r[3] === 13 && r[4] === 45 && r[5] === '0,2,0,0,0', r);
 
-  /* ---------- the end of the tale ---------- */
+  /* ---------- the end of part one is no longer the end ---------- */
   r = await ev(() => {
     const P = __pb, a = {}, st = P.S.prof.story;
     T.at(30); T.read(); let o = P.getLvl().boss; a.b3 = o.def.name; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 }); T.until(() => T.comicUp() || P.S.screen === 'upgrade', 20); T.read();
     a.clean = [!!P.S.prof.ach.st3, !!P.S.prof.ach.stClean, st.tries.join()];
     P.chooseUpgrade(0); P.S.paused = true;
     T.at(50); a.b5 = [T.comicUp(), document.getElementById('cmCap').textContent, P.getLvl().boss.def.name, P.themeIx()]; T.read();
+    P.run.revives = 5;
     o = P.getLvl().boss; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 });
-    T.until(() => T.comicUp(), 20);
+    T.until(() => T.comicUp() || P.S.screen === 'upgrade', 20);
     a.pages = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); P.comicEnd(); }
-    const g = (id) => document.getElementById(id).textContent;
-    a.end = [P.S.screen, !!P.run.storyWon, st.done, st.ch, st.live, st.cp, !!P.S.prof.ach.st5, !!P.S.prof.ach.stFlawless, document.getElementById('ovEnd').classList.contains('on'), g('eT1'), g('eMain'), g('eAlt'), g('eStats')];
-    P.S.uiLock = 0; document.getElementById('eMain').click();
-    a.menu = [P.S.demo, document.getElementById('taleSub').textContent];
-    P.renderProf('hs'); a.hs = document.getElementById('pfBody') ? document.getElementById('pfBody').textContent.slice(0, 60) : '';
+    a.mid = [P.S.screen, !!P.run.storyWon, st.ch, st.wait, st.done, !!P.S.prof.ach.st5, !!P.S.prof.ach.stFlawless, P.run.revives, P.S.offer.length, document.getElementById('ovEnd').classList.contains('on')];
+    const balls0 = P.run.tiles.filter(Boolean).length, cards = P.run.upList.length;
+    P.chooseUpgrade(0); P.S.paused = true;
+    a.bonus = P.bonus();
+    if (a.bonus) { P.getLvl().bonus.t = 0.05; P.S.paused = false; T.until(() => document.getElementById('ovStory').classList.contains('on'), 15); document.getElementById('bStory').click(); }
+    a.ch6 = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, st.ch, st.cp.level, P.themeIx(), P.S.banner && P.S.banner.a, P.run.tiles.filter(Boolean).length >= balls0, P.run.upList.length - cards, P.getLvl().name !== undefined];
+    T.read();
     return a;
   });
   check('a chapter from the third on that is cleared without a lost run earns «Một mạch»', r.b3 === 'Cá Mập Chứng Khoán' && JSON.stringify(r.clean) === '[true,true,"0,2,0,0,0"]', r);
-  check('the fifth boss has his page, his court and his name', r.b5[0] && r.b5[1] === 'CHƯƠNG 5 · TRÙM CUỐI: VUA LẠM PHÁT' && r.b5[2] === 'Vua Lạm Phát' && r.b5[3] === 4, r.b5);
-  check('beating him ends the tale: his page, then the last page, then the result', JSON.stringify(r.pages) === '["CHƯƠNG 5 · XONG","HẾT TRUYỆN"]' && r.end[0] === 'over' && r.end[1] && r.end[2] === 1 && r.end[3] === 5 && r.end[4] === null && r.end[5] === null && r.end[8], r);
-  check('the story is finished on the books: its achievement, but not the one for never losing a run', r.end[6] === true && r.end[7] === false && r.end[9] === 'PHÁ ĐẢO!' && r.end[10] === 'VỀ MENU' && r.end[11] === 'Chơi lại cốt truyện từ đầu' && /50 màn, 5 ông trùm/.test(r.end[12]) && /Số lần phải chơi lại chương2/.test(r.end[12]), r.end);
-  check('the menu says it is done and offers it again', r.menu[0] && r.menu[1] === 'đã phá đảo · chơi lại từ đầu', r.menu);
-  r = await ev(() => { const P = __pb, st = P.S.prof.story; P.S.uiLock = 0; P.storyEnter(); const a = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, st.ch, st.done, st.fails, st.tries.join(), P.run.tiles.filter(Boolean).length, P.run.upList.length]; T.read(); return a; });
-  check('told again, it starts from its first page and its first table, with nothing carried over but the count of times it was finished', r[0] && r[1] === 'MỞ ĐẦU · PHỐ RỔ' && r[2] === 1 && r[3] === 0 && r[4] === 1 && r[5] === 0 && r[6] === '0,0,0,0,0' && r[7] === 3 && r[8] === 0, r);
+  check('the fifth boss has his page, his court and his name', r.b5[0] && r.b5[1] === 'CHƯƠNG 5 · TRÙM: VUA LẠM PHÁT' && r.b5[2] === 'Vua Lạm Phát' && r.b5[3] === 4, r.b5);
+  check('beating him closes part one, not the story: his page, his achievement, an extra period, and the cards of a boss table', JSON.stringify(r.pages) === '["CHƯƠNG 5 · HẾT PHẦN 1"]' && JSON.stringify(r.mid) === '["upgrade",false,5,null,0,true,false,6,3,false]', [r.pages, r.mid]);
+  check('the run goes on into chapter six with the tray and the cards it has: a new page, a new court, a new place to go back to', r.ch6[0] && r.ch6[1] === 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG' && r.ch6[2] === 51 && r.ch6[3] === 5 && r.ch6[4] === 51 && r.ch6[5] === 5 && r.ch6[6] === 'CHƯƠNG 6' && r.ch6[7] === true && r.ch6[8] === 1, r.ch6);
+
+  /* ---------- past table 50 the story keeps pace with the player ---------- */
+  r = await ev(() => {
+    const P = __pb, a = {}, q = P.run.story, E = P.ECON, ST = P.STORY;
+    T.at(52); T.read();
+    /* (the targets on the screen are rounded: the step is measured on the numbers under them) */
+    const t52 = P.storyTarget(52), tg52 = JSON.stringify(q.tg);
+    a.shown = P.run.target / t52;
+    const next = (t) => { q.tg = JSON.parse(tg52); q.last = { L: 52, t, boss: false }; T.at(53); T.read(); return P.storyTarget(53) / t52 / E.INFL; };
+    a.fast = next(20); a.aim = next(ST.aim); a.slow = next(60); a.vfast = next(2); a.vslow = next(500);
+    a.want = [ST.flat * Math.pow(ST.aim / 20, ST.beta), ST.flat, ST.flat * Math.pow(ST.aim / 60, ST.beta), ST.gmax, ST.gmin];
+    /* a table that was not the one before (a boss, or a run taken up again) says nothing about the pace */
+    q.tg = JSON.parse(tg52); q.last = { L: 50, t: 5, boss: true }; T.at(53); T.read(); a.none = P.storyTarget(53) / t52 / E.INFL;
+    a.shown53 = P.run.target / P.storyTarget(53);
+    /* the time that counts is the clock's; a table that needed its extra period counts as slower than any other */
+    T.at(54); T.read(); P.run.timeLeft = P.run.timeMax - 31; P.getLvl().revived = false; P.storyCleared(); a.t1 = q.last.t;
+    P.getLvl().revived = true; P.storyCleared(); a.t2 = [q.last.t, q.last.L, q.last.boss, E.time + E.reviveT * 0.5];
+    P.getLvl().revived = false;
+    return a;
+  });
+  const near = (x, y, tol) => Math.abs(x / y - 1) < (tol || 0.04);
+  check('a table cleared fast is followed by a much harder one, a slow one by a gentler step, the aimed-for time by the curve\'s own step', near(r.fast, r.want[0], 1e-9) && near(r.aim, r.want[1], 1e-9) && near(r.slow, r.want[2], 1e-9) && r.fast > r.aim * 1.8 && r.slow < r.aim * 0.85 && near(r.shown, 1, 0.06) && near(r.shown53, 1, 0.06), r);
+  check('the step is kept within bounds however fast or slow it went, and a table that was not the last one played does not count', near(r.vfast, r.want[3], 1e-9) && near(r.vslow, r.want[4], 1e-9) && near(r.none, r.want[1], 1e-9), r);
+  check('the pace is read from the clock, and a table that took its extra period counts as a slow one', Math.abs(r.t1 - 31) < 0.01 && r.t2[0] === r.t2[3] && r.t2[1] === 54 && r.t2[2] === false, [r.t1, r.t2]);
+  r = await ev(() => {
+    const P = __pb, a = {}, q = P.run.story, st = P.S.prof.story;
+    /* the boss of chapter six, with three extra periods in hand and then with two */
+    const fight = (L, rev, secs) => {
+      T.at(L); T.read(); P.run.revives = rev;
+      const o = P.getLvl().boss, hp = o.hpMax, bq0 = q.bq;
+      P.run.timeLeft = P.run.timeMax - secs; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 });
+      T.until(() => T.comicUp() || P.S.screen === 'upgrade', 20); T.read();
+      return { name: o.def.name, hp, rev: P.run.revives, bq: q.bq / bq0, theme: P.themeIx() };
+    };
+    a.b6 = fight(60, 3, 9);
+    a.hp70 = [P.lvBossHp(70), (() => { const k = q.bq; q.bq = 1; const v = P.lvBossHp(70); q.bq = k; return v; })(), q.bq];
+    P.chooseUpgrade(0); P.S.paused = true;
+    if (P.bonus()) { P.getLvl().bonus.t = 0.05; P.S.paused = false; T.until(() => document.getElementById('ovStory').classList.contains('on'), 15); document.getElementById('bStory').click(); }
+    a.ch7 = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, st.cp.level, P.themeIx()]; T.read();
+    a.b7 = fight(70, 2, 36);
+    a.ach = [!!P.S.prof.ach.st6, !!P.S.prof.ach.st7, !!P.S.prof.ach.st8];
+    return a;
+  });
+  check('the boss of chapter six is Bà Trùm Địa Ốc on her building site; with three extra periods in hand she gives no fourth', r.b6.name === 'Bà Trùm Địa Ốc' && r.b6.theme === 5 && r.b6.rev === 3, r.b6);
+  check('a boss that fell fast makes the next boss tougher, one that lasted makes him weaker', near(r.b6.bq, Math.pow(18 / 9, 0.7), 0.01) && near(r.hp70[0] / r.hp70[1], r.hp70[2], 0.02) && near(r.b7.bq, Math.pow(18 / 36, 0.7), 0.01), [r.b6, r.hp70, r.b7]);
+  check('chapter seven opens on the street of signs, and its boss gives an extra period to a run that holds two', r.ch7[0] && r.ch7[1] === 'CHƯƠNG 7 · PHỐ BIỂN HIỆU' && r.ch7[2] === 61 && r.ch7[3] === 61 && r.ch7[4] === 6 && r.b7.name === 'Ông Hoàng Quảng Cáo' && r.b7.rev === 3 && JSON.stringify(r.ach) === '[true,true,false]', [r.ch7, r.b7, r.ach]);
+  r = await ev(() => {
+    const P = __pb, a = {}, st = P.S.prof.story;
+    /* a run lost in chapter seven */
+    const t61 = st.cp.target, cpL = st.cp.level;
+    T.at(64); T.read(); const t64 = P.run.target;
+    P.run.revives = 0; P.run.timeLeft = 0.05; P.run.clockOn = true; P.S.paused = false;
+    T.until(() => P.S.screen === 'over', 5);
+    const g = (id) => document.getElementById(id).textContent;
+    a.over = [cpL, st.tries.join(), g('eT2').slice(0, 40), g('eMain'), g('eStats')];
+    P.S.uiLock = 0; document.getElementById('eMain').click();
+    a.boost = [P.S.screen, P.run.level, g('upT1'), g('upT2'), P.run.target / t61, P.run.revives];
+    P.chooseUpgrade(0); P.S.paused = true;
+    a.go = [P.S.screen, P.run.level, st.cp.target / t61, P.storyEase(61)];
+    /* and the table after it is paced from the lowered one */
+    P.run.story.last = { L: 61, t: P.STORY.aim, boss: false }; T.at(62); T.read();
+    a.t62 = P.storyTarget(62) / st.cp.target / P.ECON.INFL;
+    return a;
+  });
+  check('a run lost past table 50 goes back to its chapter\'s first table like any other', r.over[0] === 61 && r.over[1] === '0,2,0,0,0,0,1' && /^Chương 7 · Phố Biển Hiệu: dừng ở màn 64/.test(r.over[2]) && r.over[3] === 'THỬ LẠI CHƯƠNG 7' && /màn đầu chương giảm 50%/.test(r.over[4]) && r.boost[0] === 'upgrade' && r.boost[1] === 61 && r.boost[2] === 'TIẾP SỨC' && r.boost[5] >= 3, r);
+  check('there it is the table the pacing starts from that is halved, and the screen says so', /Chỉ tiêu màn này giảm thêm 50%; các màn sau tính theo nhịp chơi của bạn\./.test(r.boost[3]) && near(r.boost[4], 0.5) && r.go[0] === 'play' && r.go[1] === 61 && near(r.go[2], 0.5) && r.go[3] === 1 && near(r.t62, 1.49, 0.06), r);
+
+  /* ---------- the last chapter there is yet ---------- */
+  r = await ev(() => {
+    const P = __pb, a = {}, st = P.S.prof.story;
+    T.at(100); a.b10 = [T.comicUp(), document.getElementById('cmCap').textContent, P.getLvl().boss.def.name, P.themeIx()]; T.read();
+    const tray = T.tray(), cards = P.run.upList.join();
+    const o = P.getLvl().boss; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 });
+    T.until(() => T.comicUp(), 20);
+    a.pages = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); P.comicEnd(); }
+    const g = (id) => document.getElementById(id).textContent;
+    a.end = [P.S.screen, P.run.storyWon, st.done, st.ch, st.live, st.cp, !!P.S.prof.ach.st10, document.getElementById('ovEnd').classList.contains('on'), g('eT1'), g('eMain'), document.getElementById('eAlt').hidden, g('eT2'), g('eStats')];
+    a.wait = [st.wait && st.wait.level, st.wait && st.wait.tiles.filter(Boolean).map((t) => t.v).join() === tray, st.wait && st.wait.upList.join() === cards, st.wait && st.wait.storyWon === undefined];
+    P.S.uiLock = 0; document.getElementById('eMain').click();
+    a.menu = [P.S.demo, g('taleSub')];
+    P.S.uiLock = 0; P.storyEnter();
+    a.card = [document.getElementById('ovStory').classList.contains('on'), g('stTitle'), g('bStory'), g('bStoryAlt'), document.getElementById('bStoryAlt').hidden, g('stBody')];
+    P.S.uiLock = 0; document.getElementById('bStoryAlt').click();
+    a.sure = [g('stTitle'), g('bStory'), g('bStoryAlt'), !!st.wait];
+    P.S.uiLock = 0; document.getElementById('bStory').click();
+    a.back = [document.getElementById('ovStory').classList.contains('on'), P.S.demo, !!st.wait, st.ch];
+    P.renderProf('hs'); a.hs = document.getElementById('pfBody') ? document.getElementById('pfBody').textContent : '';
+    return a;
+  });
+  check('the tenth boss has his page, his court and his name', r.b10[0] && r.b10[1] === 'CHƯƠNG 10 · TRÙM: NGÂN HÀNG NUỐT CHỬNG' && r.b10[2] === 'Ngân Hàng Nuốt Chửng' && r.b10[3] === 9, r.b10);
+  check('beating him ends what there is of the tale: his page, a page that says there is more to come, then the result', JSON.stringify(r.pages) === '["CHƯƠNG 10 · HẾT PHẦN 2","CÒN TIẾP"]' && r.end[0] === 'over' && r.end[1] === 1 && r.end[2] === 0 && r.end[3] === 10 && r.end[4] === null && r.end[5] === null && r.end[6] === true && r.end[7], r);
+  check('the result does not call it finished: ten chapters of twenty, and no offer to start over', r.end[8] === 'CÒN TIẾP…' && r.end[9] === 'VỀ MENU' && r.end[10] === true && /qua cả 10 chương đang có\. Truyện dài 20 chương/.test(r.end[11]) && /lượt chơi này được giữ nguyên/.test(r.end[11]) && /100 màn, 10 ông trùm/.test(r.end[12]) && !/phá đảo/i.test(r.end[12]), r.end);
+  check('the run is kept as it stood, tray and cards, for the chapters still to be written', JSON.stringify(r.wait) === '[100,true,true,true]', r.wait);
+  check('the menu says how far the tale has been taken, and a tap explains instead of starting anything', r.menu[0] && r.menu[1] === 'đã qua 10/20 chương · còn tiếp' && r.card[0] && r.card[1] === 'Còn tiếp…' && r.card[2] === 'ĐÃ HIỂU' && r.card[3] === 'Chơi lại từ màn 1' && r.card[4] === false && /được giữ nguyên/.test(r.card[5]), [r.menu, r.card]);
+  check('starting over is asked twice, because it gives the kept run up; backing out keeps it', r.sure[0] === 'Chơi lại từ đầu?' && r.sure[1] === 'QUAY LẠI' && r.sure[2] === 'Chơi lại từ màn 1' && r.sure[3] && JSON.stringify(r.back) === '[false,true,true,10]', [r.sure, r.back]);
+  check('the records say the same', /Đã qua cả 10 chương/.test(r.hs) && !/phá đảo/i.test(r.hs), r.hs.slice(0, 200));
+
+  /* ---------- chapters that are added later ---------- */
+  r = await ev(() => {
+    const P = __pb, a = {}, st = P.S.prof.story;
+    /* a telling in which the story is five chapters long, as it was; then the other five are written */
+    P.STORY.chapters = 5;
+    P.storyNew(); T.read();
+    a.sub5 = (P.goMenu(), document.getElementById('taleSub').textContent);
+    P.S.uiLock = 0; P.storyEnter(); T.read();
+    T.at(50, [16, 8, 4, 4, 2, 1]); T.read();
+    for (const id of ['xadd', 'pig', 'spin']) P.applyUp(P.UP_BY_ID[id]);
+    const tray = T.tray(), cards = P.run.upList.join();
+    const o = P.getLvl().boss; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 });
+    T.until(() => P.S.screen === 'over' || T.comicUp(), 20);
+    a.pages = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); P.comicEnd(); }
+    const g = (id) => document.getElementById(id).textContent;
+    a.end5 = [P.S.screen, P.run.storyWon, g('eT1'), st.wait && st.wait.level, st.ch];
+    P.S.uiLock = 0; document.getElementById('eMain').click();
+    P.STORY.chapters = 10;
+    P.renderMenu();
+    a.sub = g('taleSub');
+    P.S.uiLock = 0; P.storyEnter();
+    a.on = [document.getElementById('ovStory').classList.contains('on'), P.S.screen, P.run.level, T.tray() === tray, P.run.upList.join() === cards, st.wait, st.live && st.live.level, g('upT1'), P.story()];
+    P.chooseUpgrade(0); P.S.paused = true;
+    if (P.bonus()) { P.getLvl().bonus.t = 0.05; P.S.paused = false; T.until(() => document.getElementById('ovStory').classList.contains('on'), 15); document.getElementById('bStory').click(); }
+    a.ch6 = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, st.ch, st.cp.level, P.run.upList.length - cards.split(',').length]; T.read();
+    return a;
+  });
+  check('a telling that ends at the fifth chapter keeps its run', JSON.stringify(r.pages) === '["CHƯƠNG 5 · HẾT PHẦN 1"]' && JSON.stringify(r.end5) === '["over",1,"CÒN TIẾP…",50,5]' && r.sub5 === 'chơi tiếp · chương 1, màn 1', r);
+  check('when more chapters are there, the menu says the next one is open', r.sub === 'chương 6 đã mở · màn 51', r.sub);
+  check('and a tap goes straight on: the cards of the table that was won, then chapter six, with the tray and cards that were kept', JSON.stringify(r.on) === '[false,"upgrade",50,true,true,null,50,"HẠ TRÙM · MÀN 50",true]' && r.ch6[0] && r.ch6[1] === 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG' && r.ch6[2] === 51 && r.ch6[3] === 5 && r.ch6[4] === 51 && r.ch6[5] === 1, [r.on, r.ch6]);
+  r = await ev(() => {
+    const P = __pb, a = {};
+    /* a player who finished the story when it was five chapters long: no run was kept then */
+    P.goMenu();
+    P.S.prof.st.maxBall_story = 4e9;
+    P.S.prof.story = P.storyFromSave({ ch: 5, cp: null, live: null, tries: [0, 2, 0, 1, 0], seen: { c1: 1, b5: 1, o5: 1, end: 1 }, done: 1, fails: 3 });
+    const st = P.S.prof.story;
+    a.read = [st.ch, st.done, st.fails, st.v, st.wait];
+    P.renderMenu();
+    const g = (id) => document.getElementById(id).textContent;
+    a.sub = g('taleSub');
+    P.S.uiLock = 0; P.storyEnter();
+    a.card = [document.getElementById('ovStory').classList.contains('on'), g('stTitle'), g('bStory'), g('bStoryAlt'), g('stBody')];
+    P.S.uiLock = 0; document.getElementById('bStory').click();
+    const kit = P.STORY_KITS[5];
+    a.kit = [P.S.screen, P.run.level, P.story(), T.tray() === kit.tiles.filter(Boolean).map((t) => t.v).join(), P.run.upList.join() === kit.upList.join(), P.run.revives === kit.revives, P.run.maxBall, P.run.ballPb, P.run.real, st.live && st.live.level, P.run.story.kit, P.run.story.t0 > 1e12];
+    a.books = [P.S.prof.st.maxBall_story, P.S.best.level];
+    P.chooseUpgrade(0); P.S.paused = true;
+    if (P.bonus()) { P.getLvl().bonus.t = 0.05; P.S.paused = false; T.until(() => document.getElementById('ovStory').classList.contains('on'), 15); document.getElementById('bStory').click(); }
+    a.ch6 = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, st.ch, st.cp.level, st.done, P.themeIx()]; T.read();
+    P.ballSave(); a.ball = P.S.prof.st.maxBall_story;
+    /* the other way on: the whole tale again */
+    P.goMenu();
+    P.S.prof.story = P.storyFromSave({ ch: 5, done: 2 });
+    P.S.uiLock = 0; P.storyEnter(); P.S.uiLock = 0; document.getElementById('bStoryAlt').click();
+    a.again = [T.comicUp(), document.getElementById('cmCap').textContent, P.run.level, P.S.prof.story.ch, P.run.upList.length]; T.read();
+    a.kitFile = [Object.keys(P.STORY_KITS).join(), kit.level, kit.maxBall, kit.rid === undefined, kit.story.kit, kit.earned >= kit.target, kit.upList.length >= 30, kit.tiles.filter(Boolean).length >= 4];
+    return a;
+  });
+  check('a save from the five-chapter story is read as five chapters cleared, not as the story finished', JSON.stringify(r.read) === '[5,0,3,2,null]' && r.sub === 'chương 6 đã mở · màn 51', [r.read, r.sub]);
+  check('with no run of their own kept, the player is offered a sample line-up or the tale from its start', r.card[0] && r.card[1] === 'Chương 6 đã mở' && r.card[2] === 'VÀO MÀN 51' && r.card[3] === 'Chơi lại từ màn 1' && /đội hình mẫu/.test(r.card[4]) && /không còn được lưu/.test(r.card[4]), r.card);
+  check('the sample line-up is a run with the fifth boss down: its tray, cards and extra periods, and none of its records', JSON.stringify(r.kit) === '["upgrade",50,true,true,true,true,0,4000000000,true,50,5,true]' && JSON.stringify(r.books) === '[4000000000,' + r.books[1] + ']' && JSON.stringify(r.kitFile) === '["5",50,0,true,5,true,true,true]', [r.kit, r.books, r.kitFile]);
+  check('it goes on into chapter six, and the player\'s own best ball stands until they beat it', r.ch6[0] && r.ch6[1] === 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG' && r.ch6[2] === 51 && r.ch6[3] === 5 && r.ch6[4] === 51 && r.ch6[5] === 0 && r.ch6[6] === 5 && r.ball === 4e9, [r.ch6, r.ball]);
+  check('the other choice starts the tale from its first page with nothing carried over', r.again[0] && r.again[1] === 'MỞ ĐẦU · PHỐ RỔ' && r.again[2] === 1 && r.again[3] === 0 && r.again[4] === 0, r.again);
+
+  /* ---------- cards without a limit get one in the story ---------- */
+  r = await ev(() => {
+    const P = __pb, a = {};
+    T.at(57); T.read();
+    const has = (id) => { let n = 0; for (let i = 0; i < 300; i++) if (P.rollOffer(3, false).some((u) => u.id === id)) n++; return n; };
+    a.before = ['tier', 'addUp', 'hoopMul'].map(has);
+    P.run.up.tier = P.STORY.pick.tier; P.run.up.addUp = P.STORY.pick.addUp - 1; P.run.up.hoopMul = P.STORY.pick.hoopMul;
+    a.after = ['tier', 'addUp', 'hoopMul'].map(has);
+    const st = P.run.story; delete P.run.story; a.endless = ['tier', 'hoopMul'].map(has); P.run.story = st;
+    /* nothing left to offer at all: money instead, and on with the game */
+    const keep = P.UPS.splice(0), m0 = P.run.money, L0 = P.run.level;
+    P.run.earned = P.run.target; P.S.paused = false; P.openUpgrade();
+    a.empty = [P.S.screen, P.run.level - L0 + (P.bonus() ? 1 : 0), P.run.money > m0, P.S.banner && P.S.banner.a, P.S.offer, P.S.banner && P.S.banner.b];
+    keep.forEach((u) => P.UPS.push(u));
+    if (P.bonus()) { P.getLvl().bonus.t = 0.05; T.until(() => document.getElementById('ovStory').classList.contains('on'), 15); document.getElementById('bStory').click(); }
+    P.S.paused = true; T.read();
+    /* an offer of fewer than three */
+    const keep2 = P.UPS.splice(2); P.run.earned = P.run.target; P.openUpgrade();
+    a.two = [P.S.screen, P.S.offer.length, [0, 1, 2].map((i) => { const e = document.getElementById('card' + i); return !!e && !e.hidden && e.offsetParent !== null; }).join()];
+    keep2.forEach((u) => P.UPS.push(u));
+    P.chooseUpgrade(0); P.S.paused = true; T.read();
+    return a;
+  });
+  check('the three cards that can be taken without end are offered in the story only up to 40 times each', r.before.every((n) => n > 0) && r.after[0] === 0 && r.after[1] > 0 && r.after[2] === 0 && r.endless.every((n) => n > 0), r);
+  check('a run that has every card gets money for the card it cannot choose, and the game goes on', r.empty[0] === 'play' && r.empty[1] === 1 && r.empty[2] === true && r.empty[3] === 'HẾT THẺ' && r.empty[4] === null && /nhận \$\S+ thay cho thẻ/.test(r.empty[5]), r.empty);
+  check('an offer of two cards shows two', r.two[0] === 'upgrade' && r.two[1] === 2 && r.two[2] === 'true,true,false', r.two);
 
   /* ---------- the endless mode is what the timed mode was ---------- */
   await ev(() => { __pb.goMenu(); }); await page.waitForTimeout(300);
@@ -226,15 +415,16 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.names = P.THEMES.map((t) => t.name).join('|'); a.chapters = P.CHAPTERS.map((c) => c.name).join('|');
     a.demo = (P.goMenu(), P.themeIx());
     const at = (mode, L) => { P.startGame(mode); P.S.paused = true; P.run.level = L - 1; P.startLevel(L); P.S.paused = true; T.read(); const i = P.themeIx(); P.render(); return i; };
-    a.endless = [1, 10, 11, 20, 21, 35, 41, 50, 51, 61].map((L) => at('normal', L));
-    P.S.joyFree = true; a.joy = [1, 11, 25, 51].map((L) => at('joy', L)); P.S.joyFree = false;
+    a.endless = [1, 10, 11, 20, 21, 35, 41, 50, 51, 61, 75, 88, 99, 101, 115].map((L) => at('normal', L));
+    P.S.joyFree = true; a.joy = [1, 11, 25, 51, 100, 101].map((L) => at('joy', L)); P.S.joyFree = false;
+    a.ids = P.THEMES.map((t) => t.id).join(); a.floors = new Set(P.THEMES.map((t) => t.floor)).size;
     P.startGame('boss'); P.S.paused = true; a.arena = P.themeIx(); P.render();
     P.goMenu();
     return a;
   });
-  check('there are five courts, named for the five chapters', r.names === r.chapters && r.names === 'Phố Rổ|Sở Thuế|Sàn Chứng Khoán|Ngõ Cầm Đồ|Cung điện Lạm Phát', r);
-  check('the endless mode moves to the next court every ten levels and comes round after the fifth', JSON.stringify(r.endless) === '[0,0,1,1,2,3,4,4,0,1]', r.endless);
-  check('so does the joy mode; the menu\'s table and Đấu Trùm keep the first', JSON.stringify(r.joy) === '[0,1,2,0]' && r.demo === 0 && r.arena === 0, r);
+  check('there are ten courts, named for the ten chapters, each with a floor of its own', r.names === r.chapters && r.names === 'Phố Rổ|Sở Thuế|Sàn Chứng Khoán|Ngõ Cầm Đồ|Cung điện Lạm Phát|Công Trường Tháp Vàng|Phố Biển Hiệu|Sòng Bài Nổi|Chợ Tiền Ảo|Tháp Ngân Hàng' && r.ids === 'street,office,floor,alley,palace,site,neon,casino,bazaar,bank' && r.floors === 10, r);
+  check('the endless mode moves to the next court every ten levels and comes round after the tenth', JSON.stringify(r.endless) === '[0,0,1,1,2,3,4,4,5,6,7,8,9,0,1]', r.endless);
+  check('so does the joy mode; the menu\'s table and Đấu Trùm keep the first', JSON.stringify(r.joy) === '[0,1,2,5,9,0]' && r.demo === 0 && r.arena === 0, r);
 
   /* ---------- every page of the tale ---------- */
   r = await ev(() => {
@@ -255,18 +445,20 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     }
     return out;
   });
-  check('the tale has its sixteen sets of pages: a chapter opening, a boss stepping in and a boss beaten for each chapter, and an ending', r.keys === 'c1,b1,o1,c2,b2,o2,c3,b3,o3,c4,b4,o4,c5,b5,o5,end' && r.n >= 38, r);
+  check('the tale has its pages: a chapter opening, a boss stepping in and a boss beaten for each of ten chapters, a page for «to be continued» and an ending', r.keys === 'c1,b1,o1,c2,b2,o2,c3,b3,o3,c4,b4,o4,c5,b5,o5,c6,b6,o6,c7,b7,o7,c8,b8,o8,c9,b9,o9,c10,b10,o10,tbc10,end' && r.n >= 75, r);
   check('every panel draws, says something, and keeps its balloons short', r.bad.length === 0 && r.blank.length === 0 && r.long.length === 0, r);
 
   /* ---------- a save that is not what it should be ---------- */
   r = await ev(() => { const P = __pb; return [P.storyFromSave(null), P.storyFromSave({ ch: 99, cp: 'x', live: { m: {}, tiles: [], story: {}, level: 3 }, tries: [1, 'a', -4], seen: [1], done: -2, owed: 7 }), P.storyFromSave(7)].map((b) => [b.ch, b.cp, b.live && b.live.level, b.tries.join(), JSON.stringify(b.seen), b.done, b.owed || 0]); });
-  check('a story read from a damaged save is put right instead of trusted', JSON.stringify(r[0]) === '[0,null,null,"0,0,0,0,0","{}",0,0]' && JSON.stringify(r[1]) === '[5,null,3,"1,0,0,0,0","{}",0,1]' && JSON.stringify(r[2]) === JSON.stringify(r[0]), r);
+  check('a story read from a damaged save is put right instead of trusted', JSON.stringify(r[0]) === '[0,null,null,"0,0,0,0,0","{}",0,0]' && JSON.stringify(r[1]) === '[10,null,3,"1,0,0,0,0","{}",0,1]' && JSON.stringify(r[2]) === JSON.stringify(r[0]), r);
+  r = await ev(() => { const P = __pb; return [P.storyFromSave({ v: 2, ch: 20, done: 3, wait: { m: {}, tiles: [], story: {}, level: 100 }, tries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 4] }), P.storyFromSave({ ch: 5, done: 3 })].map((b) => [b.v, b.ch, b.done, b.wait && b.wait.level, b.tries.join()]); });
+  check('a save of the long story keeps its count of endings and its kept run; one of the short story does not count as an ending', JSON.stringify(r[0]) === '[2,10,3,100,"0,0,0,0,0,0,0,0,0,4"]' && JSON.stringify(r[1]) === '[2,5,0,null,"0,0,0,0,0"]', r);
 
   /* ---------- it all draws ---------- */
   r = await ev(() => {
     const P = __pb, out = [];
     P.storyNew(); T.read();
-    for (const L of [3, 14, 27, 38, 49, 50]) {
+    for (const L of [3, 14, 27, 38, 49, 50, 51, 55, 60, 66, 77, 80, 88, 90, 99, 100]) {
       try {
         T.at(L); T.read(); P.S.paused = false;
         for (let i = 0; i < P.run.tiles.length; i++) if (P.run.tiles[i] && P.inPlay() < P.run.m.maxBalls) P.launchTile(i);
@@ -276,12 +468,20 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     P.S.paused = true; P.goMenu(); P.renderMenu();
     return out;
   });
-  check('tables of every chapter draw, each on its chapter\'s court', JSON.stringify(r) === '["3:0","14:1","27:2","38:3","49:4","50:4"]', r);
+  check('tables of every chapter draw, each on its chapter\'s court', JSON.stringify(r) === '["3:0","14:1","27:2","38:3","49:4","50:4","51:5","55:5","60:5","66:6","77:7","80:7","88:8","90:8","99:9","100:9"]', r);
 
   /* ---------- a bot plays the whole story ---------- */
-  r = await ev(() => { const P = __pb, res = P.simRun({ story: true, maxTime: 900 }); return { won: res.won, level: res.level, lost: res.lost, stall: res.stall ? res.stall.L : 0, kills: P.run.bossKills, real: P.run.real, prof: [P.S.prof.story.ch, P.S.prof.story.done] }; });
-  check('a bot plays the story from its first table to the end of the fifth chapter', r.won === true && r.level === 50 && r.stall === 0 && r.lost.length <= 12, r);
-  check('and nothing a bot does there is written into the player\'s story', r.real === false && JSON.stringify(r.prof) === '[0,1]', r);
+  r = await ev(() => {
+    const P = __pb, before = JSON.stringify([P.S.prof.story.ch, P.S.prof.story.done, !!P.S.prof.story.wait, P.S.prof.st.maxBall_story]);
+    const res = P.simRun({ story: true, maxTime: 900 });
+    const late = res.levels.filter((l) => l.L > 50 && l.L % 10 !== 0).map((l) => l.t), mean = late.reduce((x, y) => x + y, 0) / late.length;
+    return { won: res.won, level: res.level, lost: res.lost, stall: res.stall ? res.stall.L : 0, kills: P.run.bossKills, real: P.run.real, same: JSON.stringify([P.S.prof.story.ch, P.S.prof.story.done, !!P.S.prof.story.wait, P.S.prof.st.maxBall_story]) === before,
+      mean: Math.round(mean), cards: P.run.upList.length, picks: [P.cnt('tier'), P.cnt('addUp'), P.cnt('hoopMul')], big: Math.max(P.run.maxBall, P.run.target), sim: [P.S.simStory.ch, !!P.S.simStory.wait, P.S.simStory.done] };
+  });
+  check('a bot plays the story from its first table to the end of the tenth chapter', r.won === true && r.level === 100 && r.stall === 0 && r.lost.length <= 14, r);
+  check('past table 50 its tables take most of the clock without running it out, whatever its run is like', r.mean >= 30 && r.mean <= 57, r.mean);
+  check('its numbers stay far inside what a number can hold, and the endless cards inside their limit', r.big < 1e120 && r.picks.every((n) => n <= 40) && r.cards >= 95, [r.big, r.picks, r.cards]);
+  check('its run is kept at the end like a player\'s, and nothing of it is written into the player\'s story', r.real === false && r.same && JSON.stringify(r.sim) === '[10,true,0]', r);
   check('no page errors', errors.length === 0, errors);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await browser.close(); server.close();
