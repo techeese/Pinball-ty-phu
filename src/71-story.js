@@ -18,12 +18,17 @@
    Measured with bots that pick cards at random: see the README. */
 /* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
    (put up by one with every release) */
-const BUILD = 21;
+const BUILD = 22;
 const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
   /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
      `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:
-     `flat` times harder than the last (the curve's own last step) if the last was cleared in `aim` seconds, more if
-     it went faster and less if it went slower, by the power `beta`, never outside gmin..gmax. A run that is carried
+     `flat` times harder than the last if the last was cleared in `aim` seconds, more if it went faster and less if it
+     went slower, by the power `beta`, never outside gmin..gmax. (`flat` is how fast a bot that takes cards at random
+     grows from one table to the next: with it such a bot settles at about `aim` seconds a table. It was 1.49, the
+     curve's own last step, while purchases fed on themselves; see buyVal. gmin is below 1: the tray doubles by
+     itself from one table to the next, so after a table that took its extra period the next one is easier outright,
+     and no run is left behind by the pacing. At 1.12 clumsier bots lost two runs in fifty paced tables, at 0.85 one
+     in five such stories.) A run that is carried
      through two hundred tables can be a thousand times stronger or weaker than any curve written beforehand would
      allow for: the cards that can be taken without end (the tray doubled, the bumpers half as strong again) had bots
      at table 200 with balls of 1e227 against a target of 1e94, and bosses falling in three seconds. A boss's health
@@ -31,7 +36,7 @@ const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0
      endless cards be taken, which keeps every number far inside what a number can hold. `lives`: a boss gives an
      extra period only to a run that holds fewer than this many (twenty bosses would otherwise leave a run that
      cannot be lost). */
-  planned: 20, fixed: 50, flat: 1.49, aim: 46, beta: 0.8, gmin: 1.12, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3 };
+  planned: 20, fixed: 50, flat: 1.38, aim: 46, beta: 0.8, gmin: 0.85, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3 };
 /* the target of table L of the story, before it is rounded */
 function storyTarget(L) {
   let t = ECON.T1;
@@ -258,6 +263,8 @@ function storyBoosted() {
   delete run.story.boost;
   st.owed = 0;
   S.screen = 'play';
+  /* (the card may have changed the tray: the table starts from the tray as it is now, and so does what a purchase is worth) */
+  run.buyTop = topTile();
   const snap = storySnap();
   st.cp = snap; st.live = snap;
   /* (laid again, so that whatever the card puts on the table is on it) */

@@ -275,11 +275,11 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.go = [P.S.screen, P.run.level, st.cp.target / t61, P.storyEase(61)];
     /* and the table after it is paced from the lowered one */
     P.run.story.last = { L: 61, t: P.STORY.aim, boss: false }; T.at(62); T.read();
-    a.t62 = P.storyTarget(62) / st.cp.target / P.ECON.INFL;
+    a.t62 = P.storyTarget(62) / st.cp.target / P.ECON.INFL; a.flat = P.STORY.flat;
     return a;
   });
   check('a run lost past table 50 goes back to its chapter\'s first table like any other', r.over[0] === 61 && r.over[1] === '0,2,0,0,0,0,1' && /^Chương 7 · Phố Biển Hiệu: dừng ở màn 64/.test(r.over[2]) && r.over[3] === 'THỬ LẠI CHƯƠNG 7' && /màn đầu chương giảm 50%/.test(r.over[4]) && r.boost[0] === 'upgrade' && r.boost[1] === 61 && r.boost[2] === 'TIẾP SỨC' && r.boost[5] >= 3, r);
-  check('there it is the table the pacing starts from that is halved, and the screen says so', /Chỉ tiêu màn này giảm thêm 50%; các màn sau tính theo nhịp chơi của bạn\./.test(r.boost[3]) && near(r.boost[4], 0.5) && r.go[0] === 'play' && r.go[1] === 61 && near(r.go[2], 0.5) && r.go[3] === 1 && near(r.t62, 1.49, 0.06), r);
+  check('there it is the table the pacing starts from that is halved, and the screen says so', /Chỉ tiêu màn này giảm thêm 50%; các màn sau tính theo nhịp chơi của bạn\./.test(r.boost[3]) && near(r.boost[4], 0.5) && r.go[0] === 'play' && r.go[1] === 61 && near(r.go[2], 0.5) && r.go[3] === 1 && near(r.t62, r.flat, 0.06), r);
 
   /* ---------- the last chapter there is yet ---------- */
   r = await ev(() => {

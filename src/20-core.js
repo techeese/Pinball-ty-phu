@@ -7,10 +7,11 @@ const NET_Y = 628, MUL_CD = 3, COOL_T = 2.5;
 /* Everything doubles each level (INFL) so the numbers keep climbing. On top of that a level is D times harder
    than the last: a bump right after the gentle opening levels, then a slow creep, so a run always meets its wall. */
 const ECON = { T1: 12, INFL: 2, D: 1.1, creep: 0.03, bump: 0.45, bumpK: 0.78, costK: 0.2, costR: 1.4, timeBonus: 0.3, time: 60,
-  /* a bought number is never less than the biggest number in the tray divided by buyDiv (the timed modes; 0: never more
-     than the level's own number). An extra period lasts reviveT seconds, and the balls that were up at the buzzer come
-     back into it with reviveKeep of the number they had reached */
-  buyDiv: 16, buyDivMin: 4, reviveT: 45, reviveKeep: 0.5,
+  /* a bought number is never less than the biggest number the tray held when the table began, divided by buyDiv (the
+     timed modes; 0: never more than the level's own number). buyLock 0 would measure it against the tray as it stands,
+     purchase by purchase: see buyVal for why not. An extra period lasts reviveT seconds, and the balls that were up at
+     the buzzer come back into it with reviveKeep of the number they had reached */
+  buyDiv: 32, buyDivMin: 16, buyLock: 1, reviveT: 45, reviveKeep: 0.5,
   /* the no-lose "joy" mode has its own, much taller targets: balls never fall there, so a level is one long climb */
   jT1: 5000, jD: 2.2, jCreep: 0,
   /* there every touch also grows a ball by a share of itself (jPct per unit of the usual "+"), and two balls knocking
@@ -182,6 +183,8 @@ function startLevel(L) {
   run.timeMax = ECON.time + run.m.timeAdd; run.timeLeft = run.timeMax; run.clockOn = false; run.lastSec = -1;
   run.combo = 0; run.comboT = 0;
   if (!first) for (const t of run.tiles) if (t) { t.v *= ECON.INFL; t.st = 'ready'; t.cool = 0; t.pop = 1; }
+  /* what a purchase is worth in this table is measured against the tray as it is now (see buyVal) */
+  run.buyTop = topTile();
   balls.length = 0; pend.length = 0;
   lvl = null; S.gift = null;
   for (let i = 0; i < run.m.free; i++) giftTile();
@@ -267,12 +270,18 @@ function topTile() { let m = 0; for (let i = 0; i < run.slots; i++) { const t = 
    modes, a purchase keeps pace with the tray: at least the biggest number over buyDiv, so that buyDiv purchases, merged
    up, make one more of the biggest. The card that doubles what is bought halves that divisor too (down to buyDivMin), so
    it goes on counting when the tray has outgrown the level's own number.
+   The biggest number is the one the tray held when the table began (run.buyTop), not the one it holds now. Measured
+   against the tray as it stood, purchases fed on themselves: a few of them merged up doubled the biggest number, which
+   doubled the next purchase, in the same table; with the cards that make purchases bigger and cheaper a run bought forty
+   numbers a table and cleared four tables in ten with a single basket. So what a purchase is worth is settled once a
+   table, and the divisors are 32 and 16 where they were 16, 8 and 4.
    (The joy mode has its own prices and its own way with a full tray.) */
 function buyDiv() { return Math.max(ECON.buyDivMin, ECON.buyDiv / Math.pow(2, run.m.tier)); }
+function buyTop() { return ECON.buyLock && run.buyTop > 0 ? run.buyTop : topTile(); }
 function buyVal() {
   const b = baseVal();
   if (!ECON.buyDiv || run.mode !== 'normal' || S.demo) return b;
-  const u = unit(run.level), k = Math.floor(Math.log2(topTile() / buyDiv() / u) + 1e-9);
+  const u = unit(run.level), k = Math.floor(Math.log2(buyTop() / buyDiv() / u) + 1e-9);
   return Math.max(b, u * Math.pow(2, Math.max(0, k)));
 }
 function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : lvCash() * ECON.costK) * run.m.cost)); }
@@ -380,7 +389,7 @@ function doBuy() {
     if (live() && !(S.prof.tut.swap >= 1)) { learnt('swap'); say('Khay đầy: số mới thế chỗ số nhỏ nhất, số đó được bán đi', 3.6, balls.length > 0); }
   } else pourInto(smallestTile(), v);
   /* the first purchase that is bigger than the level's own number says why */
-  if (live() && mode !== 5 && !jm && v > baseVal() && !(S.prof.tut.buyBig >= 1)) { learnt('buyBig'); say('Số mua mới lớn theo khay: ít nhất bằng 1/' + buyDiv() + ' số to nhất bạn đang có', 5, balls.length > 0); }
+  if (live() && mode !== 5 && !jm && v > baseVal() && !(S.prof.tut.buyBig >= 1)) { learnt('buyBig'); say('Số mua mới lớn theo khay: bằng 1/' + buyDiv() + ' số to nhất trong khay lúc màn bắt đầu', 5, balls.length > 0); }
   Sfx.buy();
   return true;
 }

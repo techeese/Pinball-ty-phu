@@ -56,7 +56,9 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
       tables(L, key) { const out = []; for (let k = 1; k <= 9; k++) out.push(this.table(L + k)[key]); return out; },
       /* one real touch of a ball worth a million on the first piece of a kind: what the ball is worth afterwards */
       hit(kind, type) {
-        const run = P.run, lvl = P.getLvl(), o = lvl.objs.find((q) => q.kind === kind && !q.mv);
+        /* (a piece that stands still if there is one; on a table whose pieces of this kind all move, one of those) */
+        const run = P.run, lvl = P.getLvl(), o = lvl.objs.find((q) => q.kind === kind && !q.mv) || lvl.objs.find((q) => q.kind === kind);
+        if (!o) throw new Error('no ' + kind + ' on the table of level ' + run.level + ' (' + run.mode + ', ' + lvl.name + (P.bonus() ? ', bonus' : '') + (lvl.boss ? ', boss' : '') + '): ' + lvl.objs.map((q) => q.kind + (q.mv ? '~' : '')).join(' '));
         const b = P.spawnBall(run.tiles.find(Boolean)); b.launch = false; b.v = 1e6; b.base = 1e6; b.type = type || 'norm';
         run.combo = 0; run.feverT = 0; o.cd = 0; o.cdHit = 0;
         for (const q of lvl.objs) q.flash = 0;

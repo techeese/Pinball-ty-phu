@@ -34,7 +34,12 @@ const path = require('path');
   /* nothing of the bot's goes on record, and nothing of its lost runs is carried on */
   s.maxBall = 0; s.ballPb = 0; s.ballAch = 0; s.ballBeat = false; s.ballNext = 0; s.maxCombo = 0; s.bestDunk = 0; s.combo = 0; s.comboT = 0; s.maxGrow = 1; s.maxFold = 1; s.maxLob = 0;
   delete s.rid; delete s.pb; delete s.real; delete s.rank;
-  s.story = { t0: 0, kit: K, last: s.story.last, bq: +(s.story.bq || 1).toPrecision(4) };
+  /* (what is kept of the story's own state: how the last table went, how tough the bosses have become, and how far the
+     last chapter's targets had come down for this run, since the tables that follow are paced from them) */
+  const q = s.story;
+  s.story = { t0: 0, kit: K, last: q.last, bq: +(q.bq || 1).toPrecision(4) };
+  if (q.soft > 0 && q.softCh === K) { s.story.softCh = q.softCh; s.story.soft = q.soft; }
+  if (q.tg && q.tg.L >= s.level) s.story.tg = q.tg;
   for (const t of s.tiles) if (t) { t.st = 'ready'; t.cool = 0; t.pop = 0; t.shk = 0; }
   console.error('picked: tray sum ' + pick.sum.toPrecision(3) + ', biggest ' + pick.top + ', ' + pick.cards + ' cards, ' + pick.revives + ' extra periods (the middle one of ' + runs.length + ')');
   const file = (kits) => '/* The sample line-ups of the story (made by test/storykit.cjs, not written by hand): STORY_KITS[k] is the run of a\n' +

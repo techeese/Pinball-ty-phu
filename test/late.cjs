@@ -49,19 +49,30 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   let r = await ev(() => {
     const P = __pb, u = () => P.unit(P.run.level), a = {};
     const val = (mode, tiles, cards) => { T.begin(mode, 12, tiles, cards); return P.buyVal() / u(); };
-    a.small = [val('normal', [1, 1, 1]), val('normal', [8, 4, 2]), val('normal', [16, 2]), val('normal', [31.9])];
-    a.grown = [val('normal', [32, 4]), val('normal', [64, 16, 8]), val('normal', [256, 64, 16, 8, 4, 2]), val('normal', [1024, 4])];
+    a.small = [val('normal', [1, 1, 1]), val('normal', [8, 4, 2]), val('normal', [32, 2]), val('normal', [63.9])];
+    a.grown = [val('normal', [64, 4]), val('normal', [128, 16, 8]), val('normal', [256, 64, 16, 8, 4, 2]), val('normal', [1024, 4])];
     a.cards = [val('normal', [256, 64], { buyUp: 1 }), val('normal', [256, 64], { buyUp: 2 }), val('normal', [2, 1], { buyUp: 1 }), val('normal', [2, 1], { buyUp: 2 }), P.UP_BY_ID.buyUp.max];
     a.story = val('story', [256, 64]);
     a.joy = val('joy', [256, 64, 16]);
     T.begin('normal', 12, [256, 64, 16]); a.base = [P.baseVal() / u(), P.topTile() / u(), P.buyDiv()];
+    /* what a purchase is worth is settled when the table begins */
+    let run = T.begin('normal', 15, [256, 256, 4]);
+    a.lock0 = P.buyVal() / P.unit(15);
+    P.doMerge(0, 1); a.lock1 = [T.tray(), P.buyVal() / P.unit(15), P.buyTop() / P.unit(15), P.topTile() / P.unit(15)];
+    T.rich(); P.doBuy(); T.rich(); P.doBuy(); a.lock2 = [T.tray(), P.buyVal() / P.unit(15)];
+    P.ECON.buyLock = 0; a.loose = P.buyVal() / P.unit(15); P.ECON.buyLock = 1;
+    P.S.paused = false; P.startLevel(16); P.S.paused = true; a.lock3 = [T.tray(), P.buyVal() / P.unit(16), P.buyTop() / P.unit(16)];
+    /* a run remembered before this rule has no mark: it is measured against the tray until its next table */
+    run = T.begin('normal', 15, [256, 256, 4]); delete run.buyTop; P.doMerge(0, 1); a.old = P.buyVal() / P.unit(15);
     P.goMenu(); a.demo = [P.buyVal(), P.S.demo];
     return a;
   });
   check('early on a purchase is the level\'s own number, as it always was', JSON.stringify(r.small) === '[1,1,1,1]', r.small);
-  check('once the tray has outgrown that, a purchase is the biggest number over 16', JSON.stringify(r.grown) === '[2,4,16,64]' && JSON.stringify(r.base) === '[1,256,16]', r);
-  check('the card that doubles purchases halves the divisor too, down to a quarter of the biggest; it can be taken twice', JSON.stringify(r.cards) === '[32,64,2,4,2]', r.cards);
-  check('the story buys by the same rule; the joy mode and the menu\'s table keep their own', r.story === 16 && r.joy === 1 && r.demo[1] === true && r.demo[0] === 1, r);
+  check('once the tray has outgrown that, a purchase is the biggest number over 32', JSON.stringify(r.grown) === '[2,4,8,32]' && JSON.stringify(r.base) === '[1,256,32]', r);
+  check('the card that doubles purchases halves the divisor, to a sixteenth of the biggest and no further; it can be taken once', JSON.stringify(r.cards) === '[16,16,2,4,1]', r.cards);
+  check('the biggest number is the one the tray held when the table began: merging a bigger one makes purchases no bigger', r.lock0 === 8 && JSON.stringify(r.lock1) === '["512 4",8,256,512]' && JSON.stringify(r.lock2) === '["512 8 8 4",8]' && r.loose === 16, r);
+  check('the next table measures again', JSON.stringify(r.lock3) === '["512 8 8 4",16,512]' && r.old === 16, r);
+  check('the story buys by the same rule; the joy mode and the menu\'s table keep their own', r.story === 8 && r.joy === 1 && r.demo[1] === true && r.demo[0] === 1, r);
 
   /* ---------- buying into a full tray ---------- */
   r = await ev(() => {
@@ -79,21 +90,21 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.merged = [T.tray(), n, P.buyVal() / P.unit(15)];
     return a;
   });
-  check('a full tray of numbers each half the next is no dead end: the new number fuses into its equal', JSON.stringify(r.start) === '[16,2,-1]' && r.b1[0] === true && r.b1[1] === '256 64 32 8 4 2', r);
-  check('with no equal in the tray it takes the place of the smallest number, which is sold', r.mode2 === 5 && r.b2[0] === true && r.b2[1] === '256 64 32 16 8 4' && r.b2[2] && r.b2[3], r);
-  check('and the next one fuses again: three purchases have turned the bottom of the tray into something to merge', r.b3[0] === 2 && r.b3[1] === true && r.b3[2] === '256 64 32 32 8 4' && r.merged[0] === '256 128 8 4' && r.merged[1] === 2, r);
+  check('a full tray of numbers each half the next is no dead end: the new number fuses into its equal', JSON.stringify(r.start) === '[8,2,-1]' && r.b1[0] === true && r.b1[1] === '256 64 16 16 4 2', r);
+  check('with no equal in the tray it takes the place of the smallest number, which is sold', r.mode2 === 5 && r.b2[0] === true && r.b2[1] === '256 64 16 16 8 4' && r.b2[2] && r.b2[3], r);
+  check('and the next one fuses again: three purchases have turned the bottom of the tray into something to merge', r.b3[0] === 2 && r.b3[1] === true && r.b3[2] === '256 64 16 16 16 4' && r.merged[0] === '256 64 32 16 4' && r.merged[1] === 1 && r.merged[2] === 8, r);
   r = await ev(() => {
     const P = __pb, a = {};
-    let run = T.begin('normal', 15, [256, 64, 32, -8, -4, -2]);
+    let run = T.begin('normal', 15, [256, 64, 32, -16, -4, -2]);
     a.special = [P.buyVal() / P.unit(15), P.buyMode(), P.swapSlot(P.buyVal())];
-    run = T.begin('normal', 15, [256, 64, 32, 8, 4, -2]);
+    run = T.begin('normal', 15, [256, 64, 32, 16, 4, -2]);
     a.plain = [P.buyMode(), P.run.tiles[P.swapSlot(P.buyVal())].v / P.unit(15)];
-    run.tiles.forEach((t) => { if (t && t.type === 'norm' && t.v < 16 * P.unit(15)) t.st = 'play'; });
+    run.tiles.forEach((t) => { if (t && t.type === 'norm' && t.v < 8 * P.unit(15)) t.st = 'play'; });
     a.busy = [P.buyMode(), (T.rich(), P.doBuy()), T.tray()];
     run = T.begin('normal', 15, [256, 128, 64, 32, 16, 8], { slot: 1 }); a.slot = [run.slots, P.buyMode()];
     return a;
   });
-  check('a special ball is never given up for a purchase, nor a ball that is out on the table', JSON.stringify(r.special) === '[16,0,-1]' && JSON.stringify(r.plain) === '[5,4]' && r.busy[0] === 0 && r.busy[1] === false && r.busy[2] === '256 64 32 8 4 2', r);
+  check('a special ball is never given up for a purchase, nor a ball that is out on the table', JSON.stringify(r.special) === '[8,0,-1]' && JSON.stringify(r.plain) === '[5,4]' && r.busy[0] === 0 && r.busy[1] === false && r.busy[2] === '256 64 32 16 4 2', r);
   check('a free slot is always used first', r.slot[0] === 7 && r.slot[1] === 1, r.slot);
   r = await ev(() => {
     const P = __pb, a = {};
@@ -104,9 +115,9 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.sell = (() => { T.begin('normal', 14, [256, 64, 2]); const t = P.run.tiles.filter(Boolean); return t.map((x) => +(P.sellValue(x) / P.buyBase()).toFixed(3)); })();
     return a;
   });
-  check('the free number of a level is a purchase, so it keeps pace with the tray too', r.gift === '256 64 16 2', r.gift);
-  check('how far a number has been merged is still measured against the level\'s own number', r.fold[0] === 32 && r.fold[1] === true && r.fold2[0] === 1024 && r.fold2[2] === true && r.fold2[3] === 64, r);
-  check('a number is sold for what it is worth beside a new one', r.sell[0] === 2 && r.sell[1] === 1 && r.sell[2] === 0.063, r.sell);
+  check('the free number of a level is a purchase, so it keeps pace with the tray too', r.gift === '256 64 8 2', r.gift);
+  check('how far a number has been merged is still measured against the level\'s own number', r.fold[0] === 32 && r.fold[1] === true && r.fold2[0] === 1024 && r.fold2[2] === true && r.fold2[3] === 16, r);
+  check('a number is sold for what it is worth beside a new one', r.sell[0] === 2 && r.sell[1] === 2 && r.sell[2] === 0.063, r.sell);
 
   /* ---------- the extra period ---------- */
   r = await ev(() => {

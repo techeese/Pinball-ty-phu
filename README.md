@@ -73,13 +73,14 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   là 1,7 lần ở màn 22, chỗ bot thường thua, và còn tăng mãi. Chỉ tiêu màn 50 của Cốt truyện nhỏ hơn của Vô tận vài
   trăm nghìn lần.
 - **Từ màn 51, độ khó đi theo người chơi** (`storyPace`, `storyCleared`). Một lượt chơi mang khay và thẻ qua 200 màn
-  có thể mạnh hay yếu hơn mọi đường độ khó viết sẵn cả nghìn lần: với luật cũ, bot tới màn 200 có bóng 1e227 trong
-  khi chỉ tiêu là 1e94, và trùm ngã sau ba giây. Nên từ màn 51 chỉ tiêu của một màn bằng chỉ tiêu màn trước nhân với
-  một bước: 1,49 lần (bước cuối của đường cũ, `STORY.flat`) nếu màn trước qua trong 46 giây (`STORY.aim`), lớn hơn
-  nếu qua nhanh hơn, nhỏ hơn nếu chậm hơn (luỹ thừa `STORY.beta` = 0,8 của tỉ số), không bao giờ ra ngoài khoảng
-  1,12 đến 3 lần. Thời gian tính theo đồng hồ của màn; màn nào phải dùng hiệp phụ thì coi như chậm hơn mọi màn
-  khác. Máu trùm cũng vậy: trùm trước ngã trong 18 giây (`STORY.bossAim`) thì trùm sau giữ nguyên hệ số, ngã nhanh
-  hơn thì trùm sau trâu hơn (`run.story.bq`).
+  có thể mạnh hay yếu hơn mọi đường độ khó viết sẵn cả nghìn lần. Nên từ màn 51 chỉ tiêu của một màn bằng chỉ tiêu màn
+  trước nhân với một bước: 1,38 lần (`STORY.flat`: tốc độ lớn lên của một bot chọn thẻ ngẫu nhiên, nên bot như vậy
+  đứng quanh mốc) nếu màn trước qua trong 46 giây (`STORY.aim`), lớn hơn nếu qua nhanh hơn, nhỏ hơn nếu chậm hơn (luỹ
+  thừa `STORY.beta` = 0,8 của tỉ số), không bao giờ ra ngoài khoảng 0,85 đến 3 lần. Cận dưới nhỏ hơn 1 vì khay tự nhân
+  đôi sau mỗi màn: sau một màn phải dùng hiệp phụ, màn kế tiếp dễ hơn hẳn chứ không chỉ «khó lên chậm hơn». Thời gian
+  tính theo đồng hồ của màn; màn nào phải dùng hiệp phụ thì coi như chậm hơn mọi màn khác. Máu trùm cũng vậy: trùm
+  trước ngã trong 18 giây (`STORY.bossAim`) thì trùm sau giữ nguyên hệ số, ngã nhanh hơn thì trùm sau trâu hơn
+  (`run.story.bq`).
 - **Mốc đầu chương.** Lúc màn đầu của một chương bắt đầu, cả lượt chơi được chụp lại (`S.prof.story.cp`). Hết giờ
   mà hết hiệp phụ thì quay về đó, kèm ba thứ: chọn thêm 1 thẻ từ Hiếm trở lên (thẻ này nhập luôn vào mốc), chỉ tiêu
   giảm, và ít nhất 1 hiệp phụ. Ở 50 màn đầu, mỗi lần đã thua trong chương nhân chỉ tiêu của cả chương với 0,5
@@ -106,12 +107,13 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   nó: một cái cho mỗi chương, «Một mạch» (qua một chương từ chương 3 trở đi mà không thua lần nào) và «Không vấp lần
   nào» (trọn Phần 1 mà không thua).
 
-Số đo từ bot chọn thẻ ngẫu nhiên chơi trọn 100 màn đang có: bot thường thua trung bình 2,5 lần mỗi truyện (8 lượt),
-trong đó 2,1 lần ở Phần 1 (gần hết ở chương 5, chỗ dốc nhất của đường viết sẵn) và 0,4 lần ở Phần 2; bot vụng tay hơn
-thua 3,0 lần (6 lượt), 2,8 lần ở Phần 1 và 0,2 lần ở Phần 2. Ở Phần 2 một màn mất trung bình 33 đến 56 giây trên đồng
-hồ 60 giây tuỳ lượt (bot thường; trung bình 47 giây), trùm ngã sau 7 đến 21 giây. Một trăm màn dài khoảng 45 đến 85
-phút theo đồng hồ của game. Lúc chưa có luật giảm chỉ tiêu, cùng một đường độ khó có lượt thua 26 lần riêng ở
-chương 5. Xuất phát từ đội hình mẫu, 5 bot chơi chương 6 đến 10 không thua lần nào.
+Số đo từ bot chọn thẻ ngẫu nhiên chơi trọn 100 màn đang có, với luật mua của bản 22 (xem mục «Late game»): ở Phần 1
+bot thường thua khoảng 2 lần mỗi truyện (42 lượt gộp lại; từng mẫu 10 lượt dao động từ 1,1 tới 3,0), gần hết ở chương
+4 và 5, chỗ dốc nhất của đường viết sẵn; ở Phần 2 nó thua 0,3 lần (10 lượt). Bot vụng tay hơn thua khoảng 3 lần ở
+Phần 1 (18 lượt) và 0,2 lần ở Phần 2 (10 lượt). Ở Phần 2 một màn mất trung bình 40 đến 50 giây trên đồng hồ 60 giây
+tuỳ lượt, trùm ngã sau 7 đến 33 giây. Một trăm màn dài khoảng 55 đến 90 phút theo đồng hồ của game. Xuất phát từ đội
+hình mẫu, 6 bot chơi chương 6 đến 10 không thua lần nào. (Cận dưới 0,85 của bước độ khó là do các số này: ở 1,12 bot
+vụng thua 1,9 lần trong 50 màn của Phần 2.)
 
 **Truyện tranh** (`src/73-comic.js`, nội dung ở `src/74-story-data.js`). Một trang là tối đa ba khung, mỗi lần chạm
 hiện thêm một khung. Một khung là dữ liệu: một phông nền (`CM_BG`: phố, mặt sân, sở thuế, sàn chứng khoán, ngõ, cung
@@ -139,14 +141,15 @@ Tăng `BUILD` (số «bản» ở cuối menu) mỗi lần phát hành.
 ### Late game: số mua lớn theo khay, hiệp phụ không gây dựng lại từ đầu
 
 Hai luật của các chế độ tính giờ (Cốt truyện và Vô tận), sửa sau khi người chơi tới màn 40 báo lại rằng về sau
-chỉ còn quả bóng ở ô đầu làm ra tiền và hiệp phụ gần như vô dụng. `node test/late.cjs` kiểm 20 điều về chúng.
+chỉ còn quả bóng ở ô đầu làm ra tiền và hiệp phụ gần như vô dụng. `node test/late.cjs` kiểm 22 điều về chúng.
 
-- **Số mua mới lớn theo khay** (`buyVal`, `ECON.buyDiv`). Trước đây một lần mua luôn cho đúng «số gốc» của màn,
-  trong khi sau mươi màn số to nhất trong khay đã bằng 64 đến 256 số gốc: không gì mua thêm còn với tới nó. Bot cho
-  thấy khay điển hình ở màn 20 là 256, 64, 16, 8, 4, 2 (tính bằng số gốc): quả to nhất chiếm 73% tổng ba quả được
-  thả, và khay kín toàn số lệch nhau nên có tiền cũng không mua được gì. Nay một lần mua cho ít nhất 1/16 số to nhất
-  đang có; thẻ «Hàng xịn» (nay lấy được 2 lần) đưa lên 1/8 rồi 1/4. Mười sáu lần mua, gộp dần, ra thêm một số bằng
-  số to nhất. Số gốc (`baseVal`) vẫn là thước đo cho các thành tích «gộp ra số gấp 32 / 1.024 lần».
+- **Số mua mới lớn theo khay, chốt ở đầu màn** (`buyVal`, `run.buyTop`, `ECON.buyDiv`). Trước đây một lần mua luôn
+  cho đúng «số gốc» của màn, trong khi sau mươi màn số to nhất trong khay đã bằng 64 đến 256 số gốc: không gì mua thêm
+  còn với tới nó. Bot cho thấy khay điển hình ở màn 20 là 256, 64, 16, 8, 4, 2 (tính bằng số gốc): quả to nhất chiếm
+  73% tổng ba quả được thả, và khay kín toàn số lệch nhau nên có tiền cũng không mua được gì. Nay một lần mua cho ít
+  nhất 1/32 số to nhất **trong khay lúc màn bắt đầu**; thẻ «Hàng xịn» (lấy được 1 lần) đưa lên 1/16. Con số đó giữ
+  nguyên suốt màn dù người chơi gộp ra số to hơn, sang màn sau mới tính lại. Số gốc (`baseVal`) vẫn là thước đo cho các
+  thành tích «gộp ra số gấp 32 / 1.024 lần».
 - **Khay đầy vẫn mua được** (`buyMode` 5, `swapSlot`). Khay đầy mà số mới không bằng số nào thì nó thế chỗ số
   thường nhỏ nhất đang chờ trong khay, nếu số đó nhỏ hơn nó; số bị thế được bán. Bóng đặc biệt và bóng đang trên sân
   không bao giờ bị thế.
@@ -156,11 +159,23 @@ chỉ còn quả bóng ở ô đầu làm ra tiền và hiệp phụ gần như 
   trong 3 màn. Cho bóng trở lại với nửa số lúc còi vang: 22%; kéo dài lên 45 giây: 21%; cả hai: 27%, cứu được hơn
   một nửa (mỗi cách 40 đến 46 hiệp phụ của bot). Nay dùng cả hai.
 
-Kết quả đo với bot ở Vô tận, 14 lượt luật cũ và 14 lượt luật mới: màn tới được có trung vị 25 thay vì 21 (từ 21
-tới 35 thay vì từ 18 tới 27); hiệp phụ cứu được 30 trong 54 màn thay vì 17 trong 43; quả to nhất chỉ còn chiếm 40%
-tổng ba quả được thả thay vì 70%; và mỗi màn về cuối bot mua 3,8 lần thay vì 3,4. Với bot ưu tiên thẻ «Hàng xịn»
-cũng vậy: trung vị 25 thay vì 21. Tức là Vô tận dễ hơn chừng bốn màn với người chọn thẻ bừa, và bớt hẳn cảnh một
-quả bóng gánh cả khay.
+Kết quả đo với bot chọn thẻ ngẫu nhiên ở Vô tận, 12 lượt mỗi luật, lần lượt cho luật gốc (mua số gốc), bản đầu của
+luật mới (1/16 số to nhất đang có) và luật hiện tại: màn tới được có trung vị 21 / 24 / 23; quả to nhất chiếm 73% /
+40% / 57% tổng ba quả được thả; hiệp phụ cứu được 12 trên 39 / 23 trên 44 / 25 trên 42 màn.
+
+**Vì sao chốt ở đầu màn (bản 22).** Bản đầu của luật này đo theo số to nhất *đang có*, và «Hàng xịn» lấy được hai lần
+(1/8 rồi 1/4). Như thế việc mua tự nuôi chính nó: vài lần mua gộp lên là số to nhất nhân đôi, lần mua sau liền to gấp
+đôi, ngay trong một màn. Bot chọn thẻ ngẫu nhiên không lộ ra điều đó (dưới 10% số màn qua bằng một lần vào rổ), nhưng
+người chơi thì báo «nhiều bàn chỉ một lần qua rổ là ăn» và đề xuất chốt số mua theo đầu màn. Bot ưu tiên các thẻ mua
+(Hàng xịn, Giảm giá, Số to) xác nhận: ở Cốt truyện, màn 21 đến 50, nó qua 38 đến 44% số màn bằng một lần vào rổ, mỗi
+màn mất 5 giây và mua 11 đến 32 số một màn. Riêng việc chốt theo đầu màn chưa đủ: với Hàng xịn hai lần, bốn lần mua
+là thêm một số bằng số to nhất, và bot đó vẫn qua 40% số màn 31 đến 50 bằng một lần vào rổ (10 lượt). Chốt, cộng với
+1/32 và Hàng xịn chỉ tới 1/16: còn 6 đến 11%, mỗi màn mất 11 đến 25 giây, mua 6 số một màn (12 lượt). Ở Vô tận, cũng
+bot đó từ màn 11 trở đi không còn màn nào qua bằng một lần vào rổ (8 lượt, trung vị tới màn 23).
+
+Việc mua yếu đi làm bot lớn chậm hơn giữa hai màn, nên bước độ khó của Cốt truyện từ màn 51 đổi theo (`STORY.flat`
+từ 1,49 xuống 1,38, `STORY.gmin` từ 1,12 xuống 0,85) và đội hình mẫu được sinh lại. Đường độ khó của 50 màn đầu giữ
+nguyên: với bot chọn thẻ ngẫu nhiên nó khó hơn trước chừng một lần thua mỗi truyện.
 
 ### Bàn nhiều đồ không chắn đường bóng
 

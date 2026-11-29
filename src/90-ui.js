@@ -452,7 +452,7 @@ function renderHelp() {
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
   $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
-  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives;
+  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives; $('hBuyDiv').textContent = ECON.buyDiv; $('hBuyMin').textContent = ECON.buyDivMin;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -805,7 +805,7 @@ function simRun(opt) {
   if (opt.story && opt.from) { S.simStory = blankStory(); S.simStory.ch = Math.floor(opt.from.level / STORY.per); if (!storyResume(opt.from)) { S.sim = false; S.fxOn = keep.fx; S.bot = null; return null; } }
   else if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
   const levels = [], maxL = opt.maxLevel || (opt.story ? 9999 : 40), trace = {};
-  let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
+  let wait = 0, lvLaunch = 0, lvDrain = 0, lvDunk = 0, stall = false, tapAcc = 0;
   for (let guard = 0; guard < 6e6; guard++) {
     if (S.screen === 'play' || S.screen === 'clear') {
       if (S.screen === 'play') {
@@ -834,8 +834,9 @@ function simRun(opt) {
     } else if (S.screen === 'upgrade') {
       levels.push({ L: run.level, t: +(lvl.clearTime || 0).toFixed(1), n: run.launches - lvLaunch, d: run.drains - lvDrain, fv: run.fevers,
         gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
-        tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
-      lvLaunch = run.launches; lvDrain = run.drains;
+        tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0,
+        dk: run.dunks - lvDunk, boss: bossLv() ? 1 : 0, tg: run.target, un: unit(run.level) });
+      lvLaunch = run.launches; lvDrain = run.drains; lvDunk = run.dunks;
       if (revAt) { revAt.push(1); revAt = null; }
       if (run.level >= maxL) break;
       let pickI = Math.floor(Math.random() * S.offer.length);
@@ -847,7 +848,7 @@ function simRun(opt) {
       }
       chooseUpgrade(pickI);
     } else if (S.screen === 'revive') { if (revAt) revAt.push(run.earned / run.target); revAt = [run.level, run.earned / run.target]; revs.push(revAt); doRevive(); }
-    else if (S.screen === 'over' && opt.story && !run.storyWon && lost.length < (opt.maxTries || 80)) { lost.push(run.level); storyRetry(); lvLaunch = run.launches; lvDrain = run.drains; }
+    else if (S.screen === 'over' && opt.story && !run.storyWon && lost.length < (opt.maxTries || 80)) { lost.push(run.level); storyRetry(); lvLaunch = run.launches; lvDrain = run.drains; lvDunk = run.dunks; }
     else break;
   }
   if (revAt) revAt.push(run.earned / run.target);
@@ -954,7 +955,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, buyTop, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

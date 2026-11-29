@@ -38,7 +38,7 @@ const UPS = [
   { id: 'hoopMul', rar: 0, name: 'Rổ vàng', desc: 'Tiền mỗi lần vào rổ tăng thêm 40%.', ic: ['hoop', '$'], apply: () => { run.m.hoopMul += 0.4; } },
   { id: 'hoop2', rar: 2, max: 1, name: 'Rổ thứ hai', desc: 'Thêm một rổ ở tường đối diện.', ic: ['hoop', '×2'], apply: () => { run.m.hoop2 = true; } },
   { id: 'tier', rar: 1, name: 'Số to', desc: 'Nhân đôi mọi số đang có trong khay.', ic: ['ballx', '×2'], apply: () => { for (const t of run.tiles) if (t) { t.v *= 2; t.pop = 1; } } },
-  { id: 'buyUp', rar: 1, max: 2, name: 'Hàng xịn', desc: 'Số mua mới to gấp đôi, giá không đổi.', ic: ['ballx', 'MUA'], apply: () => { run.m.tier++; } },
+  { id: 'buyUp', rar: 1, max: 1, name: 'Hàng xịn', desc: 'Số mua mới to gấp đôi, giá không đổi.', ic: ['ballx', 'MUA'], apply: () => { run.m.tier++; } },
   { id: 'slot', rar: 0, max: 2, name: 'Thêm ô chứa', desc: 'Khay có thêm 1 ô để chứa bóng.', ic: ['tok', '#9db0ff', '+1 Ô'], apply: () => { run.slots++; } },
   { id: 'cheap', rar: 0, max: 3, name: 'Giảm giá', desc: 'Giá mua số giảm 30%.', ic: ['tok', PUNCH, '−30%'], apply: () => { run.m.cost *= 0.7; } },
   { id: 'free', rar: 1, max: 2, name: 'Quà đầu màn', desc: () => 'Mỗi màn được tặng ' + (cnt('free') ? cnt('free') + 1 + ' số mới thay vì ' + cnt('free') : '1 số mới') + (joy() ? '. Khay đầy thì nó dồn vào số bằng nó hoặc số nhỏ nhất.' : '. Khay đầy thì nó gộp vào số bằng nó; không có số nào bằng thì đổi ra tiền.'), ic: ['ballx', '$0'], apply: () => { run.m.free++; } },
