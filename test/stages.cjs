@@ -44,7 +44,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   let r = await ev(() => { const P = __pb; T.begin(3); return [P.bonusAfter(4), P.bonusAfter(5), P.bonusAfter(10), P.bonusAfter(12), P.isBossLevel(5), P.isBossLevel(10), P.isBossLevel(20), P.isBossLevel(15)]; });
   check('a bonus table follows levels 5, 10, 15…; a boss stands on levels 10, 20…', JSON.stringify(r) === '[false,true,true,false,false,true,true,false]', r);
   r = await ev(() => { const P = __pb; P.startGame('joy'); P.S.paused = true; P.run.level = 9; P.startLevel(10); const a = [P.bonusAfter(10), !!P.lvl.boss, P.lvl.hoops.length]; P.goMenu(); return a; });
-  check('the joy mode has neither: its level 10 is an ordinary table', r[0] === false && r[1] === false && r[2] >= 1, r);
+  check('the joy mode has both as well: a bonus table after its level 10, and a boss on it (test/joymode.cjs has the rest)', r[0] === true && r[1] === true && r[2] === 0, r);
 
   /* ---------- a bonus table from start to finish ---------- */
   r = await ev(() => {

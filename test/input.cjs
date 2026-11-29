@@ -166,24 +166,27 @@ const LOG = [];
   check('second time-out ends the run', await st(() => __pb.S.screen === 'over'));
   const hs1 = await st(() => { const l = __pb.hsList('normal'); return [l.length, l[0] && l[0].l, __pb.hsRank(), document.getElementById('eStats').textContent, document.getElementById('eT2').textContent, document.getElementById('eProf').hidden]; });
   check('the finished run is on the record table and the end screen says where it ranks', hs1[0] === 1 && hs1[1] === 2 && hs1[2] === 1 && /Xếp hạng lượt này#1 trong 1/.test(hs1[3]) && /Hạng /.test(hs1[4]) && hs1[5] === false, hs1);
-  check('a run that ends before the mode is open says how far away it is', /Tới màn 5 là mở chế độ Sảng khoái: lượt này bạn tới màn 2\./.test(await st(() => document.getElementById('eNew').textContent)), await st(() => document.getElementById('eNew').textContent));
+  check('the end screen does not go on about the locked mode: its key is a rank, a long way off', !/Sảng khoái/.test(await st(() => document.getElementById('eNew').textContent)), await st(() => document.getElementById('eNew').textContent));
   await page.waitForTimeout(450);
   await page.click('#eAlt'); await page.waitForTimeout(200);
   check('back to menu', await st(() => __pb.S.demo && document.getElementById('ovMenu').classList.contains('on')));
-  /* ---- the self-playing mode is locked until level 5 of the timed mode ---- */
+  /* ---- the self-playing mode is locked until the first rank past 200 stars ---- */
   const lk0 = await st(() => { const b = document.getElementById('bJoy'); return [__pb.joyOpen(), b.classList.contains('locked'), b.getAttribute('aria-disabled'), document.getElementById('jLock').hidden, document.getElementById('jSub').textContent]; });
-  check('with the timed mode only at level 2, Sảng khoái shows as locked and says what opens it', lk0[0] === false && lk0[1] === true && lk0[2] === 'true' && lk0[3] === false && /màn 5 ở chế độ Chơi/.test(lk0[4]), lk0);
+  check('with only a few stars, Sảng khoái shows as locked and says what opens it', lk0[0] === false && lk0[1] === true && lk0[2] === 'true' && lk0[3] === false && /mở ở hạng Thần bóng \(204 sao\)/.test(lk0[4]), lk0);
   await st(() => { __pb.toastQ.length = 0; });
   await page.waitForTimeout(2900);
   await tapAt('#bJoy'); await page.waitForTimeout(350);
   const lk1 = await st(() => [__pb.S.demo, document.getElementById('ovMenu').classList.contains('on'), __pb.run.mode, (document.querySelector('#toasts .toast') || {}).textContent || '', __pb.toastQ.map((q) => q.title + ' ' + q.sub).join('|'), __pb.S.best.joy]);
-  check('tapping it does not start a run: it says how to open it and how far the player has come', lk1[0] === true && lk1[1] === true && lk1[5] === 0 && /Sảng khoái còn khoá.*màn 5.*bạn đã tới màn 2/.test(lk1[3] + lk1[4]), lk1);
+  check('tapping it does not start a run: it says how to open it and how far the player has come', lk1[0] === true && lk1[1] === true && lk1[5] === 0 && /Sảng khoái còn khoá.*Lên hạng Thần bóng là mở: cần 204 sao, bạn đang có \d+/.test(lk1[3] + lk1[4]), lk1);
   await tapAt('#bJoy'); await page.waitForTimeout(150);
   check('tapping again does not pile up notices', await st(() => __pb.toastQ.filter((q) => q.kind === 'lock').length === 0 && __pb.S.demo));
   await st(() => { __pb.S.joyFree = true; __pb.renderMenu(); });
   /* ---- joy mode ---- */
   await page.click('#bJoy'); await page.waitForTimeout(300);
   check('joy mode starts with no clock, no overtime, flippers on automatic', await st(() => __pb.run.mode === 'joy' && __pb.run.revives === 0 && __pb.run.m.auto === true && !__pb.S.demo));
+  check('and from a single ball', await st(() => __pb.run.tiles.filter(Boolean).length === 1), await st(() => [__pb.run.tiles.filter(Boolean).length, __pb.balls.length]));
+  /* (the checks that follow were written for a tray of three: two more numbers are put in by hand) */
+  await st(() => { __pb.addTile(1); __pb.addTile(1); });
   await page.waitForTimeout(3600);
   check('joy launches every number by itself', await st(() => __pb.balls.length === 3 && __pb.run.tiles.filter(Boolean).every((t) => t.st === 'play')), await st(() => __pb.balls.length));
   await page.waitForTimeout(5000);
@@ -221,8 +224,9 @@ const LOG = [];
   const jb = await st(() => { const b0 = __pb.bounces(), p0 = __pb.S.melPos; __pb.S.melT = -9; const r = __pb.bounceNote(false); return [r, __pb.bounces() - b0, __pb.S.melPos !== p0]; });
   check('joy bounces play the tune but are not counted towards new tunes', jb[0] === true && jb[1] === 0 && jb[2] === true, jb);
   const offers = await st(() => { const seen = {}; for (let i = 0; i < 400; i++) for (const u of __pb.rollOffer(3)) seen[u.id] = 1; return Object.keys(seen); });
-  const banned = ['maxb', 'cool', 'time', 'net', 'insure', 'revive', 'bonus', 'auto', 'buyUp', 'lowG', 'ghost'].filter((id) => offers.indexOf(id) >= 0);
+  const banned = ['maxb', 'cool', 'time', 'net', 'insure', 'revive', 'bonus', 'auto', 'lowG', 'ghost'].filter((id) => offers.indexOf(id) >= 0);
   check('joy never offers cards about the clock, the drain or flipper timing, and does offer its own', banned.length === 0 && offers.indexOf('clash') >= 0 && offers.indexOf('toy') >= 0, banned);
+  check('and it offers the bigger-purchase card, as the timed mode does', offers.indexOf('buyUp') >= 0);
   await st(() => { __pb.bank(__pb.run.target * 3, 200, 300); });
   await page.waitForTimeout(3300);
   check('joy: reaching the target opens the upgrade choice', await st(() => __pb.S.screen === 'upgrade' && document.querySelectorAll('#cards .card').length === 3 && /\$0/.test(document.getElementById('upT2').textContent)));
@@ -350,33 +354,49 @@ const LOG = [];
   check('Vietnamese folk tunes sit among the first to open, and no older tune has moved its opening point', vn[0] >= 9 && vn[2] === 'trongcom' && vn[3] === 60 && vn[4] === 'twinkle' && vn[5] && vn[6], vn);
   await page.click('#bPlay'); await page.waitForTimeout(300);
 
-  /* ---- a first-time player opens Sảng khoái by reaching level 5 of the timed mode ---- */
+  /* ---- Sảng khoái opens at the first rank past 200 stars, and at nothing else ---- */
   await page.evaluate(() => { __pb.S.dirty = false; localStorage.clear(); });
   await page.reload(); await page.waitForTimeout(600);
   check('a new player starts with Sảng khoái locked', await st(() => !__pb.joyOpen() && document.getElementById('bJoy').classList.contains('locked') && !document.getElementById('mHow').hidden));
   await page.click('#bPlay'); await page.waitForTimeout(300);
-  await st(() => { __pb.toastQ.length = 0; __pb.startLevel(4); });
+  await st(() => { __pb.toastQ.length = 0; __pb.startLevel(5); });
   await page.waitForTimeout(200);
-  check('level 4 does not open it yet', await st(() => !__pb.joyOpen() && __pb.S.best.level === 4));
-  await st(() => { __pb.startLevel(5); });
-  await page.waitForTimeout(300);
-  const un = await st(() => [__pb.joyOpen(), ((document.querySelector('#toasts .toast') || {}).textContent || '') + '|' + __pb.toastQ.map((q) => q.kind + ':' + q.title).join('|'), __pb.S.prof.ach.n5 > 0, JSON.parse(localStorage.getItem('pinball-ty-phu-v1')).level]);
-  check('reaching level 5 opens it, says so once, and saves it', un[0] === true && /MỞ KHOÁ.*Chế độ Sảng khoái|open:Chế độ Sảng khoái/.test(un[1]) && un[2] === true && un[3] === 5, un);
-  await st(() => { __pb.toastQ.length = 0; __pb.startLevel(6); });
-  await page.waitForTimeout(200);
-  check('later levels do not announce it again', await st(() => __pb.toastQ.every((q) => q.kind !== 'open')));
+  check('reaching level 5 of the timed mode no longer opens it', await st(() => !__pb.joyOpen() && __pb.S.best.level === 5 && __pb.toastQ.every((q) => q.kind !== 'open')));
+  /* stars up to one short of the rank: still locked. (The stars of the joy mode's own achievements are left out, as they are for a player) */
+  const st0 = await st(() => {
+    const P = __pb, jt = P.joyTier(), own = (a) => a.g === 2 || /^jb/.test(a.id);
+    let n = P.stars();
+    for (const a of P.ACH) { if (own(a) || P.S.prof.ach[a.id]) continue; if (n + a.pts <= jt.at - 1) { P.award(a.id); n = P.stars(); } }
+    P.toastQ.length = 0;
+    return [jt.n, jt.at, P.stars(), P.joyOpen(), P.ACH.filter((a) => !own(a)).reduce((s, a) => s + a.pts, 0)];
+  });
+  check('one star short of Thần bóng it is still locked, and there are stars enough outside the mode to get there', st0[0] === 'Thần bóng' && st0[1] === 204 && st0[2] === 203 && st0[3] === false && st0[4] >= 290, st0);
+  const un = await st(() => {
+    const P = __pb, a = P.ACH.find((x) => !P.S.prof.ach[x.id] && x.g !== 2 && !/^jb/.test(x.id) && x.pts === 1);
+    P.award(a.id);
+    return [P.joyOpen(), P.stars(), P.toastQ.map((q) => q.kind + ':' + q.title).join('|') + '|' + ((document.querySelector('#toasts .toast') || {}).textContent || ''), P.tierInfo().cur.n];
+  });
+  check('the star that makes the rank opens it and says so', un[0] === true && un[1] === 204 && /open:Chế độ Sảng khoái|MỞ KHOÁ.*Chế độ Sảng khoái/.test(un[2]) && un[3] === 'Thần bóng', un);
+  const un1 = await st(() => { const P = __pb; P.toastQ.length = 0; const a = P.ACH.find((x) => !P.S.prof.ach[x.id] && x.g !== 2 && !/^jb/.test(x.id)); P.award(a.id); return P.toastQ.filter((q) => q.kind === 'open').length; });
+  check('later stars do not announce it again', un1 === 0, un1);
   await st(() => { __pb.goMenu(); });
   await page.waitForTimeout(500);
   const un2 = await st(() => { const b = document.getElementById('bJoy'); return [b.classList.contains('locked'), b.getAttribute('aria-disabled'), document.getElementById('jLock').hidden, document.getElementById('jSub').textContent]; });
-  check('the menu then offers the mode as usual', un2[0] === false && un2[1] === 'false' && un2[2] === true && /bóng không rơi/.test(un2[3]), un2);
+  check('the menu then offers the mode as usual', un2[0] === false && un2[1] === 'false' && un2[2] === true && /^bóng không rơi/.test(un2[3]), un2);
   await page.reload(); await page.waitForTimeout(600);
   check('and it stays open after a reload', await st(() => __pb.joyOpen() && !document.getElementById('bJoy').classList.contains('locked')));
   await page.click('#bJoy'); await page.waitForTimeout(400);
   check('so the mode can be started from the menu', await st(() => __pb.run.mode === 'joy' && !__pb.S.demo && __pb.S.best.joy === 1));
-  /* whoever played the mode before the lock existed keeps it, however short their timed runs were */
-  await page.evaluate(() => { __pb.goMenu(); __pb.S.dirty = false; localStorage.clear(); localStorage.setItem('pinball-ty-phu-v1', JSON.stringify({ level: 2, total: 40, joy: 3, muted: false })); });
+  /* having played the mode when it opened at level 5 (or before it had a lock at all) does not keep it open */
+  await page.evaluate(() => { __pb.goMenu(); __pb.S.dirty = false; localStorage.clear(); localStorage.setItem('pinball-ty-phu-v1', JSON.stringify({ level: 12, total: 40, joy: 3, muted: false })); });
   await page.reload(); await page.waitForTimeout(600);
-  check('an older save that has a Sảng khoái record is not locked out', await st(() => __pb.joyOpen() && __pb.S.best.level === 2 && !document.getElementById('bJoy').classList.contains('locked')));
+  check('an older save with a Sảng khoái record and few stars finds the mode locked, its record still on file', await st(() => !__pb.joyOpen() && __pb.S.best.joy === 3 && __pb.S.best.level === 12 && document.getElementById('bJoy').classList.contains('locked')));
+  /* a visit by the try-out link opens it for that visit, and the menu says it is a try-out */
+  await page.goto(page.url().replace(/#.*$/, '') + '#thu-sang-khoai'); await page.reload(); await page.waitForTimeout(600);
+  const tr = await st(() => { const b = document.getElementById('bJoy'); return [typeof __pb, document.getElementById('jSub').textContent, b.classList.contains('locked')]; });
+  check('the try-out link opens the mode for that visit', tr[0] === 'undefined' && /^chơi thử/.test(tr[1]) && tr[2] === false, tr);
+  await page.click('#bJoy'); await page.waitForTimeout(400);
+  check('and a tap starts it', await page.evaluate(() => !document.getElementById('ovMenu').classList.contains('on')));
 
   console.log(log.join('\n'));
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no page errors');

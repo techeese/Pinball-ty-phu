@@ -202,12 +202,14 @@ function award(id) {
   if (!live() || S.prof.ach[id]) return false;
   const a = ACH_BY_ID[id];
   if (!a) return false;
-  const before = tierIx(stars());
+  const before = tierIx(stars()), locked = !joyOpen();
   S.prof.ach[id] = Date.now();
   if (run) (run.newAch = run.newAch || []).push(id);
   toast('ach', a.name, a.desc, a.pts);
   const after = tierIx(stars());
   if (after > before) toast('tier', TIERS[after].n, 'Hạng mới của bạn');
+  /* the rank that opens the joy mode */
+  if (locked && joyOpen()) toast('open', 'Chế độ Sảng khoái', 'Đã mở ở menu chính: bóng không rơi, tay gạt tự đánh');
   saveBest();
   return true;
 }

@@ -61,13 +61,17 @@ function feverK() { return run.feverT > 0 ? run.m.feverMul : 1; }
 function gravity() { return run.m.lowG ? G0 * 0.8 : G0; }
 /* two modes: 'normal' is the timed challenge, 'joy' cannot be lost (balls never fall, flippers play themselves) */
 const joy = () => !!run && run.mode === 'joy';
-/* The mode that plays itself is the reward for learning the real one: it opens once the timed mode has been taken to level JOY_AT.
-   Whoever played it before there was a lock keeps it (a joy record can only exist if it was open). joyFree is for tests only. */
-const JOY_AT = 5;
-function joyOpen() { return !!S.joyFree || S.best.joy >= 1 || bestOf('normal') >= JOY_AT; }
+/* The mode that plays itself is a prize for the long haul: it opens at the first rank that asks for more than JOY_STARS
+   stars, for everyone (it once opened at level 5 of the timed mode; having played it then does not keep it open now).
+   The stars for that rank can all be had without it: the timed mode and Đấu Trùm hold 294 of them.
+   joyFree opens it without the rank: the tests use it, and so does a visit by a link ending in #thu-sang-khoai, which
+   lets the mode be tried for that visit. */
+const JOY_STARS = 200;
+function joyTier() { for (const t of TIERS) if (t.at > JOY_STARS) return t; return TIERS[TIERS.length - 1]; }
+function joyOpen() { return !!S.joyFree || stars() >= joyTier().at; }
 /* level 1 is a practice level with no clock; a bonus table keeps its own */
 function timed() { return run.mode === 'normal' && !S.demo && run.level > 1 && !bonus(); }
-/* ---------- two kinds of stage that are not ordinary levels (timed mode only; the rules are in 69-stages.js) ----------
+/* ---------- two kinds of stage that are not ordinary levels (both modes have them; the rules are in 69-stages.js) ----------
    After every BON.every-th level a bonus table is played before the next level: it cannot be lost, every touch grows a
    ball by a share of itself, and what is banked there fills a vault with chests. Every BOSS_EVERY-th level has a boss
    standing where the hoop would be, and beating him is what clears it. */
@@ -80,7 +84,8 @@ const BOSS_EVERY = 10;
 function bonus() { return !!lvl && !!lvl.bonus; }
 /* balls never fall and launch themselves: the joy mode, and a bonus table */
 function soft() { return joy() || bonus(); }
-function bonusAfter(L) { return run.mode === 'normal' && !S.demo && !S.noStages && L >= BON.every && L % BON.every === 0; }
+function staged() { return !!run && (run.mode === 'normal' || run.mode === 'joy') && !S.demo && !S.noStages; }
+function bonusAfter(L) { return staged() && L >= BON.every && L % BON.every === 0; }
 function isBossLevel(L) { return !S.noStages && L >= BOSS_EVERY && L % BOSS_EVERY === 0; }
 function bossLv() { return !!lvl && !!lvl.bossLv; }
 /* the money a level is about: its target, which on a boss level is not the boss's health */
@@ -149,7 +154,9 @@ function newRun(mode) {
     return;
   }
   if (live()) { run.rid = Date.now(); run.pb = hsBestLevel(mode, run.rid); bump('runs'); S.melPos = 0; }
-  addTile(1); addTile(1); addTile(1);
+  /* the timed mode starts with three balls; the joy mode with one, and builds its tray up from there */
+  addTile(1);
+  if (mode !== 'joy' || S.demo) { addTile(1); addTile(1); }   /* (the show behind the menu keeps its three) */
   S.moneyShown = 0; S.progShown = 0; S.prevShown = 0; S.hint = null; S.banner = null; S.drag = null; S.coach = null; S.hintLock = 0;
   clearFx();
   startLevel(1);
@@ -160,7 +167,7 @@ function startLevel(L) {
   run.level = L; run.earned = 0; run.buys = 0; run.inBonus = 0;
   Sfx.setDense(joy());
   /* joy: money is counted per level (what is left over can only be spent on swapping cards), so buying has a rhythm again */
-  if (joy() && !first) { run.money = 0; S.moneyShown = 0; }
+  if (joy() && !first) { run.money = run.carry || 0; run.carry = 0; S.moneyShown = 0; }
   run.target = S.demo ? Infinity : targetFor(L);
   run.timeMax = ECON.time + run.m.timeAdd; run.timeLeft = run.timeMax; run.clockOn = false; run.lastSec = -1;
   run.combo = 0; run.comboT = 0;
@@ -175,11 +182,7 @@ function startLevel(L) {
   if (!S.demo) {
     if (!S.sim) {
       if (joy()) { if (L > S.best.joy) { S.best.joy = L; saveBest(); } }
-      else if (L > S.best.level) {
-        const was = joyOpen();
-        S.best.level = L; saveBest();
-        if (!was && joyOpen()) toast('open', 'Chế độ Sảng khoái', 'Có ở menu chính: bóng không rơi, tay gạt tự đánh');
-      }
+      else if (L > S.best.level) { S.best.level = L; saveBest(); }
     }
     if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
     else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
@@ -189,7 +192,7 @@ function startLevel(L) {
     if (G && (G.fuse || G.cash) && !S.sim) popup(FW / 2, FH - 44, 'QUÀ ĐẦU MÀN' + (G.fuse ? ': gộp vào khay' : '') + (G.cash ? (G.fuse ? ' và' : ':') + ' +$' + fmt(G.cash) : ''), SUN, 14, 2.4);
     if (lvl.boss) lvBossIntro();
     /* the first time a card's bumper found no room in the upper table and was folded into another */
-    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say(joy() ? 'Bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn. Bumper gộp có viền chồng' : 'Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
+    else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
     else if (live() && lvl.pegStacked && !(S.prof.tut.pegStack >= 1)) { learnt('pegStack'); say('Hết chỗ cho chốt mới: chúng gộp vào chốt có sẵn. Chốt có số là chốt tính nhiều lần', 5.5, true); }
     /* the little gauge in the top bar: what it is, and once there is a record to measure against, what its gold means */
     else if (live() && L >= 3 && run.ballPb > 0 && !(S.prof.tut.chip2 >= 1)) { learnt('chip2'); learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Nền vàng đầy dần khi nó tiến gần kỷ lục của bạn', 6, true); }
@@ -246,7 +249,14 @@ function hasPair() {
 }
 function buyVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
 function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : lvCash() * ECON.costK) * run.m.cost)); }
-function joyRatio() { return Math.pow(Math.max(8, (run.target * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
+function joyRatio() { return Math.pow(Math.max(8, (lvCash() * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
+/* what the first n numbers of joy level L cost: the measure of a money prize there */
+function joyLadderCash(L, n) {
+  const base = Math.max(1, Math.ceil(ECON.jC0 * unit(L) * run.m.cost)), r = Math.pow(Math.max(8, (targetFor(L) * ECON.jTop) / (ECON.jC0 * unit(L))), 1 / ECON.jRungs);
+  let s = 0;
+  for (let i = 0; i < n; i++) s += Math.max(1, Math.ceil(base * Math.pow(r, i)));
+  return s;
+}
 function buyCost() { return Math.max(1, Math.ceil(buyBase() * Math.pow(joy() ? joyRatio() : ECON.costR, run.buys))); }
 /* 0 cannot · 1 into a free slot · 2 tray full, the new number fuses straight into an equal one
    · 3 (joy only) tray full, two equal numbers already there are merged to make room */
@@ -438,7 +448,7 @@ function tierUp(b, tr) {
   if (tr <= lvl.maxTier) return;
   lvl.maxTier = tr;
   popup(b.x, b.y - 30, 'GẤP ' + fmt(Math.pow(10, tr)), tr >= 3 ? PUNCH : SUN, 15 + Math.min(tr, 4) * 2, 1.1, 1);
-  if (joy()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); if (tr >= 12) award('x1t'); if (tr >= 15) award('x1qa'); }
+  if (joy() && !bonus()) { if (tr >= 3) award('x1k'); if (tr >= 6) award('x1m'); if (tr >= 9) award('x1b'); if (tr >= 12) award('x1t'); if (tr >= 15) award('x1qa'); }
   if (bonus()) { if (tr >= 4) award('bonusX10k'); if (tr >= 6) award('bonusX1m'); }
   spark(b.x, b.y, SUN, 8 + k * 3, 300, 0.5);
   Sfx.tier(tr);
@@ -629,7 +639,7 @@ function timeUp() {
   failLevel();
 }
 /* whoever beat a boss picks from better cards */
-function offerRare() { return run.mode === 'normal' && isBossLevel(run.level); }
+function offerRare() { return staged() && isBossLevel(run.level); }
 function openUpgrade() {
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, offerRare());
   if (run.total > S.best.total && !S.sim && !joy()) S.best.total = run.total;
@@ -756,7 +766,7 @@ function updateGame(dt, rdt) {
   scanLead(dt);
   if (live()) {
     S.prof.st.time = (S.prof.st.time || 0) + dt;
-    if (joy() && balls.length >= 8) { award('crowd'); if (balls.length >= 12) award('crowd12'); }
+    if (joy() && !bonus() && balls.length >= 8) { award('crowd'); if (balls.length >= 12) award('crowd12'); }
     if (run.mode === 'normal' && !bonus() && balls.length >= 6) award('ncrowd6');
     if (S.prof.st.time >= 18000) { award('time5h'); if (S.prof.st.time >= 72000) award('time20h'); }
     if (!arena() && !(S.prof.ach.quads && S.prof.ach.fullhouse)) trayFeats();

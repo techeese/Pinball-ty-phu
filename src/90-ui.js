@@ -139,17 +139,17 @@ function renderMenu() {
   jb.classList.toggle('locked', !open);
   jb.setAttribute('aria-disabled', open ? 'false' : 'true');
   $('jLock').hidden = open;
-  $('jSub').textContent = open ? 'bóng không rơi, tay gạt tự đánh' : 'mở khi bạn tới màn ' + JOY_AT + ' ở chế độ Chơi';
+  $('jSub').textContent = !open ? 'mở ở hạng ' + joyTier().n + ' (' + joyTier().at + ' sao)' : stars() < joyTier().at ? 'chơi thử · bóng không rơi, tay gạt tự đánh' : 'bóng không rơi, tay gạt tự đánh';
   /* Đấu Trùm says where the player left off */
   $('bossSub').textContent = bossOn ? 'sân ' + (ar.court + 1) + ' · đã hạ ' + ar.kills + ' trùm' : 'xếp đồ, gộp đồ, hạ trùm';
 }
 /* a tap on the locked mode says what opens it, and how far the player has come */
 function joyLocked() {
-  const jb = $('bJoy'), bn = bestOf('normal');
+  const jb = $('bJoy'), jt = joyTier();
   jb.classList.remove('nope'); void jb.offsetWidth; jb.classList.add('nope');
   if (performance.now() < S.lockT) { Sfx.deny(); return; }
   S.lockT = performance.now() + 2900;
-  toast('lock', 'Sảng khoái còn khoá', 'Tới màn ' + JOY_AT + ' ở chế độ Chơi là mở' + (bn > 1 ? ' · bạn đã tới màn ' + bn : ''));
+  toast('lock', 'Sảng khoái còn khoá', 'Lên hạng ' + jt.n + ' là mở: cần ' + jt.at + ' sao, bạn đang có ' + stars());
 }
 function renderProf(tab) {
   S.profTab = tab;
@@ -278,6 +278,7 @@ function renderProf(tab) {
     row('Bàn thưởng đã chơi', n('bonus'));
     row('Rương đã mở', n('chests'));
     row('Trùm đã hạ ở chế độ Chơi', n('lvBoss'));
+    if (st.jBoss) row('Trùm đã hạ ở Sảng khoái', n('jBoss'));
     row('Cú nảy ghi điểm, chế độ Chơi', bounces().toLocaleString('vi-VN'));
     row('Bài hát đã mở', songsOpen() + '/' + SONGS.length);
     row('Thành tích', achCount() + '/' + ACH.length);
@@ -307,11 +308,10 @@ function cardHeld(u) {
   return n ? ' · đang có ' + n + ', cộng dồn' : ' · cộng dồn';
 }
 function renderUp() {
-  const rare = offerRare(), next = bonusAfter(run.level) ? 'bonus' : run.mode === 'normal' && isBossLevel(run.level + 1) ? 'boss' : '';
+  const rare = offerRare(), next = bonusAfter(run.level) ? 'bonus' : staged() && isBossLevel(run.level + 1) ? 'boss' : '';
   $('upT1').textContent = rare ? 'HẠ TRÙM · MÀN ' + run.level : 'QUA MÀN ' + run.level;
-  $('upT2').textContent = joy() ? 'Chọn 1 nâng cấp. Màn sau mọi số và bumper nhân đôi, tiền tính lại từ $0.'
-    : (rare ? 'Thưởng hạ trùm: cả 3 thẻ đều từ Hiếm trở lên. ' : 'Chọn 1 nâng cấp. ')
-      + (next === 'bonus' ? 'Tiếp theo là BÀN THƯỞNG.' : next === 'boss' ? 'Màn sau là MÀN TRÙM: mọi số và bumper nhân đôi.' : 'Màn sau: mọi số và bumper nhân đôi.');
+  $('upT2').textContent = (rare ? 'Thưởng hạ trùm: cả 3 thẻ đều từ Hiếm trở lên. ' : 'Chọn 1 nâng cấp. ')
+    + (next === 'bonus' ? 'Tiếp theo là BÀN THƯỞNG.' : (next === 'boss' ? 'Màn sau là MÀN TRÙM: mọi số và bumper nhân đôi' : 'Màn sau: mọi số và bumper nhân đôi') + (joy() ? ', tiền tính lại từ $0.' : '.'));
   const box = $('cards');
   box.textContent = '';
   S.offer.forEach((u, i) => {
@@ -395,13 +395,12 @@ function renderEnd(kind) {
     row('Cú chốt', '' + (run.clutches || 0));
     row('Xếp hạng lượt này', rank ? '#' + rank + ' trong ' + list.length + ' lượt tốt nhất' : run.level < 2 ? 'chưa qua màn 1' : 'ngoài ' + HS_MAX + ' lượt tốt nhất');
     if (got.length) $('eNew').textContent = 'Thành tích mới trong lượt này: ' + listShort(got.map((id) => ACH_BY_ID[id].name), 5) + '.';
-    if (!joyOpen()) $('eNew').textContent += (got.length ? ' ' : '') + 'Tới màn ' + JOY_AT + ' là mở chế độ Sảng khoái: lượt này bạn tới màn ' + run.level + '.';
   }
 }
 function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
-  $('hJoyAt').textContent = JOY_AT;
+  $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -492,7 +491,7 @@ function onDown(e) {
     if (hitRect(g.buy, p, 3)) { doBuy(); return; }
   }
   const side = p.x < LW / 2 ? 0 : 1;
-  if (soft() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
+  if (soft() && !bossLv() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
   /* a boss level of the timed mode plays like Đấu Trùm on AUTO: the flippers work themselves, and a tap anywhere on the
      court throws a quick ball at the boss */
   if (bossLv() && p.y < HUD_H + FH) { courtTap(p.x, p.y - HUD_H); return; }
@@ -706,8 +705,10 @@ function restore(data) {
     lvl.t0 = run.time;
     S.moneyShown = run.money; S.screen = 'play'; S.failT = 0; S.ts = 1;
     uiHide();
-    /* the card of that level was already chosen: the bonus table starts over, it is not dealt again */
-    if (run.inBonus && mode === 'normal') startBonus();
+    /* the card of that level was already chosen: the bonus table starts over, it is not dealt again;
+       one whose chests were already opened is over, and the next level begins */
+    if (run.inBonus === 2 && staged()) startLevel(run.level + 1);
+    else if (run.inBonus && staged()) startBonus();
     else if (data.screen === 'upgrade' || run.earned >= run.target) openUpgrade();
     else banner('MÀN ' + run.level, 'Chơi tiếp · ' + (lvl.boss ? lvl.boss.def.name : 'chỉ tiêu $' + fmt(run.target)), 2);
     return true;
@@ -874,9 +875,12 @@ function start(data) {
   if (document.fonts && document.fonts.load) {
     try { document.fonts.load('400 20px "Bungee"'); document.fonts.load('800 16px "Baloo 2"'); } catch (e) { /* fallback fonts are fine */ }
   }
+  /* a link ending in #thu-sang-khoai lets the joy mode be tried without the rank, for this visit only
+     (read before the menu is drawn, which is where the lock shows) */
+  if (/thu-sang-khoai/i.test(location.hash)) S.joyFree = true;
   if (!restore(data)) goMenu();
   if (location.hash === '#dev') {
-    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_AT, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
+    window.__pb = { S, Sfx, fmt, fmtS, targetFor, ECON, LAYOUTS, UPS, balls, flips, get run() { return run; }, get lvl() { return lvl; }, startGame, goMenu, simRun, layoutReport, tick, updateGame, updateFx, render, chooseUpgrade, award, bump, peak, stars, tierIx, doDunk, scanLead, hsList, SONGS, songState, songsOpen, songCur, songNeed, bounceNote, bounceSfx, bounces, joyOpen, JOY_STARS, joyTier, staged, joyLadderCash, joyRatio, renderMenu, arena, AR, AE, GEAR, COURTS, SKILLS, AUPS, ATREE, MOVES, courtDef, arenaSim, arenaDraw, moveGear, sellGear, putGear, takeGear, buyUp, buyTree, useSkill, skillLeft, skillOpen, bossTouch, bossHurt, bossTap, flurryN, streakK, tapV, guardN, cutNeed, guardBreak, arenaFever, BOSS_AT, bossMove, bossHp, drawCost, upCost, treeCost, emptySlots, slotsOpen, ballBase, arenaAway, arenaLoad, blankArena, cardQ, cardOk, openSheet, closeSheet, arenaTrayGeom, SKILL_POS, SLOT_SETS, genCourt, canMergeGear, gearRefund, dmgK, gearHit, gearTell, baseAt, awayHours, drawBoss, drawGear, mkObj, storyCard, hsUpsert, hsRank, TIERS, ACH, toastQ, doMerge, doSell, payOf, saveBest, loadBest, applyUp, launchTile, doBuy, doBuy0: () => (canBuy() ? doBuy() : false), canBuy0: () => canBuy(), getLvl: () => lvl, getRun: () => run, slackAt, placePortals, rollOffer, NET_Y, feedShot, getBest: () => S.best, doMerge, bank, iconCanvas, snapshot, restore, trayGeom, slotRect, uiShow, setPaused, startLevel, openUpgrade, gameOver, failLevel, STEP, setHand, handOn, upLv, NET_CD, SONG_OLD, songFromSave, songPick, cu, flurryStep, bossBusy, P_FX: () => ({ pop: POP.length, fly: FLY.length, p: P.length }),
       BON, BONUS_TABLES, CHEST_AT, LVB, LV_BOSSES, BOSS_TABLES, bonusSim, bonusReport, startBonus, bonusFrac, bonusU, bonusEnd, bonusFinish, bonusPrizes, bonusAfter, isBossLevel, bossLv, bonus, soft,
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,

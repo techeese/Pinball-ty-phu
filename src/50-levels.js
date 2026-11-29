@@ -70,7 +70,7 @@ function needGap(a, b) {
    width from everything else; and when that is full, a new bumper is folded into one that is already standing, which
    then counts for both. Pieces a ball passes through (spinner, copy gate, cannon) may stand anywhere, as before. */
 const OPEN_Y = 340;
-function openRule() { return !!run && run.mode === 'normal' && !S.noOpen; }
+function openRule() { return !!run && (run.mode === 'normal' || (run.mode === 'joy' && !S.joyLoose)) && !S.noOpen && !S.demo; }
 /* fold one more piece of this kind into one on the table: a "+" bumper or a peg counts one more time, a "×" multiplies
    by 0.1 more. The weakest takes it, and of equals the one standing highest. A bumper takes so many and no more (a "+"
    counts up to 4 times, a "×" goes up to 1.5) unless `any` is set, which is for when there is nowhere else left at all:
@@ -302,7 +302,7 @@ function blankLvl(L, name) {
 }
 function buildLevel(L, crowded) {
   /* every tenth level of the timed mode is a boss's table */
-  if (run.mode === 'normal' && isBossLevel(L)) { buildBossLevel(L); return; }
+  if (staged() && isBossLevel(L)) { buildBossLevel(L); return; }
   const n = LAYOUTS.length, def = LAYOUTS[(L - 1) % n], cyc = Math.floor((L - 1) / n);
   const rng = mulberry32(L * 7919 + 17);
   lvl = blankLvl(L, def.name);

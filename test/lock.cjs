@@ -1,4 +1,5 @@
-/* Smoke test of the lock on Sảng khoái with real taps: locked on a new profile, opens at level 5 of the timed mode, then starts. */
+/* Smoke test of the lock on Sảng khoái with real taps: locked on a new profile and still locked at level 5 of the timed
+   mode (where it used to open); it opens with the stars of the rank that carries it, and then starts. */
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -22,6 +23,16 @@ const path = require('path');
   await page.evaluate(() => { __pb.startLevel(5); });
   await page.waitForTimeout(600);
   await say('level 5 of Chơi  ');
+  /* stars up to one short of the rank, then the one that reaches it */
+  const need = await page.evaluate(() => {
+    const P = __pb, at = P.joyTier().at;
+    for (const a of P.ACH) { if (P.S.prof.ach[a.id]) continue; if (P.stars() + a.pts >= at) continue; P.award(a.id); }
+    return [P.stars(), at, P.joyOpen()];
+  });
+  console.log('short of the rank ', JSON.stringify(need));
+  await page.evaluate(() => { const P = __pb, at = P.joyTier().at; for (const a of P.ACH) { if (P.stars() >= at) break; if (!P.S.prof.ach[a.id]) P.award(a.id); } });
+  await page.waitForTimeout(600);
+  await say('at the rank       ');
   await page.screenshot({ path: path.join(__dirname, 'out-feat', 'lock-open.png') });
   await page.evaluate(() => { __pb.goMenu(); });
   await page.waitForTimeout(600);

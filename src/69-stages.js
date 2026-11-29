@@ -1,4 +1,4 @@
-/* ===================== stages of the timed mode that are not ordinary levels =====================
+/* ===================== stages that are not ordinary levels (timed mode and joy mode alike) =====================
    A bonus table after every fifth level: it cannot be lost, every number grows by shares of itself, and what the balls
    bank fills a vault with three chests. A boss on every tenth level: he stands where the hoop would be, and the level is
    cleared by beating him. Both are put together from what the other modes already have: the joy mode's floor and pads,
@@ -145,7 +145,13 @@ function bonusEnd() {
 /* what the opened chests hold: money for the next level, one more ball as big as the biggest, and the whole tray doubled */
 function bonusPrizes(got) {
   const out = [], L = run.level;
-  if (got >= 1) {
+  if (got >= 1 && joy()) {
+    /* the joy mode counts its money afresh every level, so this prize is carried into the next one: the price of its
+       first three numbers there */
+    const cash = joyLadderCash(L + 1, 3);
+    run.carry = (run.carry || 0) + cash; run.total += cash;
+    out.push('Rương 1 · Tiền: +$' + fmt(cash) + ', đủ mua 3 số đầu ở màn ' + (L + 1));
+  } else if (got >= 1) {
     const cash = Math.ceil(targetFor(L + 1) * BON.cash);
     pocket(cash, FW / 2, 200, false);
     out.push('Rương 1 · Tiền: +$' + fmt(cash) + ' để mua bóng ở màn ' + (L + 1));
@@ -165,7 +171,8 @@ function bonusPrizes(got) {
 }
 function bonusFinish() {
   const B = lvl.bonus, L = run.level, got = B.got, n = B.marks.length;
-  B.paid = true; run.inBonus = 0;
+  /* (2: the chests are open and only the way into the next level is left, which is what a reload must pick up) */
+  B.paid = true; run.inBonus = 2;
   const lines = bonusPrizes(got);
   run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3), tier: lvl.maxTier };
   if (S.sim) (run.bonusLog = run.bonusLog || []).push(run.lastBonus);
@@ -207,7 +214,7 @@ const BOSS_TABLES = [
    the tenth boss is as much of a fight as the first, for whatever build has come that far. Half of what the hoop cards
    add is counted into his health, so they still make the fight shorter without making it nothing.
    The money his health pays out is one level target in all, and beating him pays a bounty of a target on top. */
-const LVB = { q: 320, qStep: 0.2, qCap: 5, bounty: 0.3, grow: 0.25, taps: 3 };
+const LVB = { q: 320, qStep: 0.2, qCap: 5, bounty: 0.3, grow: 0.25, taps: 3, jq: 12 };
 function lvBossPower() {
   const vs = run.tiles.filter(Boolean).map((t) => t.v).sort((a, b) => b - a).slice(0, Math.max(1, run.m.maxBalls));
   return vs.reduce((s, v) => s + v, 0);
@@ -219,7 +226,14 @@ function lvBossDef(n) {
   /* the second time round he is the same fellow with a number after his name, and less patient */
   return Object.assign({}, def, { name: def.name + ' đời ' + (lap + 1), every: Math.max(6, def.every - lap) });
 }
-function lvBossHp(L) { const n = lvBossNo(L); return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap))); }
+function lvBossHp(L) {
+  const n = lvBossNo(L);
+  /* The joy mode is another matter. A level there is one long climb to a sum of money, made by balls that never fall
+     and grow all the while, and they make that climb in about the same time on every level. So there his health is
+     that sum, jq times over: being several times as much costs only seconds, because the balls grow by multiplying. */
+  if (joy()) return nice(targetFor(L) * LVB.jq);
+  return nice(Math.max(1, lvBossPower()) * Math.sqrt(dmgK()) * LVB.q * (1 + LVB.qStep * Math.min(n, LVB.qCap)));
+}
 function buildBossLevel(L) {
   const n = lvBossNo(L), def = lvBossDef(n), rng = mulberry32(L * 7919 + 17), cyc = Math.floor((L - 1) / LAYOUTS.length);
   lvl = blankLvl(L, 'Đấu trùm');
@@ -258,6 +272,14 @@ function buildBossLevel(L) {
 /* said once, the first time a boss level is reached; what the hoop cards do here is said every time they matter */
 function lvBossIntro() {
   if (!live()) return;
+  if (joy()) {
+    if (!(S.prof.tut.bossJoy >= 1)) storyCard({ cap: 'CỨ ' + BOSS_EVERY + ' MÀN MỘT LẦN', title: 'Màn trùm ở Sảng khoái', btn: 'VÀO TRẬN', lines: [
+      'Như màn trùm ở chế độ Chơi, nhưng không có đồng hồ: bóng không rơi, cứ đánh tới khi hắn gục.',
+      'Máu của hắn tính theo chỉ tiêu của màn. Bóng chạm trùm là nện liền ' + flurryN() + ' phát; chạm bất cứ đâu trên sân để ném bồi.',
+      'Hạ trùm: 3 thẻ để chọn đều từ Hiếm trở lên, kèm tiền thưởng để đổi thẻ.'] });
+    learnt('bossJoy');
+    return;
+  }
   if (!(S.prof.tut.bossLv2 >= 1)) storyCard({ cap: 'CỨ ' + BOSS_EVERY + ' MÀN MỘT LẦN', title: 'Màn trùm', btn: 'VÀO TRẬN', lines: [
     'Màn này không có rổ. Một ông trùm đứng giữa sân, máu của hắn tính theo sức khay của bạn.',
     'Tay gạt tự đánh và tự nhắm vào trùm. Bóng chạm trùm là nện liền ' + flurryN() + ' phát, mỗi phát trừ máu bằng số trên bóng.',
@@ -269,8 +291,9 @@ function lvBossIntro() {
 function lvBossUpdate(dt) {
   const o = lvl.boss;
   if (o) {
-    /* he does not start on his moves before the first ball is up: the clock is not running either */
-    if (!run.clockOn && o.st === 'idle') o.moveT += dt;
+    /* he does not start on his moves before the first ball is up: the clock is not running either (the joy mode has
+       no clock, and its balls go up by themselves) */
+    if (!run.clockOn && !joy() && o.st === 'idle') o.moveT += dt;
     bossThink(o, dt);
     /* what the hoop cards do on this table, once the banner has gone */
     if (!lvl.hoopSaid && lvl.t > 3 && live() && S.screen === 'play' && S.rt >= S.hintLock && (run.up.hoopW || run.up.hoop2 || run.up.hoopMul)) {
@@ -319,20 +342,24 @@ function lvBossDown(o, clutch) {
   popup(o.x, o.y + o.r + 26, 'THƯỞNG +$' + fmt(bounty), SUN, 18, 1.8, 1);
   if (clutch) { popup(o.x, o.y + o.r + 52, 'CÚ CHỐT!', PUNCH, 22, 1.5, 1); bump('clutch'); run.clutches = (run.clutches || 0) + 1; }
   if (lvl.streak >= 10) popup(o.x, o.y - o.r - 64, 'LIÊN HOÀN ×' + lvl.streak, PAPER, 15, 1.6, 1);
-  /* the trophy: one more extra period for the rest of the run */
-  run.revives++;
-  popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
+  const jm = joy();
   run.bossKills = (run.bossKills || 0) + 1;
-  bump('lvBoss');
-  award('boss1');
-  if (run.bossKills >= 3) award('boss3');
-  if (run.bossKills >= 4) award('boss4');
-  if (run.timeMax - run.timeLeft <= 12) award('bossQuick');
-  if (!(lvl.taps > 0)) award('bossNoTap');
+  if (jm) bump('jBoss');
+  else {
+    /* the trophy: one more extra period for the rest of the run (the joy mode cannot be lost and has no use for one) */
+    run.revives++;
+    popup(FW / 2, 96, '♥ +1 HIỆP PHỤ', PUNCH, 17, 2.2, 1);
+    bump('lvBoss');
+    award('boss1');
+    if (run.bossKills >= 3) award('boss3');
+    if (run.bossKills >= 4) award('boss4');
+    if (run.timeMax - run.timeLeft <= 12) award('bossQuick');
+    if (!(lvl.taps > 0)) award('bossNoTap');
+  }
   ballSave();
   bossSay(o, o.def.out, 1.6);
   levelClear();
-  if (!S.sim) banner('HẠ TRÙM!', o.def.name + ' · thêm 1 hiệp phụ', 2.6);
+  if (!S.sim) banner('HẠ TRÙM!', o.def.name + (jm ? ' · 3 thẻ từ Hiếm trở lên' : ' · thêm 1 hiệp phụ'), 2.6);
   confetti(110); slowmo(0.22, 0.75); flash(PAPER, 0.5); shake(12); Sfx.ko(true);
   ring(o.x, o.y, o.r, 260, 0.6, PAPER, 8); ring(o.x, o.y, 10, 170, 0.45, SUN, 6); spark(o.x, o.y, SUN, 30, 520, 0.9); spark(o.x, o.y, PAPER, 18, 380, 0.8);
 }
