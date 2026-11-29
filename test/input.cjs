@@ -160,7 +160,7 @@ const LOG = [];
   check('running out of time offers overtime', await st(() => __pb.S.screen === 'revive' && document.getElementById('ovEnd').classList.contains('on') && __pb.balls.length === 0));
   await page.waitForTimeout(450);
   await page.click('#eMain'); await page.waitForTimeout(200);
-  check('overtime gives 30 seconds and resumes', await st(() => __pb.S.screen === 'play' && __pb.run.revives === 0 && Math.round(__pb.run.timeLeft) === 30));
+  check('overtime gives 45 seconds and resumes', await st(() => __pb.S.screen === 'play' && __pb.run.revives === 0 && Math.round(__pb.run.timeLeft) === 45));
   await st(() => { __pb.launchTile(0); __pb.run.timeLeft = 0.2; });
   await page.waitForTimeout(900);
   check('second time-out ends the run', await st(() => __pb.S.screen === 'over'));

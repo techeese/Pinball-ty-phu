@@ -73,13 +73,13 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.t = [1, 5, 10, 20, 30, 40, 50].map((L) => P.targetFor(L));
     /* how much harder a table is than the one before it, measured over ten tables (single targets are rounded) */
     const grow = (L) => +Math.pow(P.targetFor(L + 10) / P.targetFor(L) / 1024, 0.1).toFixed(3);
-    a.grow = [2, 12, 28, 34, 40].map(grow);
+    a.grow = [2, 12, 32, 36, 40].map(grow);
     delete run.story; a.endless = [1, 5, 10, 20, 30, 40, 50].map((L) => P.targetFor(L)); a.growE = [12, 40].map(grow); run.story = { t0: 1 };
     return a;
   });
   check('a story run is a timed run by the player\'s own flippers, kept under its own name', JSON.stringify(r.start) === '["normal",true,"story",1,3,false]', r.start);
-  check('its first tables ask what the endless mode asks, the later ones far less', r.t[0] === r.endless[0] && r.t[1] <= r.endless[1] && r.t[3] < r.endless[3] / 3 && r.t[6] < r.endless[6] / 1e6, [r.t, r.endless]);
-  check('and its targets stop steepening: from table 28 on each is about 1.36 times the last, where the endless mode keeps climbing', r.grow[1] < r.grow[2] && [2, 3, 4].every((i) => Math.abs(r.grow[i] - 1.36) < 0.012) && r.growE[0] > r.grow[1] + 0.1 && r.growE[1] > 2.2, [r.grow, r.growE]);
+  check('its first tables ask what the endless mode asks, the later ones far less', r.t[0] === r.endless[0] && r.t[1] <= r.endless[1] && r.t[3] < r.endless[3] / 3 && r.t[6] < r.endless[6] / 1e5, [r.t, r.endless]);
+  check('and its targets stop steepening: from table 32 on each is about 1.49 times the last, where the endless mode keeps climbing', r.grow[1] < r.grow[2] && [2, 3, 4].every((i) => Math.abs(r.grow[i] - 1.49) < 0.012) && r.growE[0] > r.grow[1] + 0.1 && r.growE[1] > 2.2, [r.grow, r.growE]);
 
   /* ---------- nothing of it goes on the endless mode's books ---------- */
   r = await ev(() => {
@@ -166,9 +166,9 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     return a;
   });
   check('time up with no extra period left ends the run: the table is forgotten, the chapter\'s start is not', r.over[0] === 'over' && r.over[1] === null && r.over[2] === '0,1,0,0,0' && r.over[3] === 1 && r.over[4] === 1 && JSON.stringify(r.books) === '[0,0]', r);
-  check('the screen says where it stopped and what the next try gets', r.over[5] === 'HẾT GIỜ' && /Chương 2 · Sở Thuế: dừng ở màn 14, còn thiếu \$/.test(r.over[6]) && r.over[7] === 'THỬ LẠI CHƯƠNG 2' && r.over[8] === 'Về menu' && /màn 11 \(đầu chương 2\)/.test(r.over[9]) && /\+1 thẻ từ Hiếm trở lên/.test(r.over[9]) && /giảm 40% cho cả chương/.test(r.over[9]), r.over);
-  check('a new try starts at the chapter\'s first table with the tray it began with, an extra period, and a card to choose from Rare up', r.boost[0] === 'upgrade' && r.boost[1] === 11 && r.boost[2] === 3 && r.boost[3] && r.boost[4] === 'TIẾP SỨC' && /Chơi lại chương 2 từ màn 11/.test(r.boost[5]) && /giảm 40%/.test(r.boost[5]) && r.boost[6] === true && r.boost[7] >= 1 && r.tray, r);
-  check('the chapter\'s targets are 40% lower for it', Math.abs(r.boost[8] / r.boost[9] - 0.6) < 0.03 && r.ease[0] === 0.6 && r.ease[1] === 0.6 && r.ease[2] === 1 && Math.abs(r.ease[3] - 0.6) < 0.03, [r.boost[8], r.boost[9], r.ease]);
+  check('the screen says where it stopped and what the next try gets', r.over[5] === 'HẾT GIỜ' && /Chương 2 · Sở Thuế: dừng ở màn 14, còn thiếu \$/.test(r.over[6]) && r.over[7] === 'THỬ LẠI CHƯƠNG 2' && r.over[8] === 'Về menu' && /màn 11 \(đầu chương 2\)/.test(r.over[9]) && /\+1 thẻ từ Hiếm trở lên/.test(r.over[9]) && /giảm từ 50% cho cả chương/.test(r.over[9]), r.over);
+  check('a new try starts at the chapter\'s first table with the tray it began with, an extra period, and a card to choose from Rare up', r.boost[0] === 'upgrade' && r.boost[1] === 11 && r.boost[2] === 3 && r.boost[3] && r.boost[4] === 'TIẾP SỨC' && /Chơi lại chương 2 từ màn 11/.test(r.boost[5]) && /đã giảm 50% ở màn này, tới 74% ở màn cuối chương/.test(r.boost[5]) && r.boost[6] === true && r.boost[7] >= 1 && r.tray, r);
+  check('the chapter\'s targets are halved for it, and its later tables cut further still; the next chapter\'s are not touched', Math.abs(r.boost[8] / r.boost[9] - 0.5) < 0.03 && r.ease[0] === 0.5 && Math.abs(r.ease[1] - 0.5 * Math.pow(0.93, 9)) < 1e-9 && r.ease[2] === 1 && Math.abs(r.ease[3] - 0.5 * Math.pow(0.93, 4)) < 0.03, [r.boost[8], r.boost[9], r.ease]);
   check('the card that is chosen becomes part of the chapter\'s beginning, and the table is played', r.go[0] === 'play' && r.go[1] === 11 && r.go[2] === 1 && r.go[3] && r.go[4] === 0 && r.go[5] && r.go[6] && r.go[7] === false, r.go);
   r = await ev(() => {
     const P = __pb, st = P.S.prof.story, a = {};
@@ -181,13 +181,13 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.then = [P.S.screen, P.run.level, st.owed];
     return a;
   });
-  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/5 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.36 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
+  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/5 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.25 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
   r = await ev(() => {
     const P = __pb; P.S.paused = true; T.at(13); T.read(); P.run.revives = 1; P.run.timeLeft = 0.05; P.run.clockOn = true; P.S.paused = false;
     T.until(() => P.S.screen === 'revive' || P.S.screen === 'over', 5);
     const a = [P.S.screen, document.getElementById('eMain').textContent]; P.S.uiLock = 0; document.getElementById('eMain').click(); a.push(P.S.screen, P.run.level, P.run.timeLeft, P.S.prof.story.tries.join()); P.S.paused = true; return a;
   });
-  check('an extra period works here as it does in the endless mode', r[0] === 'revive' && r[1] === 'HIỆP PHỤ' && r[2] === 'play' && r[3] === 13 && r[4] === 30 && r[5] === '0,2,0,0,0', r);
+  check('an extra period works here as it does in the endless mode', r[0] === 'revive' && r[1] === 'HIỆP PHỤ' && r[2] === 'play' && r[3] === 13 && r[4] === 45 && r[5] === '0,2,0,0,0', r);
 
   /* ---------- the end of the tale ---------- */
   r = await ev(() => {

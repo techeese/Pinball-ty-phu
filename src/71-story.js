@@ -10,13 +10,19 @@
    - none of it counts for the endless mode's records or achievements: the story has its own.
    A story run is a run of mode 'normal' that carries run.story; story() is what the rest of the game asks. */
 /* creep, cap: a table's target grows by the endless mode's rule, but with this much smaller creep, and the creep stops
-   growing after `cap` tables (from there every table is about 1.36 times harder than the last, against 1.7 at level 22
-   of the endless mode, where its bots die). ease: what one lost run does to its chapter's targets.
-   Measured with bots that pick cards at random: about 2 runs lost in a whole story (3.5 for clumsier hands), none in
-   chapters 1 to 3, never more than 3 in one chapter. */
-const STORY = { chapters: 5, per: 10, creep: 0.01, cap: 26, ease: 0.6 };
-/* what a table's target is multiplied by: every run lost in a chapter makes that chapter's tables this much easier */
-function storyEase(L) { const q = run.story; return q.soft > 0 && q.softCh === chapterOf(L) ? Math.pow(STORY.ease, q.soft) : 1; }
+   growing after `cap` tables (from there every table is about 1.49 times harder than the last, against 1.7 at level 22
+   of the endless mode, where its bots die). ease, slope: what one lost run does to its chapter's targets: all of them
+   times `ease`, and each table after the chapter's first times `slope` once more than the one before it, because it is
+   the chapter's last tables that are far out of reach of a tray that could not get through its first ones (ten tables
+   are 36 times apart). Three lost runs make a chapter's first table eight times easier and its last about sixty times.
+   Measured with bots that pick cards at random: see the README. */
+const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93 };
+/* what a table's target is multiplied by, for the runs that have been lost in its chapter */
+function storyEase(L) {
+  const q = run.story;
+  if (!(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
+  return Math.pow(STORY.ease, q.soft) * Math.pow(STORY.slope, q.soft * ((L - 1) % STORY.per));
+}
 function story() { return !!run && !!run.story; }
 /* the name records are kept under: the story's are not the endless mode's */
 function recMode() { return story() ? 'story' : run.mode; }

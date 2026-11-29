@@ -57,24 +57,27 @@ Két Sắt Biết Đi (Phố Rổ), Lão Thu Thuế (Sở Thuế), Cá Mập Ch�
 **Luật** (`src/71-story.js`). Một lượt Cốt truyện là một lượt tính giờ mang thêm `run.story`; mọi luật của Vô tận
 (bàn thưởng, màn trùm, thẻ) giữ nguyên, chỉ khác:
 
-- **Độ khó riêng.** Chỉ tiêu tăng theo công thức của Vô tận nhưng phần «leo dần» nhỏ hơn ba lần và ngừng leo sau
-  26 màn (`STORY.creep`, `STORY.cap`): từ màn 28 mỗi màn khó hơn màn trước khoảng 1,36 lần, trong khi ở Vô tận là 1,7
-  lần ở màn 22, chỗ bot thường thua. Chỉ tiêu màn 50 của Cốt truyện nhỏ hơn của Vô tận hơn một triệu lần.
+- **Độ khó riêng.** Chỉ tiêu tăng theo công thức của Vô tận nhưng phần «leo dần» nhỏ hơn nhiều và ngừng leo sau
+  30 màn (`STORY.creep`, `STORY.cap`): từ màn 32 mỗi màn khó hơn màn trước khoảng 1,49 lần, trong khi ở Vô tận là 1,7
+  lần ở màn 22, chỗ bot thường thua, và còn tăng mãi. Chỉ tiêu màn 50 của Cốt truyện nhỏ hơn của Vô tận vài trăm
+  nghìn lần.
 - **Mốc đầu chương.** Lúc màn đầu của một chương bắt đầu, cả lượt chơi được chụp lại (`S.prof.story.cp`). Hết giờ
   mà hết hiệp phụ thì quay về đó, kèm ba thứ: chọn thêm 1 thẻ từ Hiếm trở lên (thẻ này nhập luôn vào mốc), chỉ tiêu
-  của cả chương nhân 0,6 cho mỗi lần đã thua trong chương (`STORY.ease`), và ít nhất 1 hiệp phụ. Nhờ vậy không ai bị
-  kẹt: mỗi lần thua, lần sau chắc chắn dễ hơn.
+  của cả chương giảm, và ít nhất 1 hiệp phụ. Mỗi lần đã thua trong chương nhân chỉ tiêu của cả chương với 0,5
+  (`STORY.ease`) và nhân thêm 0,93 cho mỗi màn tính từ đầu chương (`STORY.slope`), vì khay không qua nổi màn đầu
+  chương thì còn xa mới tới được màn cuối (mười màn cách nhau 36 lần): thua ba lần thì màn đầu chương dễ hơn 8 lần,
+  màn cuối chương dễ hơn gần 60 lần. Nhờ vậy không ai bị kẹt.
 - **Chơi tiếp.** Màn đang chơi cũng được chụp lại lúc nó bắt đầu, lúc mở màn chọn thẻ, lúc vào bàn thưởng và lúc mở
   rương (`live`), nên về menu hay tắt game rồi vào lại là chơi tiếp đúng chỗ đó.
 - **Sổ sách riêng.** Không gì ở Cốt truyện tính vào kỷ lục, bảng xếp hạng hay nhóm thành tích «Chế độ Vô tận»
   (`award` chặn nhóm đó khi `story()`); kỷ lục bóng to ghi riêng (`maxBall_story`). Cốt truyện có nhóm thành tích của
   nó: một cái cho mỗi chương, «Một mạch» (qua chương 3, 4 hoặc 5 mà không thua lần nào) và «Không vấp lần nào».
 
-Số đo từ bot chọn thẻ ngẫu nhiên chơi trọn 50 màn. Với công thức của Vô tận thu nhỏ đơn thuần (leo 0,01 không giới
-hạn, chưa có luật giảm chỉ tiêu; 3 lượt) bot thua trung bình 15 lần mỗi truyện, có lượt thua 26 lần riêng ở chương
-5. Với luật hiện tại (8 lượt) là 1,9 lần, không lần nào ở chương 1 đến 3 và không quá 3 lần trong một chương; bot
-vụng tay hơn (4 lượt) thua 3,5 lần, cũng không quá 3 lần một chương. Một truyện dài khoảng 20 đến 35 phút theo đồng
-hồ của game.
+Số đo từ bot chọn thẻ ngẫu nhiên chơi trọn 50 màn (với luật mua số và hiệp phụ hiện tại): bot thường thua trung
+bình 1,1 lần mỗi truyện (10 lượt; nhiều nhất 3 lần, không quá 2 lần một chương), bot vụng tay hơn thua 2,0 lần (8
+lượt; nhiều nhất 5 lần, không quá 3 lần một chương); hầu như không lần nào ở chương 1 đến 3. Lúc chưa có luật giảm
+chỉ tiêu, cùng một đường độ khó có lượt thua 26 lần riêng ở chương 5. Một truyện dài khoảng 15 đến 40 phút theo
+đồng hồ của game.
 
 **Truyện tranh** (`src/73-comic.js`, nội dung ở `src/74-story-data.js`). Một trang là tối đa ba khung, mỗi lần chạm
 hiện thêm một khung. Một khung là dữ liệu: một phông nền (`CM_BG`: phố, mặt sân, sở thuế, sàn chứng khoán, ngõ, cung
@@ -90,6 +93,32 @@ khoái đổi sân mỗi 10 màn (`themeIx`). Thêm một kiểu sân: thêm m�
 
 `node test/story.cjs` kiểm 46 điều về cả phần này; `node test/comicshots.cjs` chụp mọi trang truyện và năm kiểu sân
 (ảnh ra `test/out-comic`).
+
+### Late game: số mua lớn theo khay, hiệp phụ không gây dựng lại từ đầu
+
+Hai luật của các chế độ tính giờ (Cốt truyện và Vô tận), sửa sau khi người chơi tới màn 40 báo lại rằng về sau
+chỉ còn quả bóng ở ô đầu làm ra tiền và hiệp phụ gần như vô dụng. `node test/late.cjs` kiểm 20 điều về chúng.
+
+- **Số mua mới lớn theo khay** (`buyVal`, `ECON.buyDiv`). Trước đây một lần mua luôn cho đúng «số gốc» của màn,
+  trong khi sau mươi màn số to nhất trong khay đã bằng 64 đến 256 số gốc: không gì mua thêm còn với tới nó. Bot cho
+  thấy khay điển hình ở màn 20 là 256, 64, 16, 8, 4, 2 (tính bằng số gốc): quả to nhất chiếm 73% tổng ba quả được
+  thả, và khay kín toàn số lệch nhau nên có tiền cũng không mua được gì. Nay một lần mua cho ít nhất 1/16 số to nhất
+  đang có; thẻ «Hàng xịn» (nay lấy được 2 lần) đưa lên 1/8 rồi 1/4. Mười sáu lần mua, gộp dần, ra thêm một số bằng
+  số to nhất. Số gốc (`baseVal`) vẫn là thước đo cho các thành tích «gộp ra số gấp 32 / 1.024 lần».
+- **Khay đầy vẫn mua được** (`buyMode` 5, `swapSlot`). Khay đầy mà số mới không bằng số nào thì nó thế chỗ số
+  thường nhỏ nhất đang chờ trong khay, nếu số đó nhỏ hơn nó; số bị thế được bán. Bóng đặc biệt và bóng đang trên sân
+  không bao giờ bị thế.
+- **Hiệp phụ** (`doRevive`, `ECON.reviveT`, `ECON.reviveKeep`). Tiền của một màn đến muộn, từ những quả bóng đã lớn
+  một lúc lâu; hiệp phụ cũ bắt mọi quả bóng lớn lại từ số trong khay nên 30 giây đó là phần yếu nhất của một màn. Bot
+  tới lúc còi vang thường còn thiếu khoảng 35% chỉ tiêu, và một hiệp phụ cũ chỉ làm ra 16% chỉ tiêu, cứu được 1
+  trong 3 màn. Cho bóng trở lại với nửa số lúc còi vang: 22%; kéo dài lên 45 giây: 21%; cả hai: 27%, cứu được hơn
+  một nửa (mỗi cách 40 đến 46 hiệp phụ của bot). Nay dùng cả hai.
+
+Kết quả đo với bot ở Vô tận, 14 lượt luật cũ và 14 lượt luật mới: màn tới được có trung vị 25 thay vì 21 (từ 21
+tới 35 thay vì từ 18 tới 27); hiệp phụ cứu được 30 trong 54 màn thay vì 17 trong 43; quả to nhất chỉ còn chiếm 40%
+tổng ba quả được thả thay vì 70%; và mỗi màn về cuối bot mua 3,8 lần thay vì 3,4. Với bot ưu tiên thẻ «Hàng xịn»
+cũng vậy: trung vị 25 thay vì 21. Tức là Vô tận dễ hơn chừng bốn màn với người chọn thẻ bừa, và bớt hẳn cảnh một
+quả bóng gánh cả khay.
 
 ### Bàn nhiều đồ không chắn đường bóng
 
@@ -176,7 +205,7 @@ nhiên cũng vậy.
 | `src/71-story.js` … `74-story-data.js` | Cốt truyện: luật và tiến độ (`71`), năm kiểu sân (`72`), bút vẽ truyện tranh (`73`), nội dung truyện (`74`) |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất), `cards.cjs` (thẻ nào cũng có tác dụng), `joymode.cjs` (Sảng khoái: 1 bóng, bàn thưởng, màn trùm) và `story.cjs` (Cốt truyện, truyện tranh, sân theo chương) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất), `cards.cjs` (thẻ nào cũng có tác dụng), `joymode.cjs` (Sảng khoái: 1 bóng, bàn thưởng, màn trùm), `story.cjs` (Cốt truyện, truyện tranh, sân theo chương) và `late.cjs` (số mua lớn theo khay, hiệp phụ) kiểm thử tương tác; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

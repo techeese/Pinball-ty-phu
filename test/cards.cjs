@@ -255,7 +255,9 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     const real = Math.random; Math.random = rnd;
     try {
       for (let trial = 0; trial < 70; trial++) {
-        const mode = trial % 2 ? 'joy' : 'normal', L = 2 + Math.floor(rnd() * 34), picks = Math.floor(rnd() * 30);
+        /* (not a boss level: the probes measure a card at a hoop, and a boss's table has none) */
+        let L = 2 + Math.floor(rnd() * 34); if (L % 10 === 0) L++;
+        const mode = trial % 2 ? 'joy' : 'normal', picks = Math.floor(rnd() * 30);
         const tiles = []; for (let i = 0, n = 2 + Math.floor(rnd() * 5); i < n; i++) tiles.push(Math.pow(2, Math.floor(rnd() * 5)));
         const run = T.begin(mode, L, null, tiles);
         /* the run so far: cards taken off real offers, a slot filled now and then */

@@ -93,7 +93,7 @@ const ACH = [
 
   { id: 'balls3', g: 3, pts: 2, name: 'Đội hình đặc biệt', desc: 'Có 3 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'toybox', g: 3, pts: 2, name: 'Bàn đầy đồ chơi', desc: 'Có chong chóng, heo đất, đại bác và cổng nhân bản trong một lượt.' },
-  { id: 'tile32', g: 3, pts: 2, name: 'Số khủng', desc: 'Gộp ra một số lớn gấp 32 lần số mua.' },
+  { id: 'tile32', g: 3, pts: 2, name: 'Số khủng', desc: 'Gộp ra một số lớn gấp 32 lần số nhỏ nhất mua được ở màn đó.' },
   { id: 'pigs10', g: 3, pts: 1, name: 'Đập heo', desc: 'Đập vỡ 10 heo đất.', stat: 'pigs', goal: 10 },
   { id: 'cannon10', g: 3, pts: 1, name: 'Pháo thủ', desc: 'Ghi 10 cú đại bác vào rổ.', stat: 'cannons', goal: 10 },
   { id: 'song5', g: 3, pts: 1, name: 'Nhạc công', desc: 'Mở 5 bài hát.' },
@@ -104,7 +104,7 @@ const ACH = [
   { id: 'quads', g: 3, pts: 1, name: 'Tứ quý', desc: 'Có 4 số giống hệt nhau trong khay.' },
   { id: 'n2048', g: 3, pts: 1, name: '2048', desc: 'Gộp ra đúng số 2048.' },
   { id: 'fullhouse', g: 3, pts: 1, name: 'Kín khay', desc: 'Có 8 quả bóng trong khay.' },
-  { id: 'tile1k', g: 3, pts: 3, name: 'Số khổng lồ', desc: 'Gộp ra một số lớn gấp 1.024 lần số mua.' },
+  { id: 'tile1k', g: 3, pts: 3, name: 'Số khổng lồ', desc: 'Gộp ra một số lớn gấp 1.024 lần số nhỏ nhất mua được ở màn đó.' },
   { id: 'balls5', g: 3, pts: 3, name: 'Đội hình trong mơ', desc: 'Có 5 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'allballs', g: 3, pts: 4, name: 'Đủ bộ bảy', desc: 'Có cả 7 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'ballMax', g: 3, pts: 2, name: 'Chuyên một môn', desc: 'Lấy đủ 2 thẻ riêng của một loại bóng đặc biệt.' },

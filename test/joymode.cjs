@@ -167,7 +167,8 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
 
   r = await ev(() => {
     const P = __pb, o = P.getLvl().boss;
-    P.bossHurt(o, o.hpMax * 0.4, { nx: 0, ny: 1 });
+    /* (a fifth of his health: a blow can land two and a half times as hard, and he has to live through it) */
+    P.bossHurt(o, o.hpMax * 0.2, { nx: 0, ny: 1 });
     const hp = [o.hp, o.hpMax];
     P.restore(JSON.parse(JSON.stringify(P.snapshot()))); P.S.paused = true;
     const q = P.getLvl().boss;

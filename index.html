@@ -357,7 +357,7 @@ div.sg{cursor:default}
       <h3>Qua màn</h3>
       <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
-      <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ <span id="hRevT">45</span> giây: những quả bóng đang trên sân lúc còi vang trở lại ngay, mỗi quả mang một nửa số nó đã đạt, nên hiệp phụ không phải gây dựng lại từ đầu.</p>
       <p>Ô nhỏ bên phải thanh đó là <b>quả bóng to nhất của lượt này</b>. Nền vàng của ô đầy dần khi nó tiến gần quả bóng to nhất bạn từng có ở chế độ đang chơi, và cả ô chuyển vàng khi vượt kỷ lục cũ. Mỗi chế độ có kỷ lục bóng riêng, xem ở Hồ sơ.</p>
       <h3>Bàn thưởng và màn trùm</h3>
       <p>Qua màn 5, 10, 15… thì trước màn kế tiếp có một <b>bàn thưởng</b> 25 giây không thể thua: bóng không rơi, mọi số trong khay tự vào sân, tay gạt tự đánh (bạn vẫn gạt thêm và chạm vào sân để đẩy bóng được). Ở đó mỗi cú chạm cộng một phần của chính quả bóng nên số lớn lên rất nhanh.</p>
@@ -365,7 +365,7 @@ div.sg{cursor:default}
       <p>Màn 10, 20, 30… là <b>màn trùm</b>: không có rổ, một ông trùm đứng giữa sân và thanh trên cùng là máu của hắn. Máu đó tính theo sức khay của bạn lúc vào màn, nên trùm màn 30 cũng vừa sức như trùm màn 10. Ở màn này tay gạt tự đánh và tự nhắm vào trùm; bạn thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Bóng chạm trùm thì nện liền 3 phát, mỗi phát trừ máu bằng số trên bóng; đánh dồn dập thành liên hoàn. Hắn giơ tay thủ thì đánh cho hết vạch khiên. Hạ trùm được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.</p>
       <h3>Cốt truyện và Vô tận</h3>
       <p><b>Cốt truyện</b> là 50 màn chia làm 5 chương. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
-      <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm <span id="hEase">40</span>%, và có ít nhất 1 hiệp phụ.</p>
+      <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm từ <span id="hEase">40</span>% trở lên (càng về cuối chương giảm càng nhiều), và có ít nhất 1 hiệp phụ.</p>
       <p><b>Vô tận</b> là chế độ đua kỷ lục: chỉ tiêu tăng mãi cho tới khi bạn thua. Cứ 10 màn sân lại đổi sang kiểu của chương kế tiếp trong truyện (Sảng khoái cũng vậy). Thành tích nhóm «Chế độ Vô tận» và bảng kỷ lục chỉ tính ở đây; Cốt truyện có nhóm thành tích riêng.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>
@@ -394,6 +394,7 @@ div.sg{cursor:default}
       <h3>Khay bóng</h3>
       <p>Mỗi số là một quả bóng, thả được 3 quả cùng lúc. Ô của quả đang trên sân hiện số hiện tại của nó.</p>
       <p>Nên gộp khi khay đầy, hoặc khi có nhiều số hơn số bóng thả được cùng lúc: ít bóng hơn nhưng quả nào cũng lớn.</p>
+      <p>Số mua mới <b>lớn theo khay</b>: không bao giờ nhỏ hơn 1/16 số to nhất bạn đang có (có thẻ Hàng xịn thì 1/8, rồi 1/4). Nhờ vậy về sau mua và gộp tiếp vẫn nâng được các quả bóng phụ, rồi cả quả bóng chính. Khay đầy mà số mới to hơn số nhỏ nhất đang chờ thì nó thế chỗ số đó, và số bị thế được bán đi. (Sảng khoái có cách mua riêng của nó.)</p>
       <p>Lên màn, mọi số trong khay và mọi bumper nhân đôi.</p>
       <h3>Bài hát</h3>
       <p>Mỗi cú nảy ghi điểm (bumper, chốt, thanh nảy, bàn đạp, bóng chạm bóng) phát nốt tiếp theo của bài đang chọn, nên bạn nảy càng đều thì bài càng ra bài. Chọn bài ở Hồ sơ, mục Bài hát.</p>
@@ -699,6 +700,10 @@ const NET_Y = 628, MUL_CD = 3, COOL_T = 2.5;
 /* Everything doubles each level (INFL) so the numbers keep climbing. On top of that a level is D times harder
    than the last: a bump right after the gentle opening levels, then a slow creep, so a run always meets its wall. */
 const ECON = { T1: 12, INFL: 2, D: 1.1, creep: 0.03, bump: 0.45, bumpK: 0.78, costK: 0.2, costR: 1.4, timeBonus: 0.3, time: 60,
+  /* a bought number is never less than the biggest number in the tray divided by buyDiv (the timed modes; 0: never more
+     than the level's own number). An extra period lasts reviveT seconds, and the balls that were up at the buzzer come
+     back into it with reviveKeep of the number they had reached */
+  buyDiv: 16, buyDivMin: 4, reviveT: 45, reviveKeep: 0.5,
   /* the no-lose "joy" mode has its own, much taller targets: balls never fall there, so a level is one long climb */
   jT1: 5000, jD: 2.2, jCreep: 0,
   /* there every touch also grows a ball by a share of itself (jPct per unit of the usual "+"), and two balls knocking
@@ -945,7 +950,23 @@ function hasPair() {
   for (let i = 0; i < run.slots; i++) for (let j = i + 1; j < run.slots; j++) if (canMerge(run.tiles[i], run.tiles[j])) return [i, j];
   return null;
 }
-function buyVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
+/* the level's own number: what a bought number is worth at the least, and the measure of how far a number has been merged */
+function baseVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
+function topTile() { let m = 0; for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v > m) m = t.v; } return m; }
+/* What a purchase is worth. It used to be the level's own number and nothing else, while the biggest number in the tray
+   was 64 or 256 of those after a dozen levels: nothing bought could ever reach it again, the tray filled up with numbers
+   that were each half the next (so nothing could be bought at all) and one ball did all the work. Now, in the timed
+   modes, a purchase keeps pace with the tray: at least the biggest number over buyDiv, so that buyDiv purchases, merged
+   up, make one more of the biggest. The card that doubles what is bought halves that divisor too (down to buyDivMin), so
+   it goes on counting when the tray has outgrown the level's own number.
+   (The joy mode has its own prices and its own way with a full tray.) */
+function buyDiv() { return Math.max(ECON.buyDivMin, ECON.buyDiv / Math.pow(2, run.m.tier)); }
+function buyVal() {
+  const b = baseVal();
+  if (!ECON.buyDiv || run.mode !== 'normal' || S.demo) return b;
+  const u = unit(run.level), k = Math.floor(Math.log2(topTile() / buyDiv() / u) + 1e-9);
+  return Math.max(b, u * Math.pow(2, Math.max(0, k)));
+}
 function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : lvCash() * ECON.costK) * run.m.cost)); }
 function joyRatio() { return Math.pow(Math.max(8, (lvCash() * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
 /* what the first n numbers of joy level L cost: the measure of a money prize there */
@@ -957,12 +978,21 @@ function joyLadderCash(L, n) {
 }
 function buyCost() { return Math.max(1, Math.ceil(buyBase() * Math.pow(joy() ? joyRatio() : ECON.costR, run.buys))); }
 /* 0 cannot · 1 into a free slot · 2 tray full, the new number fuses straight into an equal one
-   · 3 (joy only) tray full, two equal numbers already there are merged to make room */
+   · 3 (joy only) tray full, two equal numbers already there are merged to make room · 4 (joy only) poured into the smallest
+   · 5 (timed modes) tray full, the new number takes the place of a smaller one, which is sold */
 function buyMode() {
   if (freeSlot() >= 0) return 1;
   const v = buyVal(), jm = joy();
   for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v === v && (t.st === 'ready' || jm)) return 2; }
-  return !jm ? 0 : pairAny() ? 3 : 4;
+  if (!jm) return swapSlot(v) >= 0 ? 5 : 0;
+  return pairAny() ? 3 : 4;
+}
+/* the smallest plain number waiting in the tray, if a new number would be bigger than it (a special ball is never
+   given up this way: a card put it there) */
+function swapSlot(v) {
+  let bi = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && t.type === 'norm' && t.v < v && (bi < 0 || t.v < run.tiles[bi].v)) bi = i; }
+  return bi;
 }
 /* the two smallest equal numbers in the tray, whatever they are doing. Two special balls are never a pair here:
    folding them would cost the player one of the balls a card gave them, and nobody asked */
@@ -1035,7 +1065,14 @@ function doBuy() {
     if (keep.v === 2048) award('n2048');
     if (keep.v / v > run.maxFold) run.maxFold = keep.v / v;
     if (live() && !S.prof.tut.fold) { learnt('fold'); say('Khay đầy: hai số giống nhau tự gộp lại, bóng mới vào sân', 3.2, true); }
+  } else if (mode === 5) {
+    const i = swapSlot(v), old = run.tiles[i];
+    run.money += sellValue(old); run.tiles[i] = null; trayBurst(i);
+    addTile(v);
+    if (live() && !(S.prof.tut.swap >= 1)) { learnt('swap'); say('Khay đầy: số mới thế chỗ số nhỏ nhất, số đó được bán đi', 3.6, balls.length > 0); }
   } else pourInto(smallestTile(), v);
+  /* the first purchase that is bigger than the level's own number says why */
+  if (live() && mode !== 5 && !jm && v > baseVal() && !(S.prof.tut.buyBig >= 1)) { learnt('buyBig'); say('Số mua mới lớn theo khay: ít nhất bằng 1/' + buyDiv() + ' số to nhất bạn đang có', 5, balls.length > 0); }
   Sfx.buy();
   return true;
 }
@@ -1046,10 +1083,10 @@ function doMerge(i, j) {
   b.v *= 2; if (b.type === 'norm') b.type = a.type;
   b.pop = 1; run.tiles[i] = null; run.tut.merged = true;
   bump('merges');
-  if (b.v >= buyVal() * 32) award('tile32');
-  if (b.v >= buyVal() * 1024) award('tile1k');
+  if (b.v >= baseVal() * 32) award('tile32');
+  if (b.v >= baseVal() * 1024) award('tile1k');
   if (b.v === 2048) award('n2048');
-  if (b.v / buyVal() > run.maxFold) run.maxFold = b.v / buyVal();
+  if (b.v / baseVal() > run.maxFold) run.maxFold = b.v / baseVal();
   if (live() && !(S.prof.tut.merge > 0)) say('Gộp xong: quả ' + fmtS(b.v) + ' xuất phát lớn hơn, vào rổ được nhiều tiền hơn', 3.6, balls.length > 0);
   learnt('merge');
   trayBurst(j);
@@ -1285,7 +1322,7 @@ function levelClear() {
     if (run.cleanRow >= 3) award('nodrain3');
     if (run.level >= 10 && run.launches - lvl.launch0 === 1) award('oneball');
   }
-  if (lvl.revived) award('comeback');
+  if (lvl.revived) { award('comeback'); run.revWon = (run.revWon || 0) + 1; }
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
   /* (a boss level is cleared by lvBossDown, which has made its own noise) */
   if (bossLv()) return;
@@ -1331,6 +1368,9 @@ function updateClear(rdt) {
 function timeUp() {
   run.timeLeft = 0; run.clockOn = false;
   Sfx.buzzer(); shake(6); flash(PUNCH, 0.35);
+  /* (remembered, for the extra period there may be) */
+  lvl.left = [];
+  for (const b of balls) if (!b.dead && !b.clone && b.tile) lvl.left.push({ id: b.tile, v: b.v });
   /* against a boss the balls still up land one last blow of half their number instead of paying it */
   if (bossLv()) lvBossBuzzer(); else cashOut(0.5);
   if (S.screen === 'clear') { banner('BUZZER BEATER', bossLv() ? 'Hạ trùm đúng lúc còi vang' : 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); if (bossLv()) award('bossBuzz'); return; }
@@ -1371,10 +1411,29 @@ function failLevel() {
 }
 function doRevive() {
   if (S.screen !== 'revive' || run.revives <= 0) return;
-  run.revives--; run.usedRevive = true; lvl.revived = true;
-  run.timeLeft = 30; run.clockOn = false; run.lastSec = -1;
+  run.revives--; run.usedRevive = true; lvl.revived = true; run.revN = (run.revN || 0) + 1;
+  run.timeLeft = ECON.reviveT; run.clockOn = false; run.lastSec = -1;
   S.screen = 'play'; uiHide();
-  banner('HIỆP PHỤ', 'Thêm 30 giây cho màn này', 1.8); Sfx.save();
+  /* The balls that were up when the buzzer went come back at once, each with a share of the number it had reached.
+     A level's money is made late, by balls that have been growing for a while: an extra period that started every ball
+     from its tray number again was thirty seconds of the weakest part of a level. Measured with bots: they come to the
+     buzzer about 35% short of the target, and such a period made 16% of a target and saved one level in three. With
+     the balls back at half their number it makes 22%, with 45 seconds instead of 30 it makes 21%, with both 27%, and
+     it saves more than half */
+  let back = 0;
+  if (ECON.reviveKeep > 0) {
+    for (const q of lvl.left || []) {
+      const t = tileById(q.id);
+      if (!t || t.st !== 'ready' || inPlay() >= run.m.maxBalls) continue;
+      t.st = 'play';
+      const b = spawnBall(t);
+      b.v = Math.max(b.v, Math.floor(q.v * ECON.reviveKeep));
+      back++;
+    }
+    if (back) run.clockOn = true;
+  }
+  lvl.left = null;
+  banner('HIỆP PHỤ', back ? 'Thêm ' + ECON.reviveT + ' giây · bóng trở lại với ' + Math.round(ECON.reviveKeep * 100) + '% số lúc còi vang' : 'Thêm ' + ECON.reviveT + ' giây cho màn này', back ? 2.4 : 1.8); Sfx.save();
 }
 function gameOver() {
   S.screen = 'over'; S.coach = null;
@@ -2708,7 +2767,7 @@ const UPS = [
   { id: 'hoopMul', rar: 0, name: 'Rổ vàng', desc: 'Tiền mỗi lần vào rổ tăng thêm 40%.', ic: ['hoop', '$'], apply: () => { run.m.hoopMul += 0.4; } },
   { id: 'hoop2', rar: 2, max: 1, name: 'Rổ thứ hai', desc: 'Thêm một rổ ở tường đối diện.', ic: ['hoop', '×2'], apply: () => { run.m.hoop2 = true; } },
   { id: 'tier', rar: 1, name: 'Số to', desc: 'Nhân đôi mọi số đang có trong khay.', ic: ['ballx', '×2'], apply: () => { for (const t of run.tiles) if (t) { t.v *= 2; t.pop = 1; } } },
-  { id: 'buyUp', rar: 1, max: 3, name: 'Hàng xịn', desc: 'Số mua mới to gấp đôi, giá không đổi.', ic: ['ballx', 'MUA'], apply: () => { run.m.tier++; } },
+  { id: 'buyUp', rar: 1, max: 2, name: 'Hàng xịn', desc: 'Số mua mới to gấp đôi, giá không đổi.', ic: ['ballx', 'MUA'], apply: () => { run.m.tier++; } },
   { id: 'slot', rar: 0, max: 2, name: 'Thêm ô chứa', desc: 'Khay có thêm 1 ô để chứa bóng.', ic: ['tok', '#9db0ff', '+1 Ô'], apply: () => { run.slots++; } },
   { id: 'cheap', rar: 0, max: 3, name: 'Giảm giá', desc: 'Giá mua số giảm 30%.', ic: ['tok', PUNCH, '−30%'], apply: () => { run.m.cost *= 0.7; } },
   { id: 'free', rar: 1, max: 2, name: 'Quà đầu màn', desc: () => 'Mỗi màn được tặng ' + (cnt('free') ? cnt('free') + 1 + ' số mới thay vì ' + cnt('free') : '1 số mới') + (joy() ? '. Khay đầy thì nó dồn vào số bằng nó hoặc số nhỏ nhất.' : '. Khay đầy thì nó gộp vào số bằng nó; không có số nào bằng thì đổi ra tiền.'), ic: ['ballx', '$0'], apply: () => { run.m.free++; } },
@@ -2719,7 +2778,7 @@ const UPS = [
   { id: 'net', rar: 1, max: 2, name: 'Lưới hồi nhanh', desc: () => 'Lưới cứu bóng dưới tay gạt hồi trong ' + [13, 8][Math.min(1, cnt('net'))] + ' giây thay vì ' + [20, 13][Math.min(1, cnt('net'))] + '.', ic: ['net'], ok: () => !joy(), apply: () => { run.m.net++; } },
   { id: 'insure', rar: 0, max: 2, name: 'Bảo hiểm', desc: () => 'Bóng rơi xuống hố vẫn trả ' + Math.round((run.m.insure + 0.35) * 100) + '% số trên bóng' + (run.m.insure > 0 ? ', thay vì ' + Math.round(run.m.insure * 100) + '%.' : '.'), ic: ['tok', MINT, '35%'], ok: () => !joy(), apply: () => { run.m.insure += 0.35; } },
   { id: 'feverUp', rar: 1, max: 2, name: 'Fever cuồng nhiệt', desc: 'Fever nhân thêm 1 bậc và dài thêm 2 giây.', ic: ['tok', PUNCH, 'FEVER'], apply: () => { run.m.feverMul++; run.m.feverDur += 2; } },
-  { id: 'revive', rar: 1, max: 9, name: 'Hiệp phụ', desc: 'Thêm 1 lần được cộng 30 giây khi hết giờ mà chưa đạt chỉ tiêu.', ic: ['heart'], ok: () => !joy(), apply: () => { run.revives++; } },
+  { id: 'revive', rar: 1, max: 9, name: 'Hiệp phụ', desc: () => 'Thêm 1 lần hiệp phụ: ' + ECON.reviveT + ' giây nữa khi hết giờ mà chưa đủ chỉ tiêu, bóng trên sân trở lại với nửa số của nó.', ic: ['heart'], ok: () => !joy(), apply: () => { run.revives++; } },
   { id: 'comboAdd', rar: 1, max: 3, name: 'Combo bốc lửa', desc: () => (joy() ? 'Combo cao làm mọi cú chạm cộng nhiều hơn, mỗi thẻ thêm khoảng 15 đến 25%.' : 'Mỗi nấc combo làm bumper cộng mạnh thêm 4%.'), ic: ['tok', SUN, 'COMBO'], apply: () => { run.m.comboAdd += 0.04; } },
   { id: 'lowG', rar: 1, max: 1, name: 'Trọng lực mặt trăng', desc: 'Bóng rơi chậm hơn 20%, dễ canh gạt hơn.', ic: ['moon'], ok: () => !joy(), apply: () => { run.m.lowG = true; } },
   { id: 'bonus', rar: 0, max: 2, name: 'Thưởng giờ', desc: () => 'Qua màn, tiền thưởng cho số giây còn dư tăng gấp đôi' + (run.m.bonus > 1 ? ' lần nữa: gấp ' + run.m.bonus * 2 + ' thay vì gấp ' + run.m.bonus + '.' : '.'), ic: ['tok', '#9db0ff', 'GIỜ ×2'], ok: () => !joy(), apply: () => { run.m.bonus *= 2; } },
@@ -2860,7 +2919,7 @@ const ACH = [
 
   { id: 'balls3', g: 3, pts: 2, name: 'Đội hình đặc biệt', desc: 'Có 3 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'toybox', g: 3, pts: 2, name: 'Bàn đầy đồ chơi', desc: 'Có chong chóng, heo đất, đại bác và cổng nhân bản trong một lượt.' },
-  { id: 'tile32', g: 3, pts: 2, name: 'Số khủng', desc: 'Gộp ra một số lớn gấp 32 lần số mua.' },
+  { id: 'tile32', g: 3, pts: 2, name: 'Số khủng', desc: 'Gộp ra một số lớn gấp 32 lần số nhỏ nhất mua được ở màn đó.' },
   { id: 'pigs10', g: 3, pts: 1, name: 'Đập heo', desc: 'Đập vỡ 10 heo đất.', stat: 'pigs', goal: 10 },
   { id: 'cannon10', g: 3, pts: 1, name: 'Pháo thủ', desc: 'Ghi 10 cú đại bác vào rổ.', stat: 'cannons', goal: 10 },
   { id: 'song5', g: 3, pts: 1, name: 'Nhạc công', desc: 'Mở 5 bài hát.' },
@@ -2871,7 +2930,7 @@ const ACH = [
   { id: 'quads', g: 3, pts: 1, name: 'Tứ quý', desc: 'Có 4 số giống hệt nhau trong khay.' },
   { id: 'n2048', g: 3, pts: 1, name: '2048', desc: 'Gộp ra đúng số 2048.' },
   { id: 'fullhouse', g: 3, pts: 1, name: 'Kín khay', desc: 'Có 8 quả bóng trong khay.' },
-  { id: 'tile1k', g: 3, pts: 3, name: 'Số khổng lồ', desc: 'Gộp ra một số lớn gấp 1.024 lần số mua.' },
+  { id: 'tile1k', g: 3, pts: 3, name: 'Số khổng lồ', desc: 'Gộp ra một số lớn gấp 1.024 lần số nhỏ nhất mua được ở màn đó.' },
   { id: 'balls5', g: 3, pts: 3, name: 'Đội hình trong mơ', desc: 'Có 5 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'allballs', g: 3, pts: 4, name: 'Đủ bộ bảy', desc: 'Có cả 7 loại bóng đặc biệt trong khay cùng lúc.' },
   { id: 'ballMax', g: 3, pts: 2, name: 'Chuyên một môn', desc: 'Lấy đủ 2 thẻ riêng của một loại bóng đặc biệt.' },
@@ -4898,13 +4957,19 @@ function updateFx(dt) {
    - none of it counts for the endless mode's records or achievements: the story has its own.
    A story run is a run of mode 'normal' that carries run.story; story() is what the rest of the game asks. */
 /* creep, cap: a table's target grows by the endless mode's rule, but with this much smaller creep, and the creep stops
-   growing after `cap` tables (from there every table is about 1.36 times harder than the last, against 1.7 at level 22
-   of the endless mode, where its bots die). ease: what one lost run does to its chapter's targets.
-   Measured with bots that pick cards at random: about 2 runs lost in a whole story (3.5 for clumsier hands), none in
-   chapters 1 to 3, never more than 3 in one chapter. */
-const STORY = { chapters: 5, per: 10, creep: 0.01, cap: 26, ease: 0.6 };
-/* what a table's target is multiplied by: every run lost in a chapter makes that chapter's tables this much easier */
-function storyEase(L) { const q = run.story; return q.soft > 0 && q.softCh === chapterOf(L) ? Math.pow(STORY.ease, q.soft) : 1; }
+   growing after `cap` tables (from there every table is about 1.49 times harder than the last, against 1.7 at level 22
+   of the endless mode, where its bots die). ease, slope: what one lost run does to its chapter's targets: all of them
+   times `ease`, and each table after the chapter's first times `slope` once more than the one before it, because it is
+   the chapter's last tables that are far out of reach of a tray that could not get through its first ones (ten tables
+   are 36 times apart). Three lost runs make a chapter's first table eight times easier and its last about sixty times.
+   Measured with bots that pick cards at random: see the README. */
+const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93 };
+/* what a table's target is multiplied by, for the runs that have been lost in its chapter */
+function storyEase(L) {
+  const q = run.story;
+  if (!(q.soft > 0) || q.softCh !== chapterOf(L)) return 1;
+  return Math.pow(STORY.ease, q.soft) * Math.pow(STORY.slope, q.soft * ((L - 1) % STORY.per));
+}
 function story() { return !!run && !!run.story; }
 /* the name records are kept under: the story's are not the endless mode's */
 function recMode() { return story() ? 'story' : run.mode; }
@@ -7732,7 +7797,7 @@ function renderUp() {
   rb.hidden = again;
   if (again) {
     $('upT1').textContent = 'TIẾP SỨC';
-    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên), và chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '%.';
+    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.';
   }
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
@@ -7786,7 +7851,8 @@ function renderEnd(kind) {
     $('eT2').textContent = (lvl.boss ? 'Màn ' + run.level + ': ' + lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu' : 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned))) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
     $('eMain').textContent = 'HIỆP PHỤ';
     $('eAlt').textContent = 'Kết thúc lượt chơi';
-    row('Hiệp phụ', 'thêm 30 giây');
+    row('Hiệp phụ', 'thêm ' + ECON.reviveT + ' giây');
+    if (ECON.reviveKeep > 0 && lvl.left && lvl.left.length) row('Bóng lúc còi vang', 'trở lại với ' + Math.round(ECON.reviveKeep * 100) + '% số của nó');
     row(lvl.boss ? 'Máu trùm đã mất' : 'Tiền đã kiếm ở màn này', 'được giữ nguyên');
   } else if (story()) {
     const q = storyState(), k = run.storyWon ? STORY.chapters : storyBack(), got = run.newAch || [];
@@ -7808,7 +7874,7 @@ function renderEnd(kind) {
       $('eAlt').textContent = 'Về menu';
       row('Bắt đầu lại', 'màn ' + ((k - 1) * STORY.per + 1) + ' (đầu chương ' + k + ')');
       row('Tiếp sức', '+1 thẻ từ Hiếm trở lên');
-      row('Chỉ tiêu', 'giảm ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
+      row('Chỉ tiêu', 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
       row('Hiệp phụ', 'ít nhất 1 lần');
       row('Đã thua', (q.tries[k - 1] || 1) + ' lần ở chương này');
     }
@@ -7834,7 +7900,7 @@ function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
-  $('hEase').textContent = Math.round((1 - STORY.ease) * 100);
+  $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -8161,7 +8227,7 @@ function resumeRun(data) {
 function simShop() {
   for (let guard = 0; guard < 30; guard++) {
     const mode = buyMode();
-    if ((mode === 1 || mode === 2) && run.money >= buyCost()) { doBuy(); continue; }
+    if ((mode === 1 || mode === 2 || mode === 5) && run.money >= buyCost()) { doBuy(); continue; }
     if (freeSlot() < 0 && run.money >= buyCost()) { const pr = hasPair(); if (pr) { doMerge(pr[0], pr[1]); continue; } }
     break;
   }
@@ -8179,7 +8245,9 @@ function simRun(opt) {
   const jm = opt.mode === 'joy';
   S.bot = jm ? null : opt.skill || { react: 0.85, delay: 0.05 };
   if (opt.econ) Object.assign(ECON, opt.econ);
-  const lost = [];
+  /* each extra period: the level, and how much of its target had been made when it began and when it ended */
+  const lost = [], revs = [];
+  let revAt = null;
   if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
   const levels = [], maxL = opt.maxLevel || (opt.story ? 99 : 40), trace = {};
   let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
@@ -8213,6 +8281,7 @@ function simRun(opt) {
         gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
+      if (revAt) { revAt.push(1); revAt = null; }
       if (run.level >= maxL) break;
       let pickI = Math.floor(Math.random() * S.offer.length);
       /* a fixed list of cards, whatever was offered: for comparing two set-ups on the same build */
@@ -8222,11 +8291,12 @@ function simRun(opt) {
         S.offer.forEach((u, i) => { const r = opt.prio.indexOf(u.id); if (r >= 0 && r < bestR) { bestR = r; pickI = i; } });
       }
       chooseUpgrade(pickI);
-    } else if (S.screen === 'revive') doRevive();
+    } else if (S.screen === 'revive') { if (revAt) revAt.push(run.earned / run.target); revAt = [run.level, run.earned / run.target]; revs.push(revAt); doRevive(); }
     else if (S.screen === 'over' && opt.story && !run.storyWon && lost.length < (opt.maxTries || 80)) { lost.push(run.level); storyRetry(); lvLaunch = run.launches; lvDrain = run.drains; }
     else break;
   }
-  const res = { lost, won: !!run.storyWon, level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
+  if (revAt) revAt.push(run.earned / run.target);
+  const res = { lost, revs, won: !!run.storyWon, level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
   S.sim = false; S.fxOn = keep.fx; S.bot = null;
   return res;
 }
@@ -8329,7 +8399,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

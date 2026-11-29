@@ -141,7 +141,7 @@
       <h3>Qua màn</h3>
       <p>Từ màn 2, mỗi màn có 60 giây để kiếm đủ chỉ tiêu. Đồng hồ chạy từ lúc bạn thả quả đầu tiên.</p>
       <p>Qua màn thì chọn 1 trong 3 nâng cấp. Giây còn dư đổi thành tiền thưởng.</p>
-      <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ 30 giây.</p>
+      <p>Hết giờ mà chưa đủ là thua. Khi còi vang, bóng còn trên sân trả một nửa số của nó. Bạn có 1 lần hiệp phụ <span id="hRevT">45</span> giây: những quả bóng đang trên sân lúc còi vang trở lại ngay, mỗi quả mang một nửa số nó đã đạt, nên hiệp phụ không phải gây dựng lại từ đầu.</p>
       <p>Ô nhỏ bên phải thanh đó là <b>quả bóng to nhất của lượt này</b>. Nền vàng của ô đầy dần khi nó tiến gần quả bóng to nhất bạn từng có ở chế độ đang chơi, và cả ô chuyển vàng khi vượt kỷ lục cũ. Mỗi chế độ có kỷ lục bóng riêng, xem ở Hồ sơ.</p>
       <h3>Bàn thưởng và màn trùm</h3>
       <p>Qua màn 5, 10, 15… thì trước màn kế tiếp có một <b>bàn thưởng</b> 25 giây không thể thua: bóng không rơi, mọi số trong khay tự vào sân, tay gạt tự đánh (bạn vẫn gạt thêm và chạm vào sân để đẩy bóng được). Ở đó mỗi cú chạm cộng một phần của chính quả bóng nên số lớn lên rất nhanh.</p>
@@ -149,7 +149,7 @@
       <p>Màn 10, 20, 30… là <b>màn trùm</b>: không có rổ, một ông trùm đứng giữa sân và thanh trên cùng là máu của hắn. Máu đó tính theo sức khay của bạn lúc vào màn, nên trùm màn 30 cũng vừa sức như trùm màn 10. Ở màn này tay gạt tự đánh và tự nhắm vào trùm; bạn thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Bóng chạm trùm thì nện liền 3 phát, mỗi phát trừ máu bằng số trên bóng; đánh dồn dập thành liên hoàn. Hắn giơ tay thủ thì đánh cho hết vạch khiên. Hạ trùm được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.</p>
       <h3>Cốt truyện và Vô tận</h3>
       <p><b>Cốt truyện</b> là 50 màn chia làm 5 chương. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
-      <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm <span id="hEase">40</span>%, và có ít nhất 1 hiệp phụ.</p>
+      <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm từ <span id="hEase">40</span>% trở lên (càng về cuối chương giảm càng nhiều), và có ít nhất 1 hiệp phụ.</p>
       <p><b>Vô tận</b> là chế độ đua kỷ lục: chỉ tiêu tăng mãi cho tới khi bạn thua. Cứ 10 màn sân lại đổi sang kiểu của chương kế tiếp trong truyện (Sảng khoái cũng vậy). Thành tích nhóm «Chế độ Vô tận» và bảng kỷ lục chỉ tính ở đây; Cốt truyện có nhóm thành tích riêng.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>
@@ -178,6 +178,7 @@
       <h3>Khay bóng</h3>
       <p>Mỗi số là một quả bóng, thả được 3 quả cùng lúc. Ô của quả đang trên sân hiện số hiện tại của nó.</p>
       <p>Nên gộp khi khay đầy, hoặc khi có nhiều số hơn số bóng thả được cùng lúc: ít bóng hơn nhưng quả nào cũng lớn.</p>
+      <p>Số mua mới <b>lớn theo khay</b>: không bao giờ nhỏ hơn 1/16 số to nhất bạn đang có (có thẻ Hàng xịn thì 1/8, rồi 1/4). Nhờ vậy về sau mua và gộp tiếp vẫn nâng được các quả bóng phụ, rồi cả quả bóng chính. Khay đầy mà số mới to hơn số nhỏ nhất đang chờ thì nó thế chỗ số đó, và số bị thế được bán đi. (Sảng khoái có cách mua riêng của nó.)</p>
       <p>Lên màn, mọi số trong khay và mọi bumper nhân đôi.</p>
       <h3>Bài hát</h3>
       <p>Mỗi cú nảy ghi điểm (bumper, chốt, thanh nảy, bàn đạp, bóng chạm bóng) phát nốt tiếp theo của bài đang chọn, nên bạn nảy càng đều thì bài càng ra bài. Chọn bài ở Hồ sơ, mục Bài hát.</p>

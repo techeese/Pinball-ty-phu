@@ -342,7 +342,7 @@ function renderUp() {
   rb.hidden = again;
   if (again) {
     $('upT1').textContent = 'TIẾP SỨC';
-    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên), và chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '%.';
+    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên). Chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '% ở màn này, tới ' + Math.round((1 - storyEase(run.level + STORY.per - 1)) * 100) + '% ở màn cuối chương.';
   }
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
@@ -396,7 +396,8 @@ function renderEnd(kind) {
     $('eT2').textContent = (lvl.boss ? 'Màn ' + run.level + ': ' + lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu' : 'Màn ' + run.level + ' còn thiếu $' + fmt(Math.max(0, run.target - run.earned))) + '. Bạn còn ' + run.revives + ' lần hiệp phụ.';
     $('eMain').textContent = 'HIỆP PHỤ';
     $('eAlt').textContent = 'Kết thúc lượt chơi';
-    row('Hiệp phụ', 'thêm 30 giây');
+    row('Hiệp phụ', 'thêm ' + ECON.reviveT + ' giây');
+    if (ECON.reviveKeep > 0 && lvl.left && lvl.left.length) row('Bóng lúc còi vang', 'trở lại với ' + Math.round(ECON.reviveKeep * 100) + '% số của nó');
     row(lvl.boss ? 'Máu trùm đã mất' : 'Tiền đã kiếm ở màn này', 'được giữ nguyên');
   } else if (story()) {
     const q = storyState(), k = run.storyWon ? STORY.chapters : storyBack(), got = run.newAch || [];
@@ -418,7 +419,7 @@ function renderEnd(kind) {
       $('eAlt').textContent = 'Về menu';
       row('Bắt đầu lại', 'màn ' + ((k - 1) * STORY.per + 1) + ' (đầu chương ' + k + ')');
       row('Tiếp sức', '+1 thẻ từ Hiếm trở lên');
-      row('Chỉ tiêu', 'giảm ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
+      row('Chỉ tiêu', 'giảm từ ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
       row('Hiệp phụ', 'ít nhất 1 lần');
       row('Đã thua', (q.tries[k - 1] || 1) + ' lần ở chương này');
     }
@@ -444,7 +445,7 @@ function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
-  $('hEase').textContent = Math.round((1 - STORY.ease) * 100);
+  $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -771,7 +772,7 @@ function resumeRun(data) {
 function simShop() {
   for (let guard = 0; guard < 30; guard++) {
     const mode = buyMode();
-    if ((mode === 1 || mode === 2) && run.money >= buyCost()) { doBuy(); continue; }
+    if ((mode === 1 || mode === 2 || mode === 5) && run.money >= buyCost()) { doBuy(); continue; }
     if (freeSlot() < 0 && run.money >= buyCost()) { const pr = hasPair(); if (pr) { doMerge(pr[0], pr[1]); continue; } }
     break;
   }
@@ -789,7 +790,9 @@ function simRun(opt) {
   const jm = opt.mode === 'joy';
   S.bot = jm ? null : opt.skill || { react: 0.85, delay: 0.05 };
   if (opt.econ) Object.assign(ECON, opt.econ);
-  const lost = [];
+  /* each extra period: the level, and how much of its target had been made when it began and when it ended */
+  const lost = [], revs = [];
+  let revAt = null;
   if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
   const levels = [], maxL = opt.maxLevel || (opt.story ? 99 : 40), trace = {};
   let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
@@ -823,6 +826,7 @@ function simRun(opt) {
         gf: S.gift ? (S.gift.slot ? 's' : '') + (S.gift.fuse ? 'f' : '') + (S.gift.cash ? 'c' : '') : '', mx: lvl.maxV, mb: run.maxBall, gr: run.maxGrow, fold: run.maxFold, lob: run.maxLob, tr: lvl.maxTier, lf: lvl.fevers || 0, nod: run.drains === lvl.drain0 ? 1 : 0,
         tb: Math.max.apply(null, run.tiles.filter(Boolean).map((t) => t.v)), nb: run.tiles.filter(Boolean).length, buys: run.buys, cl: run.clashN || 0 });
       lvLaunch = run.launches; lvDrain = run.drains;
+      if (revAt) { revAt.push(1); revAt = null; }
       if (run.level >= maxL) break;
       let pickI = Math.floor(Math.random() * S.offer.length);
       /* a fixed list of cards, whatever was offered: for comparing two set-ups on the same build */
@@ -832,11 +836,12 @@ function simRun(opt) {
         S.offer.forEach((u, i) => { const r = opt.prio.indexOf(u.id); if (r >= 0 && r < bestR) { bestR = r; pickI = i; } });
       }
       chooseUpgrade(pickI);
-    } else if (S.screen === 'revive') doRevive();
+    } else if (S.screen === 'revive') { if (revAt) revAt.push(run.earned / run.target); revAt = [run.level, run.earned / run.target]; revs.push(revAt); doRevive(); }
     else if (S.screen === 'over' && opt.story && !run.storyWon && lost.length < (opt.maxTries || 80)) { lost.push(run.level); storyRetry(); lvLaunch = run.launches; lvDrain = run.drains; }
     else break;
   }
-  const res = { lost, won: !!run.storyWon, level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
+  if (revAt) revAt.push(run.earned / run.target);
+  const res = { lost, revs, won: !!run.storyWon, level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
   S.sim = false; S.fxOn = keep.fx; S.bot = null;
   return res;
 }
@@ -939,7 +944,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

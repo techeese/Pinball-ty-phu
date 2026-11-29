@@ -7,6 +7,10 @@ const NET_Y = 628, MUL_CD = 3, COOL_T = 2.5;
 /* Everything doubles each level (INFL) so the numbers keep climbing. On top of that a level is D times harder
    than the last: a bump right after the gentle opening levels, then a slow creep, so a run always meets its wall. */
 const ECON = { T1: 12, INFL: 2, D: 1.1, creep: 0.03, bump: 0.45, bumpK: 0.78, costK: 0.2, costR: 1.4, timeBonus: 0.3, time: 60,
+  /* a bought number is never less than the biggest number in the tray divided by buyDiv (the timed modes; 0: never more
+     than the level's own number). An extra period lasts reviveT seconds, and the balls that were up at the buzzer come
+     back into it with reviveKeep of the number they had reached */
+  buyDiv: 16, buyDivMin: 4, reviveT: 45, reviveKeep: 0.5,
   /* the no-lose "joy" mode has its own, much taller targets: balls never fall there, so a level is one long climb */
   jT1: 5000, jD: 2.2, jCreep: 0,
   /* there every touch also grows a ball by a share of itself (jPct per unit of the usual "+"), and two balls knocking
@@ -253,7 +257,23 @@ function hasPair() {
   for (let i = 0; i < run.slots; i++) for (let j = i + 1; j < run.slots; j++) if (canMerge(run.tiles[i], run.tiles[j])) return [i, j];
   return null;
 }
-function buyVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
+/* the level's own number: what a bought number is worth at the least, and the measure of how far a number has been merged */
+function baseVal() { return unit(run.level) * Math.pow(2, run.m.tier); }
+function topTile() { let m = 0; for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v > m) m = t.v; } return m; }
+/* What a purchase is worth. It used to be the level's own number and nothing else, while the biggest number in the tray
+   was 64 or 256 of those after a dozen levels: nothing bought could ever reach it again, the tray filled up with numbers
+   that were each half the next (so nothing could be bought at all) and one ball did all the work. Now, in the timed
+   modes, a purchase keeps pace with the tray: at least the biggest number over buyDiv, so that buyDiv purchases, merged
+   up, make one more of the biggest. The card that doubles what is bought halves that divisor too (down to buyDivMin), so
+   it goes on counting when the tray has outgrown the level's own number.
+   (The joy mode has its own prices and its own way with a full tray.) */
+function buyDiv() { return Math.max(ECON.buyDivMin, ECON.buyDiv / Math.pow(2, run.m.tier)); }
+function buyVal() {
+  const b = baseVal();
+  if (!ECON.buyDiv || run.mode !== 'normal' || S.demo) return b;
+  const u = unit(run.level), k = Math.floor(Math.log2(topTile() / buyDiv() / u) + 1e-9);
+  return Math.max(b, u * Math.pow(2, Math.max(0, k)));
+}
 function buyBase() { return Math.max(1, Math.ceil((joy() ? ECON.jC0 * unit(run.level) : lvCash() * ECON.costK) * run.m.cost)); }
 function joyRatio() { return Math.pow(Math.max(8, (lvCash() * ECON.jTop) / (ECON.jC0 * unit(run.level))), 1 / ECON.jRungs); }
 /* what the first n numbers of joy level L cost: the measure of a money prize there */
@@ -265,12 +285,21 @@ function joyLadderCash(L, n) {
 }
 function buyCost() { return Math.max(1, Math.ceil(buyBase() * Math.pow(joy() ? joyRatio() : ECON.costR, run.buys))); }
 /* 0 cannot · 1 into a free slot · 2 tray full, the new number fuses straight into an equal one
-   · 3 (joy only) tray full, two equal numbers already there are merged to make room */
+   · 3 (joy only) tray full, two equal numbers already there are merged to make room · 4 (joy only) poured into the smallest
+   · 5 (timed modes) tray full, the new number takes the place of a smaller one, which is sold */
 function buyMode() {
   if (freeSlot() >= 0) return 1;
   const v = buyVal(), jm = joy();
   for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.v === v && (t.st === 'ready' || jm)) return 2; }
-  return !jm ? 0 : pairAny() ? 3 : 4;
+  if (!jm) return swapSlot(v) >= 0 ? 5 : 0;
+  return pairAny() ? 3 : 4;
+}
+/* the smallest plain number waiting in the tray, if a new number would be bigger than it (a special ball is never
+   given up this way: a card put it there) */
+function swapSlot(v) {
+  let bi = -1;
+  for (let i = 0; i < run.slots; i++) { const t = run.tiles[i]; if (t && t.st === 'ready' && t.type === 'norm' && t.v < v && (bi < 0 || t.v < run.tiles[bi].v)) bi = i; }
+  return bi;
 }
 /* the two smallest equal numbers in the tray, whatever they are doing. Two special balls are never a pair here:
    folding them would cost the player one of the balls a card gave them, and nobody asked */
@@ -343,7 +372,14 @@ function doBuy() {
     if (keep.v === 2048) award('n2048');
     if (keep.v / v > run.maxFold) run.maxFold = keep.v / v;
     if (live() && !S.prof.tut.fold) { learnt('fold'); say('Khay đầy: hai số giống nhau tự gộp lại, bóng mới vào sân', 3.2, true); }
+  } else if (mode === 5) {
+    const i = swapSlot(v), old = run.tiles[i];
+    run.money += sellValue(old); run.tiles[i] = null; trayBurst(i);
+    addTile(v);
+    if (live() && !(S.prof.tut.swap >= 1)) { learnt('swap'); say('Khay đầy: số mới thế chỗ số nhỏ nhất, số đó được bán đi', 3.6, balls.length > 0); }
   } else pourInto(smallestTile(), v);
+  /* the first purchase that is bigger than the level's own number says why */
+  if (live() && mode !== 5 && !jm && v > baseVal() && !(S.prof.tut.buyBig >= 1)) { learnt('buyBig'); say('Số mua mới lớn theo khay: ít nhất bằng 1/' + buyDiv() + ' số to nhất bạn đang có', 5, balls.length > 0); }
   Sfx.buy();
   return true;
 }
@@ -354,10 +390,10 @@ function doMerge(i, j) {
   b.v *= 2; if (b.type === 'norm') b.type = a.type;
   b.pop = 1; run.tiles[i] = null; run.tut.merged = true;
   bump('merges');
-  if (b.v >= buyVal() * 32) award('tile32');
-  if (b.v >= buyVal() * 1024) award('tile1k');
+  if (b.v >= baseVal() * 32) award('tile32');
+  if (b.v >= baseVal() * 1024) award('tile1k');
   if (b.v === 2048) award('n2048');
-  if (b.v / buyVal() > run.maxFold) run.maxFold = b.v / buyVal();
+  if (b.v / baseVal() > run.maxFold) run.maxFold = b.v / baseVal();
   if (live() && !(S.prof.tut.merge > 0)) say('Gộp xong: quả ' + fmtS(b.v) + ' xuất phát lớn hơn, vào rổ được nhiều tiền hơn', 3.6, balls.length > 0);
   learnt('merge');
   trayBurst(j);
@@ -593,7 +629,7 @@ function levelClear() {
     if (run.cleanRow >= 3) award('nodrain3');
     if (run.level >= 10 && run.launches - lvl.launch0 === 1) award('oneball');
   }
-  if (lvl.revived) award('comeback');
+  if (lvl.revived) { award('comeback'); run.revWon = (run.revWon || 0) + 1; }
   if (timed() && run.level >= 12 && run.timeLeft >= run.timeMax / 2) award('fast');
   /* (a boss level is cleared by lvBossDown, which has made its own noise) */
   if (bossLv()) return;
@@ -639,6 +675,9 @@ function updateClear(rdt) {
 function timeUp() {
   run.timeLeft = 0; run.clockOn = false;
   Sfx.buzzer(); shake(6); flash(PUNCH, 0.35);
+  /* (remembered, for the extra period there may be) */
+  lvl.left = [];
+  for (const b of balls) if (!b.dead && !b.clone && b.tile) lvl.left.push({ id: b.tile, v: b.v });
   /* against a boss the balls still up land one last blow of half their number instead of paying it */
   if (bossLv()) lvBossBuzzer(); else cashOut(0.5);
   if (S.screen === 'clear') { banner('BUZZER BEATER', bossLv() ? 'Hạ trùm đúng lúc còi vang' : 'Qua màn đúng lúc còi vang', 2.6); award('buzzer'); if (bossLv()) award('bossBuzz'); return; }
@@ -679,10 +718,29 @@ function failLevel() {
 }
 function doRevive() {
   if (S.screen !== 'revive' || run.revives <= 0) return;
-  run.revives--; run.usedRevive = true; lvl.revived = true;
-  run.timeLeft = 30; run.clockOn = false; run.lastSec = -1;
+  run.revives--; run.usedRevive = true; lvl.revived = true; run.revN = (run.revN || 0) + 1;
+  run.timeLeft = ECON.reviveT; run.clockOn = false; run.lastSec = -1;
   S.screen = 'play'; uiHide();
-  banner('HIỆP PHỤ', 'Thêm 30 giây cho màn này', 1.8); Sfx.save();
+  /* The balls that were up when the buzzer went come back at once, each with a share of the number it had reached.
+     A level's money is made late, by balls that have been growing for a while: an extra period that started every ball
+     from its tray number again was thirty seconds of the weakest part of a level. Measured with bots: they come to the
+     buzzer about 35% short of the target, and such a period made 16% of a target and saved one level in three. With
+     the balls back at half their number it makes 22%, with 45 seconds instead of 30 it makes 21%, with both 27%, and
+     it saves more than half */
+  let back = 0;
+  if (ECON.reviveKeep > 0) {
+    for (const q of lvl.left || []) {
+      const t = tileById(q.id);
+      if (!t || t.st !== 'ready' || inPlay() >= run.m.maxBalls) continue;
+      t.st = 'play';
+      const b = spawnBall(t);
+      b.v = Math.max(b.v, Math.floor(q.v * ECON.reviveKeep));
+      back++;
+    }
+    if (back) run.clockOn = true;
+  }
+  lvl.left = null;
+  banner('HIỆP PHỤ', back ? 'Thêm ' + ECON.reviveT + ' giây · bóng trở lại với ' + Math.round(ECON.reviveKeep * 100) + '% số lúc còi vang' : 'Thêm ' + ECON.reviveT + ' giây cho màn này', back ? 2.4 : 1.8); Sfx.save();
 }
 function gameOver() {
   S.screen = 'over'; S.coach = null;

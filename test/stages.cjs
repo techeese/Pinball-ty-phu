@@ -180,7 +180,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     return a;
   });
   check('at the buzzer a ball still up lands one last blow of half its number instead of paying it', r.dmg >= r.half && r.dmg < r.half * 3 && r.balls === 0 && r.ready, r);
-  check('time up with him still standing: the extra period keeps the damage done', r.screen === 'revive' && /máu/.test(r.text) && r.after[0] === 'play' && r.after[1] === 30 && r.after[2] && r.after[3], r);
+  check('time up with him still standing: the extra period keeps the damage done', r.screen === 'revive' && /máu/.test(r.text) && r.after[0] === 'play' && r.after[1] === 45 && r.after[2] && r.after[3], r);
 
   await ev(() => { const P = __pb; T.begin(10, [8, 4, 4, 2, 1]); T.step(1.2); P.S.paused = false; });
   await page.waitForTimeout(200);
