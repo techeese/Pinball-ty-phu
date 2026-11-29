@@ -634,6 +634,8 @@ function storyCard(card) {
 function showCard() {
   const cdx = cardQ[0];
   if (!cdx) return;
+  /* a page of the story's comic takes the place of the card */
+  if (cdx.comic) { comicOpen(cdx); return; }
   S.paused = true; releaseAll();
   $('stCap').textContent = cdx.cap || '';
   $('stTitle').textContent = cdx.title || '';
@@ -647,6 +649,6 @@ function cardOk() {
   const cdx = cardQ.shift();
   uiHide(); S.paused = false;
   if (cdx && cdx.then) cdx.then();
-  if (cardQ.length && !$('ovStory').classList.contains('on')) showCard();
+  if (cardQ.length && !$('ovStory').classList.contains('on') && !$('ovComic').classList.contains('on')) showCard();
   if (S.dirty) saveBest();
 }

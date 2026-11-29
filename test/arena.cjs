@@ -22,8 +22,8 @@ function check(name, ok, info) { if (!ok) fails++; log.push((ok ? 'PASS ' : 'FAI
   const freeze = () => st(() => { __pb.balls.length = 0; for (const t of __pb.run.tiles) if (t) { t.st = 'cool'; t.cool = 9999; t.coolMax = 9999; } });
 
   /* ---- the menu and the way in ---- */
-  const m0 = await st(() => [!!document.getElementById('bBoss'), document.getElementById('bossSub').textContent, document.querySelector('#bBoss .new').textContent]);
-  check('the menu offers Đấu Trùm, marked as new', m0[0] && /hạ trùm/.test(m0[1]) && m0[2] === 'MỚI', m0);
+  const m0 = await st(() => [!!document.getElementById('bBoss'), document.getElementById('bossSub').textContent, !!document.querySelector('#bBoss .new'), document.querySelector('#bTale .new').textContent]);
+  check('the menu offers Đấu Trùm (the badge for what is new has gone to the story)', m0[0] && /hạ trùm/.test(m0[1]) && m0[2] === false && m0[3] === 'MỚI', m0);
   await page.click('#bBoss'); await page.waitForTimeout(500);
   const c0 = await st(() => [document.getElementById('ovStory').classList.contains('on'), document.getElementById('stCap').textContent, document.getElementById('stTitle').textContent, document.getElementById('stBody').children.length, __pb.S.paused]);
   check('the first visit opens with the court\'s story card and the game waits behind it', c0[0] && c0[1] === 'SÂN 1' && /xóm Đình/.test(c0[2]) && c0[3] >= 4 && c0[4] === true, c0);

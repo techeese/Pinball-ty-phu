@@ -79,6 +79,7 @@ function bonusFrac(banked) {
 function startBonus() {
   const no = bonusNo(run.level), def = bonusDef(no);
   run.inBonus = 1;
+  if (story()) storyAutoSave();
   balls.length = 0; pend.length = 0;
   for (const f of flips) { f.press = 0; f.auto = 0; }
   for (const t of run.tiles) if (t) { t.st = 'ready'; t.cool = 0; }
@@ -174,6 +175,7 @@ function bonusFinish() {
   /* (2: the chests are open and only the way into the next level is left, which is what a reload must pick up) */
   B.paid = true; run.inBonus = 2;
   const lines = bonusPrizes(got);
+  if (story()) storyAutoSave();
   run.lastBonus = { id: B.id, no: B.no, got, u: +bonusU().toFixed(3), tier: lvl.maxTier };
   if (S.sim) (run.bonusLog = run.bonusLog || []).push(run.lastBonus);
   run.chests = (run.chests || 0) + got;
@@ -272,9 +274,10 @@ function buildBossLevel(L) {
 /* said once, the first time a boss level is reached; what the hoop cards do here is said every time they matter */
 function lvBossIntro() {
   if (!live()) return;
+  if (story()) storyBossIntro();
   if (joy()) {
     if (!(S.prof.tut.bossJoy >= 1)) storyCard({ cap: 'CỨ ' + BOSS_EVERY + ' MÀN MỘT LẦN', title: 'Màn trùm ở Sảng khoái', btn: 'VÀO TRẬN', lines: [
-      'Như màn trùm ở chế độ Chơi, nhưng không có đồng hồ: bóng không rơi, cứ đánh tới khi hắn gục.',
+      'Như màn trùm ở chế độ Vô tận, nhưng không có đồng hồ: bóng không rơi, cứ đánh tới khi hắn gục.',
       'Máu của hắn tính theo chỉ tiêu của màn. Bóng chạm trùm là nện liền ' + flurryN() + ' phát; chạm bất cứ đâu trên sân để ném bồi.',
       'Hạ trùm: 3 thẻ để chọn đều từ Hiếm trở lên, kèm tiền thưởng để đổi thẻ.'] });
     learnt('bossJoy');

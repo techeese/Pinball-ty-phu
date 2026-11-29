@@ -76,6 +76,8 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   const awarded = new Set(); let m; const re = /award\('(\w+)'\)/g;
   while ((m = re.exec(src))) awarded.add(m[1]);
   for (const mode of ['normal', 'joy', 'boss']) for (const q of D.ladders[mode]) awarded.add(q[1]);
+  /* (the story awards a chapter's achievement by its number: award('st' + k)) */
+  if (/award\('st' \+ k\)/.test(src)) for (let k = 1; k <= 5; k++) awarded.add('st' + k);
   check('no achievement is awarded that is not on the list', [...awarded].every((id) => ids.indexOf(id) >= 0), [...awarded].filter((id) => ids.indexOf(id) < 0));
   check('every achievement can be had: by a count, or awarded somewhere in the game', D.ach.every((a) => a.stat || awarded.has(a.id)), D.ach.filter((a) => !a.stat && !awarded.has(a.id)).map((a) => a.id));
   const bumped = new Set(); const re2 = /(?:bump|peak)\('(\w+)'/g;
@@ -139,7 +141,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   check('the record on file changes at a checkpoint, and the run goes on measuring against the old one', r.recBefore === 4000 && r.recAfter >= 40000 && r.pbStill === 4000, r);
   await page.waitForFunction(() => /KỶ LỤC MỚI/.test(document.getElementById('toasts').textContent), null, { timeout: 20000 }).catch(() => {});
   r = await ev(() => document.getElementById('toasts').textContent);
-  check('the player is told about the new record', /KỶ LỤC MỚI/.test(r) && /Bóng/.test(r) && /Chơi/.test(r), r);
+  check('the player is told about the new record', /KỶ LỤC MỚI/.test(r) && /Bóng/.test(r) && /Vô tận/.test(r), r);
 
   r = await ev(() => {
     const P = __pb; T.wipe();
@@ -206,11 +208,11 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     return a;
   });
   check('the profile opens on the ranks around the player\'s own, with the whole ladder a tap away', r.rows === 5 && /hạng 1\/21/.test(r.head) && /Tập sự \(bạn đang ở đây\)/.test(r.cur) && /Xem cả 21 hạng/.test(r.btn) && r.rowsAll === 21 && /Thu gọn/.test(r.btn2) && r.dots === 21, r);
-  check('the achievements are listed under seven headings', JSON.stringify(r.groups) === JSON.stringify(['Các hạng', 'Làm quen', 'Chế độ Chơi', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ', 'Bóng to', 'Đấu Trùm']), r.groups);
-  check('the record table shows the biggest ball of each mode', /Chế độ Chơi\s*Bóng to nhất: 32M/.test(r.hs) && /Sảng khoái\s*Bóng to nhất: 4Qa/.test(r.hs) && /Đấu Trùm\s*Bóng to nhất: 80K/.test(r.hs), r.hs.slice(0, 300));
-  check('so do the statistics, one line a mode', /Bóng to nhất, chế độ Chơi\s*32M/.test(r.st) && /Bóng to nhất, Sảng khoái\s*4Qa/.test(r.st) && /Bóng to nhất, Đấu Trùm\s*80K/.test(r.st) && !/chung các chế độ/.test(r.st), r.st.slice(0, 500));
+  check('the achievements are listed under eight headings', JSON.stringify(r.groups) === JSON.stringify(['Các hạng', 'Làm quen', 'Chế độ Vô tận', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ', 'Bóng to', 'Đấu Trùm', 'Cốt truyện']), r.groups);
+  check('the record table shows the biggest ball of each mode', /Chế độ Vô tận\s*Bóng to nhất: 32M/.test(r.hs) && /Sảng khoái\s*Bóng to nhất: 4Qa/.test(r.hs) && /Đấu Trùm\s*Bóng to nhất: 80K/.test(r.hs), r.hs.slice(0, 300));
+  check('so do the statistics, one line a mode', /Bóng to nhất, Vô tận\s*32M/.test(r.st) && /Bóng to nhất, Sảng khoái\s*4Qa/.test(r.st) && /Bóng to nhất, Đấu Trùm\s*80K/.test(r.st) && !/chung các chế độ/.test(r.st), r.st.slice(0, 500));
   r = await ev(() => { const P = __pb; T.wipe({ maxBall: 5e9 }); P.goMenu(); P.renderProf('st'); return document.getElementById('pfBody').textContent; });
-  check('a best from before the modes were told apart is still shown until one of them passes it', /Bóng to nhất, chế độ Chơi\s*chưa có/.test(r) && /Bóng to nhất trước đây \(chung các chế độ\)\s*5B/.test(r), r.slice(0, 500));
+  check('a best from before the modes were told apart is still shown until one of them passes it', /Bóng to nhất, Vô tận\s*chưa có/.test(r) && /Bóng to nhất trước đây \(chung các chế độ\)\s*5B/.test(r), r.slice(0, 500));
 
   r = await ev(() => {
     const P = __pb; T.wipe({ maxBall_normal: 600 });

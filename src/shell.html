@@ -19,10 +19,13 @@
   <section class="ov on" id="ovMenu">
     <h1 class="logo"><span class="l1">PINBALL</span><span class="l2">TỶ PHÚ</span></h1>
     <p class="tag">Nảy bóng, gộp số, úp rổ lấy tiền</p>
-    <button class="btn" id="bPlay" type="button">CHƠI<small>thử thách tính giờ, tự tay gạt</small></button>
+    <div class="modes">
+    <button class="btn tale" id="bTale" type="button"><i class="new">MỚI</i>CỐT TRUYỆN<small id="taleSub">5 chương · 50 màn</small></button>
+    <button class="btn endless" id="bPlay" type="button">VÔ TẬN<small id="playSub">tính giờ, chơi tới khi thua</small></button>
+    </div>
     <div class="modes">
     <button class="btn joy" id="bJoy" type="button"><span class="lk" id="jLock" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="19" height="19"><path d="M7.2 10.5V7.6a4.8 4.8 0 0 1 9.6 0v2.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10.2" width="15" height="11" rx="2.6" fill="currentColor"/></svg></span>SẢNG KHOÁI<small id="jSub">bóng không rơi, tay gạt tự đánh</small></button>
-    <button class="btn boss" id="bBoss" type="button"><i class="new">MỚI</i>ĐẤU TRÙM<small id="bossSub">xếp đồ, gộp đồ, hạ trùm</small></button>
+    <button class="btn boss" id="bBoss" type="button">ĐẤU TRÙM<small id="bossSub">xếp đồ, gộp đồ, hạ trùm</small></button>
     </div>
     <ol class="how panel" id="mHow">
       <li><span>Chạm vào một <b>số</b> ở khay để thả bóng</span></li>
@@ -106,6 +109,13 @@
     <button class="btn" id="bStory" type="button">TIẾP</button>
   </section>
 
+  <section class="ov" id="ovComic">
+    <p class="cap" id="cmCap"></p>
+    <div class="cmpage" id="cmPage"></div>
+    <button class="btn" id="bComic" type="button">TIẾP</button>
+    <button class="link" id="bComicSkip" type="button">Bỏ qua đoạn truyện này</button>
+  </section>
+
   <section class="ov" id="ovProf">
     <h2 class="ttl">HỒ SƠ</h2>
     <div class="tierbox" id="pfTier"></div>
@@ -137,6 +147,10 @@
       <p>Qua màn 5, 10, 15… thì trước màn kế tiếp có một <b>bàn thưởng</b> 25 giây không thể thua: bóng không rơi, mọi số trong khay tự vào sân, tay gạt tự đánh (bạn vẫn gạt thêm và chạm vào sân để đẩy bóng được). Ở đó mỗi cú chạm cộng một phần của chính quả bóng nên số lớn lên rất nhanh.</p>
       <p>Tiền bóng kiếm ở bàn thưởng đổ vào <b>két</b>, và két đầy tới đâu mở rương tới đó: rương 1 cho tiền, rương 2 thêm một quả bóng bằng số to nhất trong khay, rương 3 nhân đôi cả khay. Phần nhạt trên thanh két là số bóng đang trên sân sẽ trả lúc hết giờ.</p>
       <p>Màn 10, 20, 30… là <b>màn trùm</b>: không có rổ, một ông trùm đứng giữa sân và thanh trên cùng là máu của hắn. Máu đó tính theo sức khay của bạn lúc vào màn, nên trùm màn 30 cũng vừa sức như trùm màn 10. Ở màn này tay gạt tự đánh và tự nhắm vào trùm; bạn thả bóng, mua và ghép số, và chạm bất cứ đâu trên sân để ném bồi. Bóng chạm trùm thì nện liền 3 phát, mỗi phát trừ máu bằng số trên bóng; đánh dồn dập thành liên hoàn. Hắn giơ tay thủ thì đánh cho hết vạch khiên. Hạ trùm được thêm 1 hiệp phụ, và 3 thẻ để chọn đều từ Hiếm trở lên.</p>
+      <h3>Cốt truyện và Vô tận</h3>
+      <p><b>Cốt truyện</b> là 50 màn chia làm 5 chương. Mỗi chương 10 màn, có kiểu sân riêng và kết thúc bằng một ông trùm. Truyện kể bằng tranh ở đầu chương, lúc gặp trùm và lúc hạ được hắn; chạm vào trang truyện để xem tiếp, hoặc bấm «Bỏ qua».</p>
+      <p>Luật giống Vô tận, nhưng chỉ tiêu tăng chậm hơn nhiều. Game nhớ màn bạn đang chơi: về menu hay tắt game rồi vào lại là chơi tiếp màn đó. Hết giờ mà hết hiệp phụ thì quay về <b>đầu chương</b>, kèm ba thứ để lần sau dễ hơn: được chọn thêm 1 thẻ từ Hiếm trở lên, chỉ tiêu của cả chương giảm <span id="hEase">40</span>%, và có ít nhất 1 hiệp phụ.</p>
+      <p><b>Vô tận</b> là chế độ đua kỷ lục: chỉ tiêu tăng mãi cho tới khi bạn thua. Cứ 10 màn sân lại đổi sang kiểu của chương kế tiếp trong truyện (Sảng khoái cũng vậy). Thành tích nhóm «Chế độ Vô tận» và bảng kỷ lục chỉ tính ở đây; Cốt truyện có nhóm thành tích riêng.</p>
       <h3>Chế độ Đấu Trùm</h3>
       <p>Một cái sân được giữ lại mãi: tắt game rồi mở lại vẫn còn nguyên. Ông trùm đứng ngay giữa sân, đồ xếp quanh hắn. Bóng chạm trùm thì nện liền mấy phát; mỗi phát trừ máu bằng số trên bóng, và máu trùm mất đi đổi ra tiền.</p>
       <p>Bạn bắt đầu với 1 quả bóng. Bóng tự chơi và lớn dần nhờ đồ trên sân, nhưng rơi xuống là xì hơi: số trở về số gốc. Dưới tay gạt có <b>lưới</b>: nó cứu một quả bóng rơi rồi 20 giây sau mới hồi lại.</p>
@@ -147,12 +161,12 @@
       <p>Công tắc <b>AUTO</b> ở trên cùng, cạnh chữ TRÙM: tay gạt tự đánh và tự nhắm vào trùm, bạn chạm vào sân cũng không làm tay gạt động. Bấm công tắc để <b>tự tay gạt</b> bằng nửa trái và nửa phải màn hình: khi đó mọi đòn mạnh gấp rưỡi, còn ném bồi thì phải gõ thẳng vào trùm. Bấm lần nữa là về tự động.</p>
       <p>Hạ hết trùm của một sân thì sang sân mới và bắt đầu lại từ nhỏ. Cúp và những gì mua bằng cúp thì giữ mãi; sân đã lấy lại tự góp cúp theo giờ.</p>
       <h3>Chế độ Sảng khoái</h3>
-      <p>Chế độ này là phần thưởng cho người chơi lâu: nó mở khi bạn lên hạng <b><span id="hJoyTier">Thần bóng</span></b> (<span id="hJoyAt">204</span> sao). Số sao đó kiếm đủ được ở chế độ Chơi và Đấu Trùm.</p>
+      <p>Chế độ này là phần thưởng cho người chơi lâu: nó mở khi bạn lên hạng <b><span id="hJoyTier">Thần bóng</span></b> (<span id="hJoyAt">204</span> sao). Số sao đó kiếm đủ được ở Cốt truyện, Vô tận và Đấu Trùm.</p>
       <p>Bạn bắt đầu với <b>1 quả bóng</b>. Bóng không rơi: đệm lò xo dưới tay gạt và hai bàn đạp trên dốc luôn hất bóng lên lại. Bóng tự thả, tay gạt tự đánh, không tính giờ, không thua.</p>
       <p>Mỗi cú chạm cộng thêm một phần của chính quả bóng, nên bóng càng lớn thì càng lớn nhanh, suốt cả màn. Hai bóng chạm nhau thì cả hai được cộng theo quả lớn hơn, nên bóng mới mua sẽ sớm đuổi kịp.</p>
       <p>Chạm vào sân để đẩy những quả bóng ở gần. Nút vàng thêm bóng; khi khay đầy, hai số giống nhau tự gộp để nhường chỗ. Tiền tính lại từ đầu ở mỗi màn, và mỗi vạch trên thanh chỉ tiêu là một lần gấp 10.</p>
-      <p>Sân có thêm cối xay, thanh nảy, cổng dịch chuyển và bàn đạp trên tường; bàn đạp màu cam sẽ ném bóng về phía rổ khi đường bay trống. Thẻ nâng cấp đặt đồ lên bàn theo đúng cách của chế độ Chơi: chỉ ở nửa trên, hết chỗ thì gộp.</p>
-      <p>Ở đây cũng có <b>bàn thưởng</b> sau màn 5, 10, 15… và <b>màn trùm</b> ở màn 10, 20, 30…, với vài chỗ khác chế độ Chơi. Tiền của rương 1 được giữ sang màn kế tiếp, vừa đủ mua 3 số đầu ở đó. Máu trùm bằng <span id="hJoyQ">12</span> lần chỉ tiêu của màn và không có đồng hồ: cứ đánh tới khi hắn gục, chạm vào sân là ném bồi. Hạ hắn được 3 thẻ từ Hiếm trở lên, không có hiệp phụ vì ở đây không tính giờ.</p>
+      <p>Sân có thêm cối xay, thanh nảy, cổng dịch chuyển và bàn đạp trên tường; bàn đạp màu cam sẽ ném bóng về phía rổ khi đường bay trống. Thẻ nâng cấp đặt đồ lên bàn theo đúng cách của chế độ Vô tận: chỉ ở nửa trên, hết chỗ thì gộp.</p>
+      <p>Ở đây cũng có <b>bàn thưởng</b> sau màn 5, 10, 15… và <b>màn trùm</b> ở màn 10, 20, 30…, với vài chỗ khác chế độ Vô tận. Tiền của rương 1 được giữ sang màn kế tiếp, vừa đủ mua 3 số đầu ở đó. Máu trùm bằng <span id="hJoyQ">12</span> lần chỉ tiêu của màn và không có đồng hồ: cứ đánh tới khi hắn gục, chạm vào sân là ném bồi. Hạ hắn được 3 thẻ từ Hiếm trở lên, không có hiệp phụ vì ở đây không tính giờ.</p>
       <h3>Tăng số, lấy tiền</h3>
       <p>Bumper vàng cộng vào bóng. Bumper xanh nhân số lên rồi nghỉ 3 giây.</p>
       <p><b>Gạt mạnh</b> thì bóng bay vọt lên qua đầu mọi thứ: lướt qua bumper hay chốt nào là ăn điểm của nó, tới khi chậm lại gần đỉnh mới rơi xuống và nảy như thường. Vì thế bàn nhiều đồ không chắn đường bóng lên.</p>
@@ -167,7 +181,7 @@
       <p>Lên màn, mọi số trong khay và mọi bumper nhân đôi.</p>
       <h3>Bài hát</h3>
       <p>Mỗi cú nảy ghi điểm (bumper, chốt, thanh nảy, bàn đạp, bóng chạm bóng) phát nốt tiếp theo của bài đang chọn, nên bạn nảy càng đều thì bài càng ra bài. Chọn bài ở Hồ sơ, mục Bài hát.</p>
-      <p>Bài mới mở theo số cú nảy ghi điểm ở chế độ Chơi; cú nảy ở Sảng khoái không được tính. Vài bài cuối cần tới hàng triệu cú nảy.</p>
+      <p>Bài mới mở theo số cú nảy ghi điểm ở Cốt truyện và Vô tận; cú nảy ở Sảng khoái không được tính. Vài bài cuối cần tới hàng triệu cú nảy.</p>
       <p>Không thích thì tắt ở Cài đặt: cú nảy sẽ kêu như trước, cao dần theo combo.</p>
       <h3>Thành tích và hạng</h3>
       <p>Mỗi thành tích cho 1 đến 6 sao: càng khó càng nhiều sao. Đủ sao thì lên hạng. Có <span id="hTiers">21</span> hạng, từ Tập sự qua Huyền thoại rồi lên tới <span id="hTop">Tối thượng</span>. Hồ sơ ngoài menu cho xem bạn đang ở hạng nào và còn thiếu mấy sao.</p>

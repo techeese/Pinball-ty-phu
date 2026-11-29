@@ -25,7 +25,7 @@ const TIERS = [
   { n: 'Đa vũ trụ', at: 276, col: '#ffffff' },
   { n: 'Tối thượng', at: 295, col: '#ffd700' },
 ];
-const ACH_GROUP = ['Làm quen', 'Chế độ Chơi', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ', 'Bóng to', 'Đấu Trùm'];
+const ACH_GROUP = ['Làm quen', 'Chế độ Vô tận', 'Chế độ Sảng khoái', 'Sưu tầm', 'Bền bỉ', 'Bóng to', 'Đấu Trùm', 'Cốt truyện'];
 /* stat + goal: unlocked by a running count kept in the profile; the rest are awarded where the thing happens */
 const ACH = [
   { id: 'dunk1', g: 0, pts: 1, name: 'Úp rổ đầu tay', desc: 'Đưa bóng vào rổ lần đầu.', stat: 'dunks', goal: 1 },
@@ -65,7 +65,7 @@ const ACH = [
   { id: 'bossBuzz', g: 1, pts: 3, name: 'Đòn cuối lúc còi vang', desc: 'Hạ trùm bằng đòn của những quả bóng còn trên sân lúc hết giờ.' },
   { id: 'bossNoTap', g: 1, pts: 2, name: 'Khoanh tay đứng nhìn', desc: 'Hạ một ông trùm mà không gõ ném bồi lần nào.' },
   { id: 'cannonBoss', g: 1, pts: 2, name: 'Bắn tỉa', desc: 'Đại bác bắn trúng một ông trùm.' },
-  { id: 'streak150', g: 1, pts: 2, name: 'Liên hoàn 150', desc: 'Nối 150 đòn liên hoàn lên một ông trùm ở chế độ Chơi.' },
+  { id: 'streak150', g: 1, pts: 2, name: 'Liên hoàn 150', desc: 'Nối 150 đòn liên hoàn lên một ông trùm ở chế độ Vô tận.' },
   { id: 'vault9', g: 1, pts: 2, name: 'Chìa khoá vạn năng', desc: 'Mở tổng cộng 9 rương trong một lượt.' },
   { id: 'bonusX10k', g: 1, pts: 1, name: 'Phình to', desc: 'Ở bàn thưởng, một quả bóng lớn gấp 10.000 lần số lúc vào sân.' },
   { id: 'bonusX1m', g: 1, pts: 3, name: 'Phình quá cỡ', desc: 'Ở bàn thưởng, một quả bóng lớn gấp 1 triệu lần số lúc vào sân.' },
@@ -121,9 +121,9 @@ const ACH = [
   { id: 'dunks1k', g: 4, pts: 2, name: 'Nghìn cú úp', desc: 'Vào rổ 1.000 lần.', stat: 'dunks', goal: 1000 },
   { id: 'dunks10k', g: 4, pts: 3, name: 'Vạn cú úp', desc: 'Vào rổ 10.000 lần.', stat: 'dunks', goal: 10000 },
   { id: 'clutch25', g: 4, pts: 2, name: 'Lạnh như băng', desc: 'Ghi 25 cú chốt.', stat: 'clutch', goal: 25 },
-  { id: 'bounce10k', g: 4, pts: 1, name: 'Vạn cú nảy', desc: '10.000 cú nảy ghi điểm ở chế độ Chơi.', stat: 'bounces', goal: 10000 },
-  { id: 'bounce100k', g: 4, pts: 2, name: 'Mười vạn cú nảy', desc: '100.000 cú nảy ghi điểm ở chế độ Chơi.', stat: 'bounces', goal: 100000 },
-  { id: 'bounce1m', g: 4, pts: 3, name: 'Triệu cú nảy', desc: '1 triệu cú nảy ghi điểm ở chế độ Chơi.', stat: 'bounces', goal: 1000000 },
+  { id: 'bounce10k', g: 4, pts: 1, name: 'Vạn cú nảy', desc: '10.000 cú nảy ghi điểm ở Cốt truyện và Vô tận.', stat: 'bounces', goal: 10000 },
+  { id: 'bounce100k', g: 4, pts: 2, name: 'Mười vạn cú nảy', desc: '100.000 cú nảy ghi điểm ở Cốt truyện và Vô tận.', stat: 'bounces', goal: 100000 },
+  { id: 'bounce1m', g: 4, pts: 3, name: 'Triệu cú nảy', desc: '1 triệu cú nảy ghi điểm ở Cốt truyện và Vô tận.', stat: 'bounces', goal: 1000000 },
   { id: 'runs10', g: 4, pts: 1, name: 'Chăm chỉ', desc: 'Chơi 10 lượt.', stat: 'runs', goal: 10 },
   { id: 'record', g: 4, pts: 1, name: 'Vượt chính mình', desc: 'Đi xa hơn kỷ lục cũ của chính bạn.' },
   { id: 'runs50', g: 4, pts: 2, name: 'Khách ruột', desc: 'Chơi 50 lượt.', stat: 'runs', goal: 50 },
@@ -135,14 +135,14 @@ const ACH = [
   { id: 'fevers500', g: 4, pts: 2, name: 'Hay lên cơn', desc: 'Lên Fever 500 lần.', stat: 'fevers', goal: 500 },
   { id: 'merges500', g: 4, pts: 2, name: 'Thợ gộp', desc: 'Gộp số 500 lần.', stat: 'merges', goal: 500 },
   { id: 'buys1k', g: 4, pts: 2, name: 'Khách sộp', desc: 'Mua 1.000 quả bóng.', stat: 'buys', goal: 1000 },
-  { id: 'lvBoss10', g: 4, pts: 2, name: 'Thợ săn trùm', desc: 'Hạ 10 ông trùm ở chế độ Chơi.', stat: 'lvBoss', goal: 10 },
-  { id: 'lvBoss50', g: 4, pts: 3, name: 'Khắc tinh của trùm', desc: 'Hạ 50 ông trùm ở chế độ Chơi.', stat: 'lvBoss', goal: 50 },
+  { id: 'lvBoss10', g: 4, pts: 2, name: 'Thợ săn trùm', desc: 'Hạ 10 ông trùm ở Cốt truyện và Vô tận.', stat: 'lvBoss', goal: 10 },
+  { id: 'lvBoss50', g: 4, pts: 3, name: 'Khắc tinh của trùm', desc: 'Hạ 50 ông trùm ở Cốt truyện và Vô tận.', stat: 'lvBoss', goal: 50 },
   { id: 'bonus20', g: 4, pts: 2, name: 'Khách quen của két', desc: 'Chơi 20 bàn thưởng.', stat: 'bonus', goal: 20 },
   { id: 'bonus100', g: 4, pts: 3, name: 'Ở luôn trong két', desc: 'Chơi 100 bàn thưởng.', stat: 'bonus', goal: 100 },
 
   /* the biggest ball: the ladder of each mode is BALL_ACH below, whose entries are added to this list */
-  { id: 'nx100', g: 5, pts: 2, name: 'Nuôi lớn', desc: 'Chế độ Chơi: trong một màn, một quả bóng lớn gấp 100 lần số lúc thả.' },
-  { id: 'nx1k', g: 5, pts: 4, name: 'Nuôi khổng lồ', desc: 'Chế độ Chơi: trong một màn, một quả bóng lớn gấp 1.000 lần số lúc thả.' },
+  { id: 'nx100', g: 5, pts: 2, name: 'Nuôi lớn', desc: 'Cốt truyện và Vô tận: trong một màn, một quả bóng lớn gấp 100 lần số lúc thả.' },
+  { id: 'nx1k', g: 5, pts: 4, name: 'Nuôi khổng lồ', desc: 'Cốt truyện và Vô tận: trong một màn, một quả bóng lớn gấp 1.000 lần số lúc thả.' },
   { id: 'pbBall', g: 5, pts: 1, name: 'Lớn hơn hôm qua', desc: 'Có quả bóng to hơn kỷ lục bóng cũ của bạn ở chế độ đang chơi.' },
   { id: 'pbBall10', g: 5, pts: 2, name: 'Gấp mười hôm qua', desc: 'Có quả bóng to gấp 10 lần kỷ lục bóng cũ của bạn ở chế độ đang chơi.' },
 
@@ -168,7 +168,7 @@ const ACH = [
   /* the biggest ball: each mode has its own scale of numbers, so each has its own ladder (BALL_ACH below) */
 
 ];
-const MODE_NAME = { normal: 'Chơi', joy: 'Sảng khoái', boss: 'Đấu Trùm' };
+const MODE_NAME = { normal: 'Vô tận', joy: 'Sảng khoái', boss: 'Đấu Trùm', story: 'Cốt truyện' };
 /* the ladder of big-ball achievements of each mode, smallest first: [number, id, stars, name]. The modes do not share a
    scale: a ball of the timed mode gains about a tenfold step every two or three levels, one of the joy mode two every
    three levels, and in Đấu Trùm every court starts small again */
@@ -181,9 +181,19 @@ const BALL_ACH = {
 };
 {
   const add = [];
-  for (const mode of ['normal', 'joy', 'boss']) for (const q of BALL_ACH[mode]) add.push({ id: q[1], g: 5, pts: q[2], name: q[3], desc: (mode === 'normal' ? 'Chế độ Chơi' : MODE_NAME[mode]) + ': một quả bóng đạt ' + fmt(q[0]) + '.' });
+  for (const mode of ['normal', 'joy', 'boss']) for (const q of BALL_ACH[mode]) add.push({ id: q[1], g: 5, pts: q[2], name: q[3], desc: (mode === 'normal' ? 'Chế độ Vô tận' : MODE_NAME[mode]) + ': một quả bóng đạt ' + fmt(q[0]) + '.' });
   ACH.splice.apply(ACH, [ACH.findIndex((a) => a.id === 'nx100'), 0].concat(add));
 }
+/* the story: a chapter each, the whole of it, and two for doing it well */
+ACH.push(
+  { id: 'st1', g: 7, pts: 1, name: 'Mở két', desc: 'Cốt truyện: qua chương 1, hạ Két Sắt Biết Đi.' },
+  { id: 'st2', g: 7, pts: 2, name: 'Miễn thuế', desc: 'Cốt truyện: qua chương 2, hạ Lão Thu Thuế.' },
+  { id: 'st3', g: 7, pts: 2, name: 'Bắt cá mập', desc: 'Cốt truyện: qua chương 3, hạ Cá Mập Chứng Khoán.' },
+  { id: 'st4', g: 7, pts: 3, name: 'Xoá nợ', desc: 'Cốt truyện: qua chương 4, hạ Chủ Nợ Mặt Lạnh.' },
+  { id: 'st5', g: 7, pts: 4, name: 'Tỷ phú Phố Rổ', desc: 'Phá đảo Cốt truyện: hạ Vua Lạm Phát ở màn 50.' },
+  { id: 'stClean', g: 7, pts: 2, name: 'Một mạch', desc: 'Cốt truyện: qua chương 3, 4 hoặc 5 mà không thua lần nào trong chương đó.' },
+  { id: 'stFlawless', g: 7, pts: 4, name: 'Không vấp lần nào', desc: 'Phá đảo Cốt truyện mà không phải chơi lại chương nào.' },
+);
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;
 for (const a of ACH) {
@@ -191,7 +201,7 @@ for (const a of ACH) {
   if (a.stat) (ACH_BY_STAT[a.stat] = ACH_BY_STAT[a.stat] || []).push(a);
 }
 
-function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, song: { cur: 0, auto: true, on: true }, arena: null }; }
+function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, song: { cur: 0, auto: true, on: true }, arena: null, story: blankStory() }; }
 /* nothing a test bot or the menu's background table does counts for the player */
 function live() { return !S.sim && !S.demo; }
 function stars() { let n = 0; for (const a of ACH) if (S.prof.ach[a.id]) n += a.pts; return n; }
@@ -202,6 +212,8 @@ function award(id) {
   if (!live() || S.prof.ach[id]) return false;
   const a = ACH_BY_ID[id];
   if (!a) return false;
+  /* what the endless mode asks for is earned in the endless mode: the story is an easier road */
+  if (story() && a.g === 1) return false;
   const before = tierIx(stars()), locked = !joyOpen();
   S.prof.ach[id] = Date.now();
   if (run) (run.newAch = run.newAch || []).push(id);
@@ -233,7 +245,7 @@ function peak(stat, v) {
 const HS_MAX = 8;
 function hsList(mode) { const h = S.prof.hs; return h[mode] || (h[mode] = []); }
 function hsUpsert() {
-  if (!live() || !run || !run.rid) return 0;
+  if (!live() || !run || !run.rid || story()) return 0;
   const list = hsList(run.mode);
   let e = null;
   for (const x of list) if (x.id === run.rid) e = x;
@@ -272,22 +284,22 @@ function hsDate(d) {
    aside: their numbers are a show). Each mode keeps its own best ever, because their numbers are not on one scale; a run
    starts knowing the best there was before it (run.ballPb), which is what the little gauge in the top bar measures
    against. run.ballNext is the next number at which something happens, so the game only asks once it is passed. */
-function ballRec(mode) { return S.prof.st['maxBall_' + (mode || run.mode)] || 0; }
+function ballRec(mode) { return S.prof.st['maxBall_' + (mode || recMode())] || 0; }
 function ballBegin() {
   /* (a run a test bot started stays a bot's run after the bot has left: nothing of it goes on record) */
   run.real = live();
   run.maxBall = 0; run.ballAch = 0; run.ballBeat = false;
-  run.ballPb = live() ? ballRec(run.mode) : 0;
+  run.ballPb = live() ? ballRec() : 0;
   run.ballNext = 0;
   onBall(0);
 }
 function onBall(v) {
-  const list = BALL_ACH[run.mode] || [], pb = run.ballPb;
+  const list = BALL_ACH[recMode()] || [], pb = run.ballPb;
   if (live() && run.real) {
     while (run.ballAch < list.length && v >= list[run.ballAch][0]) award(list[run.ballAch++][1]);
     if (!run.ballBeat && pb > 0 && v > pb) {
       run.ballBeat = true; S.chipBump = 1;
-      toast('rec', 'Bóng ' + fmt(v), 'To hơn mọi quả bóng trước đây của bạn ở chế độ ' + MODE_NAME[run.mode]);
+      toast('rec', 'Bóng ' + fmt(v), 'To hơn mọi quả bóng trước đây của bạn ở chế độ ' + MODE_NAME[recMode()]);
       award('pbBall');
     }
     if (pb > 0 && v >= pb * 10) award('pbBall10');
@@ -301,7 +313,7 @@ function onBall(v) {
 function ballResume() {
   run.real = true;
   run.maxBall = Math.max(0, +run.maxBall || 0); run.ballPb = Math.max(0, +run.ballPb || 0); run.ballBeat = !!run.ballBeat;
-  const list = BALL_ACH[run.mode] || [];
+  const list = BALL_ACH[recMode()] || [];
   run.ballAch = 0;
   while (run.ballAch < list.length && S.prof.ach[list[run.ballAch][1]]) run.ballAch++;
   onBall(run.maxBall);
@@ -319,11 +331,11 @@ function retroAwards() {
 /* put the run's biggest ball on record (asked for whenever a level ends, a boss falls or the player leaves) */
 function ballSave() {
   if (!live() || !run || !run.real || !(run.maxBall > 0)) return;
-  peak('maxBall_' + run.mode, run.maxBall); peak('maxBall', run.maxBall);
+  peak('maxBall_' + recMode(), run.maxBall); peak('maxBall', run.maxBall);
 }
 /* called once per level reached */
 function onLevel(L) {
-  if (!live()) return;
+  if (!live() || story()) return;
   if (joy()) { if (L >= 10) award('j10'); if (L >= 20) award('j20'); if (L >= 30) award('j30'); if (L >= 40) award('j40'); if (L >= 50) award('j50'); }
   else {
     if (L >= 5) award('n5'); if (L >= 10) award('n10'); if (L >= 15) award('n15'); if (L >= 20) award('n20'); if (L >= 25) award('n25');
@@ -332,13 +344,13 @@ function onLevel(L) {
   }
   if (!run.pbBeat && run.pb >= 2 && L > run.pb) {
     run.pbBeat = true;
-    toast('rec', 'Màn ' + L, 'Xa hơn mọi lượt ' + (joy() ? 'Sảng khoái' : 'Chơi') + ' trước của bạn');
+    toast('rec', 'Màn ' + L, 'Xa hơn mọi lượt ' + (joy() ? 'Sảng khoái' : 'Vô tận') + ' trước của bạn');
     award('record');
   }
   hsUpsert();
 }
 function onMoney() {
-  if (joy() || !live()) return;
+  if (joy() || story() || !live()) return;
   if (run.total >= 1e6) award('m1e6');
   if (run.total >= 1e9) award('m1e9');
   if (run.total >= 1e12) award('m1e12');

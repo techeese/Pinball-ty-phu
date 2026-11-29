@@ -110,6 +110,7 @@ function uiShow(kind) {
   else if (kind === 'set') { id = 'ovSet'; renderSet(); }
   else if (kind === 'arena') { id = 'ovArena'; renderArena(); }
   else if (kind === 'story') id = 'ovStory';
+  else if (kind === 'comic') id = 'ovComic';
   else if (kind === 'up') { id = 'ovUp'; renderUp(); }
   else if (kind === 'pause') { id = 'ovPause'; renderPause(); }
   else if (kind === 'revive' || kind === 'over') { id = 'ovEnd'; renderEnd(kind); }
@@ -126,13 +127,17 @@ function renderMenu() {
   $('mBar').style.width = Math.round(t.frac * 100) + '%';
   $('mBar').style.setProperty('--tc', t.cur.col);
   $('mStars').textContent = tierLine(t) + ' · ' + achCount() + '/' + ACH.length + ' thành tích';
+  /* the story says where it stands; the endless mode, how far it has been taken */
+  const w = storyWhere(), sd = S.prof.story.done;
+  $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name : w.done || sd ? 'đã phá đảo · chơi lại từ đầu' : STORY.chapters + ' chương · ' + storyLast() + ' màn';
+  $('playSub').textContent = bn > 1 ? 'kỷ lục: màn ' + bn : 'tính giờ, chơi tới khi thua';
   const parts = [];
-  if (bn > 1) parts.push('Chơi màn ' + bn);
+  if (bn > 1) parts.push('Vô tận màn ' + bn);
   if (bj > 1) parts.push('Sảng khoái màn ' + bj);
   if (bossOn) parts.push('Đấu Trùm sân ' + (ar.court + 1));
   $('mBest').textContent = parts.length ? 'Kỷ lục: ' + parts.join(' · ') : 'Chưa có kỷ lục: chơi một lượt là có';
   /* the five-line how-to is for a first visit; after that the room goes to the profile */
-  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0 || achCount() > 0 || bossOn;
+  const back = (S.prof.st.runs || 0) > 0 || bn > 1 || bj > 1 || t.n > 0 || achCount() > 0 || bossOn || !!w.L || sd > 0;
   $('mHow').hidden = back; $('bProf').hidden = !back;
   /* the self-playing mode shows as locked until the timed mode has been taken far enough */
   const open = joyOpen(), jb = $('bJoy');
@@ -198,8 +203,12 @@ function renderProf(tab) {
       }
     });
   } else if (tab === 'hs') {
+    const q = S.prof.story, w = storyWhere();
+    body.append(el('h3', '', 'Cốt truyện'));
+    body.append(el('p', 'empty', (q.done ? 'Đã phá đảo ' + q.done + ' lần. ' : '') + (w.L ? 'Đang ở chương ' + w.ch + ': ' + CHAPTERS[w.ch - 1].name + ', màn ' + w.L + '.' : q.done ? '' : 'Chưa bắt đầu: ' + STORY.chapters + ' chương, ' + storyLast() + ' màn.')));
+    if (ballRec('story') > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec('story'))));
     for (const mode of ['normal', 'joy']) {
-      body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Chơi'));
+      body.append(el('h3', '', mode === 'joy' ? 'Chế độ Sảng khoái' : 'Chế độ Vô tận'));
       if (ballRec(mode) > 0) body.append(el('p', 'empty', 'Bóng to nhất: ' + fmt(ballRec(mode))));
       const list = hsList(mode);
       if (!list.length) { body.append(el('p', 'empty', 'Chưa có lượt nào. Lượt chơi được ghi lại từ khi tới màn 2.')); continue; }
@@ -222,7 +231,7 @@ function renderProf(tab) {
   } else if (tab === 'song') {
     const sst = songState(), open = songsOpen(), next = open < SONGS.length ? SONGS[open] : null, have = bounces(), songsOn = sst.on !== false;
     const left = (n) => (n >= 1e5 ? fmt(n) : n.toLocaleString('vi-VN'));
-    const head = el('p', 'empty', 'Mỗi cú nảy ghi điểm phát nốt kế tiếp của bài đang chọn. Bài mới mở theo số cú nảy ở chế độ Chơi; Sảng khoái không tính.');
+    const head = el('p', 'empty', 'Mỗi cú nảy ghi điểm phát nốt kế tiếp của bài đang chọn. Bài mới mở theo số cú nảy ở Cốt truyện và Vô tận; Sảng khoái không tính.');
     const tally = el('p', 'empty', 'Đã nảy ' + left(have) + ' cú · mở ' + open + '/' + SONGS.length + ' bài'
       + (next ? ' · còn ' + left(songNeed(open) - have) + ' cú nữa là mở «' + next.name + '».' : '.'));
     tally.id = 'sgTally';
@@ -259,16 +268,18 @@ function renderProf(tab) {
     row('Lượt đã chơi', n('runs'));
     row('Thời gian trên sân', fmtTime(st.time));
     row('Màn đã qua', n('clears'));
-    row('Màn xa nhất, chế độ Chơi', bestOf('normal') > 0 ? '' + bestOf('normal') : 'chưa có');
+    row('Cốt truyện', S.prof.story.done ? 'đã phá đảo ' + S.prof.story.done + ' lần' : S.prof.story.ch ? 'xong ' + S.prof.story.ch + '/' + STORY.chapters + ' chương' : 'chưa xong chương nào');
+    row('Màn xa nhất, Vô tận', bestOf('normal') > 0 ? '' + bestOf('normal') : 'chưa có');
     row('Màn xa nhất, Sảng khoái', bestOf('joy') > 0 ? '' + bestOf('joy') : 'chưa có');
     row('Số lần vào rổ', n('dunks'));
     row('Cú chốt', n('clutch'));
     row('Cú vào rổ lớn nhất', '$' + fmt(st.maxDunk || 0));
-    row('Bóng to nhất, chế độ Chơi', st.maxBall_normal > 0 ? fmt(st.maxBall_normal) : 'chưa có');
+    if (st.maxBall_story > 0) row('Bóng to nhất, Cốt truyện', fmt(st.maxBall_story));
+    row('Bóng to nhất, Vô tận', st.maxBall_normal > 0 ? fmt(st.maxBall_normal) : 'chưa có');
     row('Bóng to nhất, Sảng khoái', st.maxBall_joy > 0 ? fmt(st.maxBall_joy) : 'chưa có');
     row('Bóng to nhất, Đấu Trùm', st.maxBall_boss > 0 ? fmt(st.maxBall_boss) : 'chưa có');
     /* (the one best there was before each mode kept its own is shown for as long as it is still the biggest) */
-    if ((st.maxBall || 0) > Math.max(st.maxBall_normal || 0, st.maxBall_joy || 0, st.maxBall_boss || 0)) row('Bóng to nhất trước đây (chung các chế độ)', fmt(st.maxBall));
+    if ((st.maxBall || 0) > Math.max(st.maxBall_normal || 0, st.maxBall_joy || 0, st.maxBall_boss || 0, st.maxBall_story || 0)) row('Bóng to nhất trước đây (chung các chế độ)', fmt(st.maxBall));
     row('Combo dài nhất', '×' + n('maxCombo'));
     row('Lần lên Fever', n('fevers'));
     row('Bóng đã mua', n('buys'));
@@ -277,9 +288,9 @@ function renderProf(tab) {
     row('Heo đất đã đập', n('pigs'));
     row('Bàn thưởng đã chơi', n('bonus'));
     row('Rương đã mở', n('chests'));
-    row('Trùm đã hạ ở chế độ Chơi', n('lvBoss'));
+    row('Trùm đã hạ ở Cốt truyện và Vô tận', n('lvBoss'));
     if (st.jBoss) row('Trùm đã hạ ở Sảng khoái', n('jBoss'));
-    row('Cú nảy ghi điểm, chế độ Chơi', bounces().toLocaleString('vi-VN'));
+    row('Cú nảy ghi điểm, Cốt truyện và Vô tận', bounces().toLocaleString('vi-VN'));
     row('Bài hát đã mở', songsOpen() + '/' + SONGS.length);
     row('Thành tích', achCount() + '/' + ACH.length);
     body.append(dl);
@@ -324,9 +335,15 @@ function renderUp() {
     b.addEventListener('click', () => { if (performance.now() > S.uiLock) chooseUpgrade(i); });
     box.append(b);
   });
-  const rb = $('bReroll'), rc = rerollCost();
+  const rb = $('bReroll'), rc = rerollCost(), again = story() && !!run.story.boost;
   rb.textContent = 'Đổi 3 thẻ khác · $' + fmt(rc) + ' (đang có $' + fmt(run.money) + ')';
   rb.disabled = run.money < rc;
+  /* the story's card for a new try at a chapter */
+  rb.hidden = again;
+  if (again) {
+    $('upT1').textContent = 'TIẾP SỨC';
+    $('upT2').textContent = 'Chơi lại chương ' + chapterOf(run.level) + ' từ màn ' + run.level + ': chọn thêm 1 thẻ (cả 3 đều từ Hiếm trở lên), và chỉ tiêu của chương đã giảm ' + Math.round((1 - storyEase(run.level)) * 100) + '%.';
+  }
 }
 /* settings: reached from the menu and from pause; the switch for automatic flippers only means something inside a joy run */
 function renderSet() {
@@ -341,7 +358,7 @@ function renderSet() {
   $('bSong').textContent = 'Bài hát theo cú nảy: ' + (on ? 'BẬT' : 'TẮT');
   $('bSong').classList.toggle('on', on);
   $('pSong').textContent = on ? 'Mỗi cú nảy phát một nốt của bài «' + songCur().name + '». Đổi bài ở Hồ sơ, mục Bài hát.'
-    : 'Cú nảy kêu như trước, cao dần theo combo. Cú nảy ở chế độ Chơi vẫn được đếm để mở bài mới.';
+    : 'Cú nảy kêu như trước, cao dần theo combo. Cú nảy ở Cốt truyện và Vô tận vẫn được đếm để mở bài mới.';
   $('bAuto').hidden = !inJoy;
   if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : arena() ? 'TẮT (tự gạt, đòn ×' + trimNum(AE.handK) + ')' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
   $('bTut').textContent = 'Bật lại chỉ dẫn lúc chơi';
@@ -359,6 +376,7 @@ function renderPause() {
     box.append(el('p', 'sub', ballLine()));
     return;
   }
+  if (story()) box.append(el('p', 'sub', 'Cốt truyện · chương ' + chapterOf(run.level) + ': ' + CHAPTERS[chapterOf(run.level) - 1].name + '. Về menu thì màn này được giữ lại để chơi tiếp.'));
   box.append(el('p', 'sub', 'Màn ' + run.level + ' · tổng thu $' + fmt(run.total) + ' · Hạng ' + tierInfo().cur.n));
   box.append(el('p', 'sub', ballLine()));
   const ids = Object.keys(run.up);
@@ -380,6 +398,31 @@ function renderEnd(kind) {
     $('eAlt').textContent = 'Kết thúc lượt chơi';
     row('Hiệp phụ', 'thêm 30 giây');
     row(lvl.boss ? 'Máu trùm đã mất' : 'Tiền đã kiếm ở màn này', 'được giữ nguyên');
+  } else if (story()) {
+    const q = storyState(), k = run.storyWon ? STORY.chapters : storyBack(), got = run.newAch || [];
+    if (run.storyWon) {
+      $('eT1').textContent = 'PHÁ ĐẢO!';
+      $('eT2').textContent = 'Bi đã thành tỷ phú và Phố Rổ giữ được sân. Truyện thì hết, Vô tận thì còn mãi.';
+      $('eMain').textContent = 'VỀ MENU';
+      $('eAlt').textContent = 'Chơi lại cốt truyện từ đầu';
+      row('Đã qua', storyLast() + ' màn, ' + STORY.chapters + ' ông trùm');
+      row('Số lần phải chơi lại chương', '' + (q.fails || 0));
+      row('Tổng thu', '$' + fmt(run.total));
+      row('Bóng to nhất', fmt(run.maxBall || 0));
+      row('Thẻ đã lấy', '' + run.upList.length);
+      row('Số lần phá đảo', '' + (q.done || 1));
+    } else {
+      $('eT1').textContent = 'HẾT GIỜ';
+      $('eT2').textContent = 'Chương ' + k + ' · ' + CHAPTERS[k - 1].name + ': dừng ở màn ' + run.level + ', ' + (lvl.boss ? lvl.boss.def.name + ' còn ' + fmt(Math.max(0, lvl.boss.hp)) + ' máu.' : 'còn thiếu $' + fmt(Math.max(0, run.target - run.earned)) + '.');
+      $('eMain').textContent = 'THỬ LẠI CHƯƠNG ' + k;
+      $('eAlt').textContent = 'Về menu';
+      row('Bắt đầu lại', 'màn ' + ((k - 1) * STORY.per + 1) + ' (đầu chương ' + k + ')');
+      row('Tiếp sức', '+1 thẻ từ Hiếm trở lên');
+      row('Chỉ tiêu', 'giảm ' + Math.round((1 - STORY.ease) * 100) + '% cho cả chương');
+      row('Hiệp phụ', 'ít nhất 1 lần');
+      row('Đã thua', (q.tries[k - 1] || 1) + ' lần ở chương này');
+    }
+    if (got.length) $('eNew').textContent = 'Thành tích mới trong lượt này: ' + listShort(got.map((id) => ACH_BY_ID[id].name), 5) + '.';
   } else {
     const rank = hsRank(), list = hsList(run.mode), t = tierInfo(), got = run.newAch || [];
     $('eT1').textContent = rank === 1 && list.length > 1 ? 'KỶ LỤC MỚI' : run.total >= 1e9 ? 'TỶ PHÚ' : 'HẾT GIỜ';
@@ -401,6 +444,7 @@ function renderHelp() {
   const box = $('helpBalls');
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
+  $('hEase').textContent = Math.round((1 - STORY.ease) * 100);
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -580,6 +624,7 @@ function onKey(e, down) {
 function bindUi() {
   const lockOk = () => performance.now() > (S.uiLock || 0);
   $('bPlay').addEventListener('click', () => { Sfx.init(); Sfx.ui(); startGame('normal'); });
+  $('bTale').addEventListener('click', () => { Sfx.init(); Sfx.ui(); storyEnter(); });
   $('bJoy').addEventListener('click', () => { Sfx.init(); if (!joyOpen()) { joyLocked(); return; } Sfx.ui(); startGame('joy'); });
   $('bAuto').addEventListener('click', () => {
     /* Đấu Trùm remembers the choice with the court, and it is the same switch as the button in the corner of the court */
@@ -622,8 +667,11 @@ function bindUi() {
   $('bArBack').addEventListener('click', () => { Sfx.ui(); closeSheet(); });
   for (const b of document.querySelectorAll('#ovArena .tab')) b.addEventListener('click', () => { Sfx.ui(); $('arBody').scrollTop = 0; renderArena(b.dataset.t); });
   $('bStory').addEventListener('click', () => { Sfx.ui(); cardOk(); });
-  $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else { Sfx.ui(); startGame(run.mode); } });
-  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else goMenu(); });
+  /* the comic: a tap anywhere on the page brings the next panel */
+  $('ovComic').addEventListener('click', () => { if (performance.now() > S.uiLock) comicNext(); });
+  $('bComicSkip').addEventListener('click', (e) => { e.stopPropagation(); if (performance.now() > S.uiLock) { Sfx.ui(); comicEnd(); } });
+  $('eMain').addEventListener('click', () => { if (!lockOk()) return; if (S.screen === 'revive') doRevive(); else if (story()) { Sfx.ui(); if (run.storyWon) goMenu(); else storyRetry(); } else { Sfx.ui(); startGame(run.mode); } });
+  $('eAlt').addEventListener('click', () => { if (!lockOk()) return; Sfx.ui(); if (S.screen === 'revive') gameOver(); else if (story() && run.storyWon) storyNew(); else goMenu(); });
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
   cv.addEventListener('pointerup', (e) => onUp(e, false));
@@ -684,9 +732,13 @@ function snapshot() {
   try { return { v: 1, run: JSON.parse(JSON.stringify(run)), screen: S.screen }; } catch (e) { return {}; }
 }
 function restore(data) {
+  if (!data || data.v !== 1 || !data.run || !data.run.m || !Array.isArray(data.run.tiles)) return false;
+  S.demo = false; S.sim = false; S.bot = null; S.paused = false;
+  return resumeRun(data);
+}
+/* (the part of it a test bot's story run uses too: it leaves the bot in charge) */
+function resumeRun(data) {
   try {
-    if (!data || data.v !== 1 || !data.run || !data.run.m || !Array.isArray(data.run.tiles)) return false;
-    S.demo = false; S.sim = false; S.bot = null; S.paused = false;
     if (data.run.mode === 'boss') { uiHide(); newRun('boss'); return true; }
     /* fill in anything a snapshot from an older version of the page does not have yet */
     const mode = data.run.mode === 'normal' ? 'normal' : 'joy';
@@ -737,8 +789,9 @@ function simRun(opt) {
   const jm = opt.mode === 'joy';
   S.bot = jm ? null : opt.skill || { react: 0.85, delay: 0.05 };
   if (opt.econ) Object.assign(ECON, opt.econ);
-  newRun(opt.mode || 'normal');
-  const levels = [], maxL = opt.maxLevel || 40, trace = {};
+  const lost = [];
+  if (opt.story) { S.simStory = blankStory(); newRun('normal', true); } else newRun(opt.mode || 'normal');
+  const levels = [], maxL = opt.maxLevel || (opt.story ? 99 : 40), trace = {};
   let wait = 0, lvLaunch = 0, lvDrain = 0, stall = false, tapAcc = 0;
   for (let guard = 0; guard < 6e6; guard++) {
     if (S.screen === 'play' || S.screen === 'clear') {
@@ -780,9 +833,10 @@ function simRun(opt) {
       }
       chooseUpgrade(pickI);
     } else if (S.screen === 'revive') doRevive();
+    else if (S.screen === 'over' && opt.story && !run.storyWon && lost.length < (opt.maxTries || 80)) { lost.push(run.level); storyRetry(); lvLaunch = run.launches; lvDrain = run.drains; }
     else break;
   }
-  const res = { level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
+  const res = { lost, won: !!run.storyWon, level: run.level, total: run.total, time: Math.round(run.time), stall, over: S.screen === 'over', dunks: run.dunks, fevers: run.fevers, nudges: run.nudges, hits: run.hitN, feeds: run.feeds || 0, fedDunks: run.fedDunks || 0, padHits: run.padHits || 0, age: run.ageSum, drains: run.drains, launches: run.launches, ups: run.upList.slice(), levels, trace };
   S.sim = false; S.fxOn = keep.fx; S.bot = null;
   return res;
 }
@@ -885,6 +939,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

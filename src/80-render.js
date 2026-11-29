@@ -12,7 +12,7 @@ const SKIN = {
   twin: { f: '#d84dff', s: '#7a1fa8', t: '#fff' },
   mag: { f: '#7c5cff', s: '#ff3e7f', t: '#fff' },
 };
-let cv = null, ctx = null, stCv = null, stKey = 0;
+let cv = null, ctx = null, stCv = null, stKey = 0, stLook = -1;
 const view = { k: 1, s: 1 };
 const BTN_PAUSE = { x: LW - 38, y: 4, w: 28, h: 26 }, BTN_SND = { x: LW - 70, y: 4, w: 28, h: 26 };
 
@@ -57,7 +57,8 @@ function buildStatic() {
   const k = view.k;
   if (!stCv) stCv = document.createElement('canvas');
   stCv.width = Math.ceil(FW * k); stCv.height = Math.ceil(FH * k);
-  stKey = k;
+  stKey = k; stLook = themeIx();
+  const T = THEMES[stLook];
   const c = stCv.getContext('2d');
   c.setTransform(k, 0, 0, k, 0, 0);
   c.clearRect(0, 0, FW, FH);
@@ -68,20 +69,22 @@ function buildStatic() {
     c.beginPath();
     c.moveTo(0, GEO.sy - 6); c.lineTo(WL, GEO.sy); c.lineTo(GEO.ex, GEO.ey);
     c.lineTo(FL.lx - 5, FL.y + 6); c.lineTo(FL.lx - 5, FH); c.lineTo(0, FH); c.closePath();
-    c.fillStyle = PUNCH; c.fill();
+    c.fillStyle = T.apron; c.fill();
     c.save(); c.clip();
-    c.strokeStyle = 'rgba(16,21,74,.15)'; c.lineWidth = 8;
+    c.strokeStyle = T.stripe; c.lineWidth = 8;
     for (let x = -220; x < 160; x += 22) { c.beginPath(); c.moveTo(x, FH); c.lineTo(x + 170, FH - 170); c.stroke(); }
     c.restore();
     c.restore();
   }
-  /* the court: one blue floor, darker key and three-point zone, lighter centre circle, painted lines */
-  wallPath(c, true); c.fillStyle = COURT; c.fill();
+  /* the court: one floor in the colour of its look, darker key and three-point zone, lighter centre circle, the
+     look's own pattern laid faintly over them, and the painted lines on top */
+  wallPath(c, true); c.fillStyle = T.floor; c.fill();
   c.save(); wallPath(c, true); c.clip();
-  c.fillStyle = COURT_D; rr(c, 142, -30, 136, 206, 18); c.fill();
+  c.fillStyle = T.dark; rr(c, 142, -30, 136, 206, 18); c.fill();
   c.beginPath(); c.arc(FW / 2, 770, 262, 0, TAU); c.fill();
-  c.fillStyle = COURT_L; circ(c, FW / 2, 332, 72); c.fill();
-  c.strokeStyle = 'rgba(255,248,234,.4)'; c.lineWidth = 3;
+  c.fillStyle = T.light; circ(c, FW / 2, 332, 72); c.fill();
+  if (T.deco) { c.save(); T.deco(c); c.restore(); }
+  c.strokeStyle = T.line; c.lineWidth = 3;
   rr(c, 142, -30, 136, 206, 18); c.stroke();
   c.beginPath(); c.arc(FW / 2, 176, 68, 0, Math.PI); c.stroke();
   circ(c, FW / 2, 332, 72); c.stroke();
@@ -480,7 +483,7 @@ function drawTapZones(c) {
 }
 
 function drawField(c) {
-  if (!stCv || stKey !== view.k) buildStatic();
+  if (!stCv || stKey !== view.k || stLook !== themeIx()) buildStatic();
   c.drawImage(stCv, 0, 0, stCv.width, stCv.height, 0, 0, stCv.width / view.k, stCv.height / view.k);
   if (bonus()) drawBonusGlow(c); else if (run.feverT > 0) drawFever(c);
   if (!S.demo && run.mode === 'normal' && run.level === 1 && run.tut.launched && !run.tut.flipped && balls.length) drawTapZones(c);
@@ -569,7 +572,7 @@ function drawHUD(c) {
   c.fillStyle = INK; c.fillRect(0, 0, LW, HUD_H);
   c.textAlign = 'left'; c.textBaseline = 'middle';
   c.font = '400 16px ' + FD; c.fillStyle = bonus() ? SUN : PAPER;
-  const lv = bonus() ? 'BÀN THƯỞNG' : 'MÀN ' + run.level;
+  const lv = bonus() ? 'BÀN THƯỞNG' : 'MÀN ' + run.level + (story() ? '/' + storyLast() : '');
   c.fillText(lv, 12, 18);
   const lw = c.measureText(lv).width;
   c.font = '800 12px ' + FB;

@@ -49,8 +49,10 @@ function targetFor(L) {
     return nice(j);
   }
   let t = ECON.T1;
-  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + ECON.creep * (i - 2));
-  return nice(t);
+  /* (the story's targets creep up more slowly and stop creeping after a while; see 71-story.js) */
+  const tale = story(), creep = tale ? STORY.creep : ECON.creep, cap = tale ? STORY.cap : Infinity;
+  for (let i = 2; i <= L; i++) t *= ECON.INFL * (ECON.D + ECON.bump * Math.pow(ECON.bumpK, i - 2) + creep * Math.min(i - 2, cap));
+  return nice(tale ? t * storyEase(L) : t);
 }
 function addBase() { return unit(run.level) * run.m.add; }
 /* which note a hit plays. Normally it climbs with the combo; in joy the combo never breaks, so there the hits run up a
@@ -115,6 +117,7 @@ function loadBest() {
         if (sg.n > (S.prof.st.bounces || 0)) S.prof.st.bounces = Math.floor(sg.n);
         S.prof.hs = { normal: rows(obj(p.hs).normal), joy: rows(obj(p.hs).joy) };
         S.prof.arena = p.arena ? arenaLoad(p.arena) : null;
+        S.prof.story = storyFromSave(p.story);
       } else {
         /* a save from before there was a table: keep its records, marked as old */
         if (S.best.level > 1) S.prof.hs.normal.push({ id: 1, l: S.best.level, t: S.best.total, n: 0, d: 0, old: 1 });
@@ -141,8 +144,10 @@ function blankRun(mode) {
     tut: {}, time: 0, launches: 0, drains: 0, mile: 0, hitN: 0, ageSum: 0, nudges: 0,
   };
 }
-function newRun(mode) {
+function newRun(mode, tale) {
   run = blankRun(mode);
+  /* (a run of the story is a timed run that carries this) */
+  if (tale) run.story = { t0: Date.now() };
   ballBegin();
   if (mode !== 'boss') retroAwards();
   balls.length = 0; pend.length = 0;
@@ -182,7 +187,7 @@ function startLevel(L) {
   if (!S.demo) {
     if (!S.sim) {
       if (joy()) { if (L > S.best.joy) { S.best.joy = L; saveBest(); } }
-      else if (L > S.best.level) { S.best.level = L; saveBest(); }
+      else if (!story() && L > S.best.level) { S.best.level = L; saveBest(); }
     }
     if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
     else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
@@ -198,6 +203,7 @@ function startLevel(L) {
     else if (live() && L >= 3 && run.ballPb > 0 && !(S.prof.tut.chip2 >= 1)) { learnt('chip2'); learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Nền vàng đầy dần khi nó tiến gần kỷ lục của bạn', 6, true); }
     else if (live() && L >= 3 && !(run.ballPb > 0) && !(S.prof.tut.chip >= 1)) { learnt('chip'); say('Ô bên phải: quả bóng to nhất của lượt này. Từ lượt sau, nền vàng cho biết nó đã gần kỷ lục chưa', 6, true); }
   }
+  if (story()) storyOnLevel(L);
 }
 
 /* ---------- tray ---------- */
@@ -626,7 +632,7 @@ function updateClear(rdt) {
     }
   } else if (S.clearStage === 2) {
     S.endT -= rdt;
-    if (S.endT <= 0) { S.clearStage = 3; openUpgrade(); }
+    if (S.endT <= 0) { S.clearStage = 3; if (story() && bossLv()) storyBossDown(); else openUpgrade(); }
   }
 }
 /* the buzzer: balls still up pay half their number, and that last payout can still clear the level */
@@ -642,8 +648,10 @@ function timeUp() {
 function offerRare() { return staged() && isBossLevel(run.level); }
 function openUpgrade() {
   S.screen = 'upgrade'; S.rerollN = 0; S.offer = rollOffer(3, offerRare());
-  if (run.total > S.best.total && !S.sim && !joy()) S.best.total = run.total;
+  if (run.total > S.best.total && !S.sim && !joy() && !story()) S.best.total = run.total;
   if (live()) { hsUpsert(); saveBest(); }
+  /* (the story remembers that this table is won, so a player who leaves now comes back to its cards) */
+  if (story()) storyAutoSave();
   uiShow('up');
 }
 function chooseUpgrade(i) {
@@ -652,6 +660,8 @@ function chooseUpgrade(i) {
   applyUp(u); Sfx.card();
   onCard();
   S.offer = null; uiHide();
+  /* the story's card for a new try at a chapter: the chapter begins again with it */
+  if (story() && run.story.boost) { storyBoosted(); return; }
   /* after every few levels a bonus table comes first; it starts the next level itself when it is over */
   if (bonusAfter(run.level)) startBonus(); else startLevel(run.level + 1);
 }
@@ -676,6 +686,7 @@ function doRevive() {
 }
 function gameOver() {
   S.screen = 'over'; S.coach = null;
+  if (story()) { storyFail(); uiShow('over'); return; }
   if (!S.sim) { if (run.total > S.best.total) S.best.total = run.total; ballSave(); peak('maxCombo', run.maxCombo); run.rank = hsUpsert(); saveBest(); }
   uiShow('over');
 }
