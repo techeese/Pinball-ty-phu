@@ -368,7 +368,7 @@ function onCard() {
   if (!live()) return;
   const kinds = {};
   let n = 0;
-  for (const t of run.tiles) if (t && t.type !== 'norm' && !kinds[t.type]) { kinds[t.type] = 1; n++; }
+  for (const t of run.tiles) if (t) for (const k of fxList(t.type)) if (!kinds[k]) { kinds[k] = 1; n++; }
   if (n >= 3) award('balls3');
   if (n >= 5) award('balls5');
   if (n >= 7) award('allballs');

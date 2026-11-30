@@ -72,7 +72,10 @@ function banner(a, b, dur) { if (S.sim) return; S.banner = { a, b, t: 0, dur }; 
 function ballFx(b, dt) {
   /* Đấu Trùm, BỐC LỬA: every ball burns */
   if (run.feverT > 0 && arena() && Math.random() < dt * 34) puff(b.x + rnd(-6, 6), b.y + rnd(-6, 6), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7.5), 0.34, rnd(-20, 20), rnd(-80, -24));
-  switch (b.type) {
+  /* (a ball that carries several effects trails each of them, each a little less often) */
+  const fx = b.type.indexOf('+') > 0 ? b.type.split('+') : null, n = fx ? fx.length : 1;
+  if (fx) dt /= Math.sqrt(n);
+  for (let i = 0; i < n; i++) switch (fx ? fx[i] : b.type) {
     case 'fire': if (Math.random() < dt * 40) puff(b.x + rnd(-5, 5), b.y + rnd(-5, 5), Math.random() < 0.5 ? '#ff3b30' : SUN, rnd(4, 7), 0.35, rnd(-20, 20), rnd(-70, -20)); break;
     case 'gold': if (Math.random() < dt * 14) puff(b.x + rnd(-11, 11), b.y + rnd(-11, 11), PAPER, rnd(2, 3.5), 0.4, 0, 0); break;
     case 'ghost': if (Math.random() < dt * 16) puff(b.x + rnd(-6, 6), b.y + rnd(-6, 6), 'rgba(255,255,255,.7)', rnd(4, 7), 0.5, 0, -20); break;

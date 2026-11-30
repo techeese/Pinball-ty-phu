@@ -201,6 +201,32 @@ là 34 đến 66%.
 Mỗi loại bóng đặc biệt có một thẻ riêng (Sét lan, Lửa lớn, Vàng ròng, Ma lì, Ngòi ngắn, Thêm anh em, Nam châm
 mạnh), chỉ chia cho khay đang có loại bóng đó: xem cuối danh sách `UPS` trong `src/60-upgrades.js`.
 
+### Gộp hai bóng đặc biệt: quả mới mang hiệu ứng của cả hai
+
+Trước bản 24, một số trong khay chỉ có một hiệu ứng. Gộp hai bóng đặc biệt thì quả nằm yên giữ hiệu ứng của nó, còn
+hiệu ứng của quả được kéo sang biến mất mà không báo gì: kéo Lửa vào Vàng ra Vàng, kéo ngược lại ra Lửa. Đếm bằng bot
+trên 100 màn Cốt truyện: mỗi lượt lấy trung bình 27 thẻ bóng đặc biệt và mất 22 hiệu ứng trong số đó vì gộp (8 lượt).
+
+Nay quả gộp mang hiệu ứng của cả hai, và cứ thế cộng thêm khi gộp tiếp, tới đủ cả bảy (`fxJoin`, `ECON.fxMax`). Loại
+của một số là một chuỗi như `gold+fire`, theo thứ tự hiệu ứng đến; mọi chỗ từng hỏi «bóng này có phải bóng X» giờ
+hỏi `fxHas(type, 'X')`. Hiệu ứng mà cả hai cùng có chỉ tính một lần.
+
+- **Nhìn là biết.** Quả bóng mang nhiều hiệu ứng được tô thành từng múi, mỗi múi một màu của một hiệu ứng (`drawBall`).
+  Lúc đang kéo một bóng đặc biệt lên một bóng đặc biệt khác, phía trên ngón tay hiện sẵn kết quả («= VÀNG + LỬA», hoặc
+  «ĐÃ CÓ VÀNG» khi không thêm được gì). Gộp xong có dòng chữ tên quả mới, và lần đầu có một câu giải thích.
+- **Bản sao của Bóng Đôi vẫn chỉ là bóng Đôi** (`ECON.fxTwin`). Đây là chỗ sức mạnh nhân lên: một bản sao của quả bóng
+  bảy hiệu ứng trả tiền như một quả bảy hiệu ứng. Đo bằng bot ưu tiên thẻ bóng đặc biệt chơi 100 màn Cốt truyện, nơi
+  chỉ tiêu bám theo sức người chơi nên chỉ tiêu tới được cho biết lượt chơi mạnh tới đâu: nếu bản sao mang đủ hiệu
+  ứng, chỉ tiêu ở màn 99 cao hơn khoảng 25 lần so với luật cũ (14 lượt); bản sao là bóng Đôi thường thì chênh chưa
+  tới 2 lần, nằm trong sai số của phép đo (8 lượt).
+- **Độ khó.** Ở Vô tận, bot chọn thẻ ngẫu nhiên tới màn 24 như trước (trung vị, 12 lượt mỗi luật). Bot ưu tiên thẻ
+  bóng đặc biệt tới màn 25 thay vì 21 (10 lượt): trước đây dồn thẻ vào bóng đặc biệt còn thua chọn bừa, vì gộp cứ
+  làm mất hiệu ứng. Ở Cốt truyện, chỉ tiêu bám theo sức người chơi nên mạnh lên bao nhiêu thì chỉ tiêu lên bấy nhiêu:
+  với cả hai luật, bot đó không có màn nào sau màn 20 qua bằng một lần vào rổ, và một màn mất khoảng 38 giây. Bot chọn
+  thẻ ngẫu nhiên thua ở Phần 1 khoảng 1,1 lần mỗi truyện thay vì 2 (20 lượt), ở Phần 2 vẫn 0,2 lần.
+
+`node test/fx.cjs` kiểm 16 điều về phần này.
+
 ### Thẻ nào lấy cũng có tác dụng
 
 Rà lại cả 45 thẻ (lấy từng thẻ lần 1, lần 2... rồi đo đúng chỗ game dùng tới nó) thì có ba thẻ từng lấy xong mà
@@ -274,7 +300,7 @@ nhiên cũng vậy.
 | `src/71-story.js` … `75-story-kit.js` | Cốt truyện: luật, tiến độ và số «bản» (`71`), mười kiểu sân (`72`), bút vẽ truyện tranh (`73`), nội dung truyện (`74`), đội hình mẫu do `test/storykit.cjs` sinh ra (`75`) |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
-| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất), `cards.cjs` (thẻ nào cũng có tác dụng), `joymode.cjs` (Sảng khoái: 1 bóng, bàn thưởng, màn trùm), `story.cjs` (Cốt truyện, truyện tranh, sân theo chương) và `late.cjs` (số mua lớn theo khay, hiệp phụ) kiểm thử tương tác; `storykit.cjs` sinh đội hình mẫu của Cốt truyện; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
+| `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất), `cards.cjs` (thẻ nào cũng có tác dụng), `joymode.cjs` (Sảng khoái: 1 bóng, bàn thưởng, màn trùm), `story.cjs` (Cốt truyện, truyện tranh, sân theo chương), `late.cjs` (số mua lớn theo khay, hiệp phụ) và `fx.cjs` (bóng mang nhiều hiệu ứng) kiểm thử tương tác; `storykit.cjs` sinh đội hình mẫu của Cốt truyện; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |
 
 ```bash
 ./build.sh                                   # cần bash, node và python3

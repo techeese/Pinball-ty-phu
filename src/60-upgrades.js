@@ -8,7 +8,7 @@ function plainTile() {
   return best;
 }
 function imbue(type) { const t = plainTile(); if (t) { t.type = type; t.pop = 1; } }
-function hasBall(type) { return run.tiles.some((t) => t && t.type === type); }
+function hasBall(type) { return run.tiles.some((t) => t && fxHas(t.type, type)); }
 const ballUp = (type, what) => ({
   id: type, rar: 1, name: BALL_NAME[type], ic: ['ball', type],
   desc: 'Số thường lớn nhất trong khay hoá ' + BALL_NAME[type] + '. ' + what,

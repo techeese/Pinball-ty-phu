@@ -18,7 +18,7 @@
    Measured with bots that pick cards at random: see the README. */
 /* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
    (put up by one with every release) */
-const BUILD = 23;
+const BUILD = 24;
 const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
   /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
      `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:

@@ -315,7 +315,7 @@ function previewPlain() {
 function cardHeld(u) {
   const n = cnt(u.id);
   /* (a ball card makes one more ball of its kind each time: what counts is how many the tray holds) */
-  if (BALL_NAME[u.id]) { const k = run.tiles.filter((t) => t && t.type === u.id).length; return k ? ' · khay có ' + k + ' quả' : ''; }
+  if (BALL_NAME[u.id]) { const k = run.tiles.filter((t) => t && fxHas(t.type, u.id)).length; return k ? ' · khay có ' + k + ' quả' : ''; }
   if (u.max === 1) return '';
   if (u.max > 1) return ' · đang có ' + n + '/' + u.max;
   return n ? ' · đang có ' + n + ', cộng dồn' : ' · cộng dồn';
@@ -955,7 +955,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, buyTop, storyAim, storyUp, storyPaceNote, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, buyTop, storyAim, storyUp, storyPaceNote, fxList, fxHas, fxMain, fxJoin, fxName, newBall, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

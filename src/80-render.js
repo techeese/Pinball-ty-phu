@@ -99,14 +99,23 @@ function buildStatic() {
 }
 
 /* ---------- balls ---------- */
+/* (a ball that carries several effects is painted in as many wedges, one in the colour of each) */
+const SKIN_MIX = { s: 'rgba(16,21,74,.42)', t: '#fff' };
 function drawBall(c, x, y, r, type, label, rot, sc, alpha) {
-  const sk = SKIN[type] || SKIN.norm;
+  const mix = type && type.indexOf('+') > 0 ? type.split('+') : null;
+  const sk = mix ? SKIN_MIX : SKIN[type] || SKIN.norm;
   c.save();
   c.translate(x, y);
   if (sc && sc !== 1) c.scale(sc, sc);
   if (alpha !== undefined && alpha < 1) c.globalAlpha = alpha;
   c.fillStyle = SHADOW; circ(c, 1.5, 3, r); c.fill();
-  c.fillStyle = sk.f; circ(c, 0, 0, r); c.fill();
+  if (mix) {
+    const n = mix.length, a0 = (rot || 0) - Math.PI / 2 - Math.PI / n;
+    for (let i = 0; i < n; i++) {
+      c.fillStyle = (SKIN[mix[i]] || SKIN.norm).f;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0 + (i / n) * TAU, a0 + ((i + 1) / n) * TAU + 0.03); c.closePath(); c.fill();
+    }
+  } else { c.fillStyle = sk.f; circ(c, 0, 0, r); c.fill(); }
   c.save();
   circ(c, 0, 0, r - 0.5); c.clip();
   c.rotate(rot || 0);
@@ -128,7 +137,7 @@ function drawBall(c, x, y, r, type, label, rot, sc, alpha) {
 function drawTrail(c, b) {
   const tr = b.trail, n = tr.length;
   if (n < 4) return;
-  c.fillStyle = (SKIN[b.type] || SKIN.norm).f;
+  c.fillStyle = (SKIN[fxMain(b.type)] || SKIN.norm).f;
   for (let i = 0; i < n - 2; i += 2) {
     const u = i / n;
     c.globalAlpha = 0.04 + 0.22 * u;
@@ -795,7 +804,7 @@ function drawTray(c) {
          Joy rings it in its heat colour; otherwise a dashed ring says "this one is up" */
       const ob = ballOf(t), tr = ob && soft() ? Math.min(ob.tier, 6) : 0;
       if (tr) { c.lineWidth = 3; c.strokeStyle = TIER_COL[tr]; circ(c, cx, cy, br + 1.5); c.stroke(); }
-      else if (!soft()) { c.setLineDash([3, 4]); c.lineWidth = 2; c.strokeStyle = SKIN[t.type].f; circ(c, cx, cy, br + 1); c.stroke(); c.setLineDash([]); }
+      else if (!soft()) { c.setLineDash([3, 4]); c.lineWidth = 2; c.strokeStyle = SKIN[fxMain(t.type)].f; circ(c, cx, cy, br + 1); c.stroke(); c.setLineDash([]); }
       if (ob || soft()) drawBall(c, cx, cy, br - (soft() ? 2 : 4), t.type, fmtS(ob ? ob.v : t.v), 0.35, sc + (ob ? 0.12 * ob.pop : 0));
       if (ob && ob.id === lvl.lead && S.screen === 'play' && (lvl.clutchT > 0 || balls.length > 1)) drawCrown(c, cx, cy - br + 1, 0.82);
     } else {
@@ -869,6 +878,19 @@ function drawDrag(c) {
   const t = run.tiles[d.i];
   if (!t) return;
   drawBall(c, d.x, d.y - 30, 25, t.type, fmtS(t.v), 0.35, 1, t.st === 'ready' ? 1 : 0.55);
+  /* held over a number it can merge with: what the new ball will carry, when that is more than either has now */
+  const g = trayGeom();
+  for (let j = 0; j < g.n; j++) {
+    const o = run.tiles[j];
+    if (j === d.i || !o || !canMerge(t, o) || !hitRect(slotRect(j, g), d, 3)) continue;
+    const res = fxJoin(o.type, t.type);
+    if (res === 'norm' || (t.type !== 'norm' && o.type !== 'norm') === false) break;
+    const label = res === o.type ? 'ĐÃ CÓ ' + fxName(t.type).replace(/^BÓNG /, '') : '= ' + fxName(res);
+    const px = 12.5, w = Math.min(LW - 16, label.length * px * 0.62 + 22), x = clamp(d.x, w / 2 + 8, LW - w / 2 - 8), y = d.y - 30 - 25 - 16;
+    rr(c, x - w / 2, y - 11, w, 22, 11); c.fillStyle = INK; c.fill(); c.lineWidth = 2; c.strokeStyle = SKIN[fxMain(res)].f; c.stroke();
+    txt(c, label, x, y, px, PAPER, null, 0, FB, 800);
+    break;
+  }
 }
 function drawBanner(c) {
   const b = S.banner;

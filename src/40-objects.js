@@ -72,9 +72,9 @@ function hitObject(o, b, nx, ny, px, py) {
   if (HEAT.on) { const r = heatRec(); if (o.y < 250) r.hitHi++; else r.hitLo++; if (b.shot && !b.shot.first) { b.shot.first = o.y; b.shot.kind = o.kind; } }
   const cx = px !== undefined ? px : o.x + nx * o.r, cy = px !== undefined ? py : o.y + ny * o.r;
   triggerObj(o, b, true);
-  if (b.type === 'fire' && (o.kind === 'add' || o.kind === 'peg')) { for (let i = 0; i < run.m.fire; i++) triggerObj(o, b, false); spark(cx, cy, '#ff3b30', 6, 240, 0.35); }
-  if (b.type === 'zap') zapChain(o, b);
-  if (b.type === 'bomb' && ++b.bombN >= run.m.bombN) { b.bombN = 0; explode(b); }
+  if (fxHas(b.type, 'fire') && (o.kind === 'add' || o.kind === 'peg')) { for (let i = 0; i < run.m.fire; i++) triggerObj(o, b, false); spark(cx, cy, '#ff3b30', 6, 240, 0.35); }
+  if (fxHas(b.type, 'zap')) zapChain(o, b);
+  if (fxHas(b.type, 'bomb') && ++b.bombN >= run.m.bombN) { b.bombN = 0; explode(b); }
   spark(cx, cy, OBJ_COL[o.kind] || PAPER, o.kind === 'peg' ? 4 : 8, 260, 0.4);
   if (o.kind === 'bar' || o.kind === 'rotor') { ring(cx, cy, 4, 24, 0.22, PAPER, 3); shake(1.6); }
   else if (o.kind !== 'peg') { ring(o.x, o.y, o.r + 2, o.r + 17, 0.25, PAPER, 3); shake(o.kind === 'pig' ? 3 : 1.6); }
@@ -297,7 +297,7 @@ function popClone(b) {
   if (S.screen !== 'play') return;
   const pay = Math.floor(b.v);
   popup(b.x, b.y - 18, '+$' + fmt(pay), SUN, 15, 1);
-  spark(b.x, b.y, SKIN[b.type].f, 10, 300, 0.5); ring(b.x, b.y, 6, 40, 0.3, PAPER, 3);
+  spark(b.x, b.y, SKIN[fxMain(b.type)].f, 10, 300, 0.5); ring(b.x, b.y, 6, 40, 0.3, PAPER, 3);
   bank(pay, b.x, b.y);
 }
 /* joy: two balls knocking together both gain a share of the bigger one, so more balls on the table means faster growth

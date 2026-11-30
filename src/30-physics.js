@@ -221,7 +221,7 @@ function tick(h) {
     if (b.portCd > 0) b.portCd -= h;
     if (b.life > 0) { b.life -= h; if (b.life <= 0) { popClone(b); continue; } }
     b.vy += g * h;
-    if (b.type === 'mag' && !b.launch && b.flight <= 0) magnetPull(b, h);
+    if (fxHas(b.type, 'mag') && !b.launch && b.flight <= 0) magnetPull(b, h);
     const py = b.y;
     b.x += b.vx * h; b.y += b.vy * h;
     b.rot += (b.vx * h) / b.r;

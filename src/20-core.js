@@ -12,6 +12,12 @@ const ECON = { T1: 12, INFL: 2, D: 1.1, creep: 0.03, bump: 0.45, bumpK: 0.78, co
      purchase by purchase: see buyVal for why not. An extra period lasts reviveT seconds, and the balls that were up at
      the buzzer come back into it with reviveKeep of the number they had reached */
   buyDiv: 32, buyDivMin: 16, buyLock: 1, reviveT: 45, reviveKeep: 0.5,
+  /* how many effects one ball may carry (see fxJoin; 1: as it was, the number dropped onto keeps its own), and
+     whether the brothers of a twin ball carry its other effects too. They do not: a brother that is a copy of a ball
+     with seven effects pays like one, and bots that took every ball card drove their targets some twenty times higher
+     by table 100 that way; with brothers that are plain twins, as they always were, a run that stacks effects is about
+     as strong as one that could not (see README) */
+  fxMax: 7, fxTwin: 0,
   /* the no-lose "joy" mode has its own, much taller targets: balls never fall there, so a level is one long climb */
   jT1: 5000, jD: 2.2, jCreep: 0,
   /* there every touch also grows a ball by a share of itself (jPct per unit of the usual "+"), and two balls knocking
@@ -22,6 +28,25 @@ const INK = '#10154a', PAPER = '#fff8ea', SUN = '#ffc928', PUNCH = '#ff3e7f', MI
 const COURT = '#2b44e0', COURT_D = '#2238c6', COURT_L = '#3d58f2';
 const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BALL_NAME = { norm: 'Bóng thường', fire: 'Bóng Lửa', gold: 'Bóng Vàng', ghost: 'Bóng Ma', zap: 'Bóng Sét', bomb: 'Bóng Bom', twin: 'Bóng Đôi', mag: 'Bóng Nam Châm' };
+/* A ball's effects. A number has one kind ('norm': none) until it is merged with another special one; then it carries
+   the effects of both, written 'gold+fire' in the order they came (the first is the one it had). Merging used to keep
+   the effect of the number that was dropped onto and throw the other away without a word: over a story of a hundred
+   tables a bot took 27 ball cards and lost 22 of their effects that way. */
+const FX_SHORT = { fire: 'Lửa', gold: 'Vàng', ghost: 'Ma', zap: 'Sét', bomb: 'Bom', twin: 'Đôi', mag: 'Nam châm' };
+function fxList(type) { return !type || type === 'norm' ? [] : type.split('+'); }
+function fxHas(type, k) { return type === k || (type.length > k.length && ('+' + type + '+').indexOf('+' + k + '+') >= 0); }
+function fxMain(type) { const i = type.indexOf('+'); return i < 0 ? type : type.slice(0, i); }
+function fxJoin(a, b) {
+  const out = fxList(a);
+  for (const k of fxList(b)) if (out.indexOf(k) < 0 && out.length < Math.max(1, ECON.fxMax)) out.push(k);
+  return out.length ? out.join('+') : 'norm';
+}
+/* what to call such a ball in a word or three: 'BÓNG LỬA', 'VÀNG + LỬA', 'VÀNG + LỬA + MA +2' */
+function fxName(type) {
+  const l = fxList(type);
+  if (l.length <= 1) return (BALL_NAME[type] || '').toUpperCase();
+  return (l.slice(0, 3).map((k) => FX_SHORT[k] || k).join(' + ') + (l.length > 3 ? ' +' + (l.length - 3) : '')).toUpperCase();
+}
 const SAVE_KEY = 'pinball-ty-phu-v1';
 
 const S = {
@@ -367,7 +392,7 @@ function doBuy() {
     if (!ballOf(run.tiles[pr[0]]) && ballOf(run.tiles[pr[1]])) pr.reverse();
     const keep = run.tiles[pr[0]], gone = run.tiles[pr[1]];
     const bk = ballOf(keep), bg = ballOf(gone);
-    keep.v *= 2; keep.pop = 1; if (keep.type === 'norm') keep.type = gone.type;
+    keep.v *= 2; keep.pop = 1; keep.type = fxJoin(keep.type, gone.type);
     if (bk && bg) {
       bolt(bg.x, bg.y, bk.x, bk.y); ring(bk.x, bk.y, 8, 46, 0.35, SUN, 4);
       bk.v += bg.v; bk.base += bg.base; bk.type = keep.type; bk.pop = 1; bg.dead = true;
@@ -399,9 +424,16 @@ function canMerge(a, b) { return !!a && !!b && a !== b && a.v === b.v && a.st ==
 function doMerge(i, j) {
   const a = run.tiles[i], b = run.tiles[j];
   if (!canMerge(a, b)) return false;
-  b.v *= 2; if (b.type === 'norm') b.type = a.type;
+  /* two special numbers: the new one carries the effects of both (an effect they both had counts once) */
+  const mixed = a.type !== 'norm' && b.type !== 'norm', was = b.type;
+  b.v *= 2; b.type = fxJoin(b.type, a.type);
   b.pop = 1; run.tiles[i] = null; run.tut.merged = true;
   bump('merges');
+  if (mixed && live()) {
+    const g = trayGeom(), r = slotRect(j, g);
+    popup(clamp(r.x + r.w / 2, 70, FW - 70), FH - 22, b.type === was ? 'ĐÃ CÓ ' + fxName(a.type).replace(/^BÓNG /, '') : fxName(b.type), SKIN[fxMain(b.type)].f, 14, 1.5);
+    if (b.type !== was && !(S.prof.tut.mix >= 1)) { learnt('mix'); say('Hai bóng đặc biệt gộp lại: quả mới mang hiệu ứng của cả hai, mỗi màu một hiệu ứng', 5.5, balls.length > 0); }
+  }
   if (b.v >= baseVal() * 32) award('tile32');
   if (b.v >= baseVal() * 1024) award('tile1k');
   if (b.v === 2048) award('n2048');
@@ -433,7 +465,7 @@ function newBall(tile, v, type) {
   const ty = tile ? tile.type : type || 'norm';
   return {
     id: ballSeq++, x: 0, y: 0, vx: 0, vy: 0, r: BALL_R, v: tile ? tile.v : v, type: ty, tile: tile ? tile.id : 0, clone: !tile,
-    rot: 0, pop: 0, age: 0, hits: 0, launch: true, noFlip: true, saveT: 3.2, ghost: ty === 'ghost' ? run.m.ghost : 0, dunkCd: 0, dunks: 0, bombN: 0,
+    rot: 0, pop: 0, age: 0, hits: 0, launch: true, noFlip: true, saveT: 3.2, ghost: fxHas(ty, 'ghost') ? run.m.ghost : 0, dunkCd: 0, dunks: 0, bombN: 0,
     trail: [], flight: 0, cannon: 0, held: null, stuckT: 0, ax: 0, ay: 0, dead: false,
     base: tile ? tile.v : v, tier: 0, clashCd: 0, portCd: 0, life: 0,
   };
@@ -462,11 +494,11 @@ function spawnBall(t) {
   const b = newBall(t);
   shoot(b); balls.push(b);
   spark(b.x, FH - 12, PAPER, 8, 260, 0.35);
-  if (t.type !== 'norm') popup(FW / 2, FH - 76, BALL_NAME[t.type].toUpperCase(), SKIN[t.type].f, 15, 1.1);
-  if (t.type === 'twin') {
-    /* one brother, or more with the card that goes with this ball */
+  if (t.type !== 'norm') popup(FW / 2, FH - 76, fxName(t.type), SKIN[fxMain(t.type)].f, 15, 1.1);
+  if (fxHas(t.type, 'twin')) {
+    /* one brother, or more with the card that goes with this ball (a brother is a plain twin: see ECON.fxTwin) */
     for (let i = 0; i < run.m.twin && balls.length < ballCap(); i++) {
-      const c = newBall(null, b.v, 'twin');
+      const c = newBall(null, b.v, ECON.fxTwin ? t.type : 'twin');
       shoot(c); c.vx = i ? rnd(-160, 160) : -b.vx; c.saveT = 0; c.base = b.base; balls.push(c);
     }
   }
@@ -569,7 +601,7 @@ function doDunk(b, h) {
   b.fed = 0;
   let pay = b.v * run.m.hoopMul * feverK();
   let tag = '';
-  if (b.type === 'gold') { pay *= run.m.gold; tag = 'VÀNG ×' + run.m.gold; }
+  if (fxHas(b.type, 'gold')) { pay *= run.m.gold; tag = 'VÀNG ×' + run.m.gold; }
   if (b.cannon > 0) { pay *= 1.5; b.cannon = 0; tag = 'ĐẠI BÁC ×1.5'; }
   pay = Math.floor(pay);
   /* the cú chốt: the crowned ball going in when its number covered everything the level still needed */
@@ -619,7 +651,7 @@ function drainBall(b) {
   b.dead = true; run.drains++; run.ageSum += b.age;
   shake(4); Sfx.drain();
   if (arena()) arenaLost(b);
-  spark(clamp(b.x, FL.lx, FL.rx), FH - 8, SKIN[b.type].f, 10, 260, 0.5);
+  spark(clamp(b.x, FL.lx, FL.rx), FH - 8, SKIN[fxMain(b.type)].f, 10, 260, 0.5);
   if (run.m.insure > 0) {
     const pay = Math.floor(b.v * run.m.insure);
     if (pay > 0) { popup(FW / 2, FH - 52, 'BẢO HIỂM +$' + fmt(pay), MINT, 14, 1.1); bank(pay, FW / 2, FH - 40); }
@@ -657,7 +689,7 @@ function cashOut(k) {
     if (b.held) { b.held.hold = null; b.held = null; }
     const pay = Math.floor(b.v * k);
     popup(b.x, b.y - 18, '+$' + fmt(pay), SUN, 15, 1);
-    spark(b.x, b.y, SKIN[b.type].f, 10, 300, 0.5); ring(b.x, b.y, 6, 40, 0.3, PAPER, 3);
+    spark(b.x, b.y, SKIN[fxMain(b.type)].f, 10, 300, 0.5); ring(b.x, b.y, 6, 40, 0.3, PAPER, 3);
     b.dead = true;
     bank(pay, b.x, b.y);
   }
@@ -776,8 +808,8 @@ function gameOver() {
 function payOf(b) {
   /* Đấu Trùm: what the ball's next touch on the boss takes off him, a whole flurry of it */
   if (arena()) return Math.floor(b.v * dmgK() * feverK() * streakK()) * flurryN();
-  if (lvl.boss) return Math.floor(b.v * dmgK() * feverK() * streakK() * (b.type === 'gold' ? run.m.gold : 1)) * flurryN();
-  return Math.floor(b.v * run.m.hoopMul * feverK() * (b.type === 'gold' ? run.m.gold : 1));
+  if (lvl.boss) return Math.floor(b.v * dmgK() * feverK() * streakK() * (fxHas(b.type, 'gold') ? run.m.gold : 1)) * flurryN();
+  return Math.floor(b.v * run.m.hoopMul * feverK() * (fxHas(b.type, 'gold') ? run.m.gold : 1));
 }
 /* Finds the ball whose next basket is worth the most. The target bar shows that amount as a pale stretch ahead of what is
    banked, and when it reaches the end of the bar the level hangs on one shot: ball and hoops light up (the cú chốt) */

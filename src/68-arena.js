@@ -350,7 +350,7 @@ function bossTouch(o, b) {
   if (b.shotK > 0 && b.cannon > 0) { k *= b.shotK; tag = (arena() ? 'CHUYỀN ×' : 'ĐẠI BÁC ×') + trimNum(b.shotK); if (!arena()) { bump('cannons'); award('cannonBoss'); } }
   if (b.slam > 0) { k *= b.slam; tag = 'ÚP RỔ ×' + b.slam; if (o.st === 'block') guardBreak(o); }
   /* the timed mode's golden ball pays double in a hoop: here it hits twice as hard */
-  if (!arena() && b.type === 'gold') { k *= run.m.gold; tag = (tag ? tag + ' · ' : '') + 'VÀNG ×' + run.m.gold; }
+  if (!arena() && fxHas(b.type, 'gold')) { k *= run.m.gold; tag = (tag ? tag + ' · ' : '') + 'VÀNG ×' + run.m.gold; }
   b.shotK = 0; b.slam = 0; b.cannon = 0;
   b.fl = { n: flurryN(), t: 0, nx: (b.x - o.x) / d, ny: (b.y - o.y) / d, k, i: 0 };
   b.held = o; b.vx = 0; b.vy = 0; b.stuckT = 0; b.lob = 0;

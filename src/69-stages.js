@@ -340,7 +340,7 @@ function lvBossBuzzer() {
       if (S.fxOn) shotFx(b.x, b.y, o.x, o.y);
       bossHurt(o, b.v * 0.5, { b, last: true, nx: (b.x - o.x) / d, ny: (b.y - o.y) / d });
     }
-    spark(b.x, b.y, SKIN[b.type].f, 10, 300, 0.5);
+    spark(b.x, b.y, SKIN[fxMain(b.type)].f, 10, 300, 0.5);
     b.dead = true;
   }
   balls.length = 0; pend.length = 0;
