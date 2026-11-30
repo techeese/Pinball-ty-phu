@@ -18,7 +18,7 @@
    Measured with bots that pick cards at random: see the README. */
 /* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
    (put up by one with every release) */
-const BUILD = 22;
+const BUILD = 23;
 const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
   /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
      `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:
@@ -36,7 +36,18 @@ const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0
      endless cards be taken, which keeps every number far inside what a number can hold. `lives`: a boss gives an
      extra period only to a run that holds fewer than this many (twenty bosses would otherwise leave a run that
      cannot be lost). */
-  planned: 20, fixed: 50, flat: 1.38, aim: 46, beta: 0.8, gmin: 0.85, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3 };
+  planned: 20, fixed: 50, flat: 1.38, aim: 46, beta: 0.8, gmin: 0.85, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3,
+  /* The written part has a pace too, from its second chapter on (table `from`), but only upwards: a table cleared
+     faster than `aim1` (seconds: at table `from`, rising evenly to the second number at table `fixed`) puts the next
+     target above the written curve, by the same power `beta` of the ratio, at most `fmax` times at once; a slower one
+     brings it back down, by `fmin` at most, and never below the curve. So the curve stays what it was for a run that
+     finds it hard, and stops being a walk for one that does not: before this, bots that picked the strongest cards
+     cleared four tables in ten of the third chapter in under eight seconds. */
+  from: 11, aim1: [15, 35], fmin: 0.5, fmax: 2.5, kmax: 1e9 };
+/* how many seconds a table is expected to take */
+function storyAim(L) { return L > STORY.fixed ? STORY.aim : lerp(STORY.aim1[0], STORY.aim1[1], clamp((L - STORY.from) / (STORY.fixed - STORY.from), 0, 1)); }
+/* how far above the written curve the run's own pace has put its targets (1: not at all) */
+function storyUp() { const u = run.story.up; return u && u.k > 1 ? u.k : 1; }
 /* the target of table L of the story, before it is rounded */
 function storyTarget(L) {
   let t = ECON.T1;
@@ -45,13 +56,20 @@ function storyTarget(L) {
     const a = run.story.tg;
     if (a && a.L > STORY.fixed) t = a.v * Math.pow(ECON.INFL * STORY.flat, L - a.L);
     else t *= Math.pow(ECON.INFL * STORY.flat, L - STORY.fixed);
-  }
+  } else t *= storyUp();
   return t * storyEase(L);
 }
-/* table L is about to be laid: past the written curve, its target is set by how the table before it went */
+/* table L is about to be laid: its target is set by how the table before it went (past the written curve altogether;
+   on the written curve, only by how far above it) */
 function storyPace(L) {
-  if (L <= STORY.fixed) return;
   const q = run.story, prev = L - 1, last = q.last;
+  if (L <= STORY.fixed) {
+    const k0 = q.up && q.up.L === prev ? q.up.k : 1;
+    let k = k0;
+    if (prev >= STORY.from && last && last.L === prev && !last.boss) k = clamp(k * clamp(Math.pow(storyAim(prev) / clamp(last.t, 6, 120), STORY.beta), STORY.fmin, STORY.fmax), 1, STORY.kmax);
+    q.up = { L, k, d: k > k0 * 1.02 ? 1 : k < k0 / 1.02 ? -1 : 0 };
+    return;
+  }
   /* (what the table before asked for, with whatever its chapter's lost runs took off it: a run that needed that help
      to get this far is not met with the full weight again) */
   const pv = storyTarget(prev);
@@ -59,6 +77,8 @@ function storyPace(L) {
   if (last && last.L === prev && !last.boss) g = clamp(STORY.flat * Math.pow(STORY.aim / clamp(last.t, 6, 120), STORY.beta), STORY.gmin, STORY.gmax);
   q.tg = { L, v: pv * ECON.INFL * g };
 }
+/* a word for a table's banner when the run's own pace has put its target up */
+function storyPaceNote() { const u = run.story.up; return u && u.L === run.level && run.level <= STORY.fixed && u.d > 0 ? ' (tăng vì bạn qua nhanh)' : ''; }
 /* a table of the story has been cleared: how long it took is what the next one is paced by */
 function storyCleared() {
   const boss = bossLv(), t = lvl.revived ? ECON.time + ECON.reviveT * 0.5 : run.timeMax - run.timeLeft;

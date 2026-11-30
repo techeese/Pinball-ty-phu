@@ -72,6 +72,15 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   sau 30 màn (`STORY.creep`, `STORY.cap`): từ màn 32 mỗi màn khó hơn màn trước khoảng 1,49 lần, trong khi ở Vô tận
   là 1,7 lần ở màn 22, chỗ bot thường thua, và còn tăng mãi. Chỉ tiêu màn 50 của Cốt truyện nhỏ hơn của Vô tận vài
   trăm nghìn lần.
+- **Chương 2 đến 5 có nhịp, nhưng chỉ đi lên** (`storyPace`, `storyAim`, `run.story.up`, từ bản 23). Đường độ khó viết
+  sẵn vừa sức bot chọn thẻ ngẫu nhiên nhưng quá nhẹ với người chơi giỏi: bot ưu tiên các thẻ mạnh qua 39% số màn
+  của chương 3 trong dưới 8 giây. Nên từ màn 11, màn nào qua nhanh hơn nhịp của truyện (`STORY.aim1`: 15 giây ở màn
+  11, tăng đều tới 35 giây ở màn 50) thì chỉ tiêu màn sau được nhân thêm một hệ số nằm trên đường viết sẵn (cùng luỹ
+  thừa 0,8 của tỉ số, mỗi lần nhiều nhất 2,5 lần); màn nào chậm hơn nhịp thì hệ số đó lùi lại (mỗi lần nhiều nhất một
+  nửa) và không bao giờ xuống dưới 1, tức là không bao giờ dễ hơn đường viết sẵn. Màn trùm không tính nhịp, chương 1
+  cũng không. Thua một lượt thì về màn đầu chương với hệ số của lúc đó, kèm mức giảm như cũ. Lần đầu chỉ tiêu bị
+  đẩy lên game nói rõ lý do, và băng tên màn ghi «tăng vì bạn qua nhanh». Sang màn 51, phần đi theo người chơi cả
+  hai chiều nối tiếp từ đúng chỉ tiêu của màn 50.
 - **Từ màn 51, độ khó đi theo người chơi** (`storyPace`, `storyCleared`). Một lượt chơi mang khay và thẻ qua 200 màn
   có thể mạnh hay yếu hơn mọi đường độ khó viết sẵn cả nghìn lần. Nên từ màn 51 chỉ tiêu của một màn bằng chỉ tiêu màn
   trước nhân với một bước: 1,38 lần (`STORY.flat`: tốc độ lớn lên của một bot chọn thẻ ngẫu nhiên, nên bot như vậy
@@ -107,13 +116,15 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   nó: một cái cho mỗi chương, «Một mạch» (qua một chương từ chương 3 trở đi mà không thua lần nào) và «Không vấp lần
   nào» (trọn Phần 1 mà không thua).
 
-Số đo từ bot chọn thẻ ngẫu nhiên chơi trọn 100 màn đang có, với luật mua của bản 22 (xem mục «Late game»): ở Phần 1
-bot thường thua khoảng 2 lần mỗi truyện (42 lượt gộp lại; từng mẫu 10 lượt dao động từ 1,1 tới 3,0), gần hết ở chương
-4 và 5, chỗ dốc nhất của đường viết sẵn; ở Phần 2 nó thua 0,3 lần (10 lượt). Bot vụng tay hơn thua khoảng 3 lần ở
-Phần 1 (18 lượt) và 0,2 lần ở Phần 2 (10 lượt). Ở Phần 2 một màn mất trung bình 40 đến 50 giây trên đồng hồ 60 giây
-tuỳ lượt, trùm ngã sau 7 đến 33 giây. Một trăm màn dài khoảng 55 đến 90 phút theo đồng hồ của game. Xuất phát từ đội
-hình mẫu, 6 bot chơi chương 6 đến 10 không thua lần nào. (Cận dưới 0,85 của bước độ khó là do các số này: ở 1,12 bot
-vụng thua 1,9 lần trong 50 màn của Phần 2.)
+Số đo từ bot chơi trọn 100 màn đang có, với luật mua của bản 22 và nhịp của bản 23. Bot chọn thẻ ngẫu nhiên thua
+khoảng 2 lần ở Phần 1 (24 lượt; cũng là con số lúc chưa có nhịp, 42 lượt), gần hết ở chương 4 và 5, chỗ dốc nhất của
+đường viết sẵn, và 0,4 lần ở Phần 2. Bot vụng tay hơn thua khoảng 3 lần ở Phần 1 và 0,1 lần ở Phần 2 (10 lượt). Bot
+ưu tiên các thẻ mạnh (10 lượt) thua 0,4 lần trong cả 100 màn; với nó một màn của chương 2 / 3 / 4 / 5 mất 15 / 24 /
+26 / 35 giây (trung vị), và số màn qua trong dưới 8 giây là 18% / 1% / 3% / 0% (lúc chưa có nhịp, chương 3 / 4 / 5:
+39% / 27% / 14%). Ở Phần 2 một màn mất trung bình 40 đến 53 giây trên đồng hồ 60 giây tuỳ lượt, trùm ngã sau 7 đến
+33 giây. Một trăm màn dài khoảng 55 đến 90 phút theo đồng hồ của game. Xuất phát từ đội hình mẫu, 6 bot chơi chương 6
+đến 10 không thua lần nào. (Cận dưới 0,85 của bước độ khó ở Phần 2 là do các số này: ở 1,12 bot vụng thua 1,9 lần
+trong 50 màn của Phần 2.)
 
 **Truyện tranh** (`src/73-comic.js`, nội dung ở `src/74-story-data.js`). Một trang là tối đa ba khung, mỗi lần chạm
 hiện thêm một khung. Một khung là dữ liệu: một phông nền (`CM_BG`: phố, mặt sân, sở thuế, sàn chứng khoán, ngõ, cung
@@ -135,7 +146,7 @@ chương vào `CHAPTERS` và các trang `c`k / `b`k / `o`k cùng trang `tbc` m�
 `st`k; `STORY.chapters` tự lấy theo `CHAPTERS`, và người đã xong các chương cũ đi tiếp bằng lượt chơi được giữ.
 Tăng `BUILD` (số «bản» ở cuối menu) mỗi lần phát hành.
 
-`node test/story.cjs` kiểm 74 điều về cả phần này; `node test/comicshots.cjs` chụp mọi trang truyện và mười kiểu sân
+`node test/story.cjs` kiểm 82 điều về cả phần này; `node test/comicshots.cjs` chụp mọi trang truyện và mười kiểu sân
 (ảnh ra `test/out-comic`).
 
 ### Late game: số mua lớn theo khay, hiệp phụ không gây dựng lại từ đầu
@@ -174,8 +185,9 @@ là thêm một số bằng số to nhất, và bot đó vẫn qua 40% số màn
 bot đó từ màn 11 trở đi không còn màn nào qua bằng một lần vào rổ (8 lượt, trung vị tới màn 23).
 
 Việc mua yếu đi làm bot lớn chậm hơn giữa hai màn, nên bước độ khó của Cốt truyện từ màn 51 đổi theo (`STORY.flat`
-từ 1,49 xuống 1,38, `STORY.gmin` từ 1,12 xuống 0,85) và đội hình mẫu được sinh lại. Đường độ khó của 50 màn đầu giữ
-nguyên: với bot chọn thẻ ngẫu nhiên nó khó hơn trước chừng một lần thua mỗi truyện.
+từ 1,49 xuống 1,38, `STORY.gmin` từ 1,12 xuống 0,85) và đội hình mẫu được sinh lại. Đường độ khó viết sẵn của 50 màn
+đầu giữ nguyên. Phần còn lại của lời phàn nàn «dễ quá» (đường đó nhẹ với người chơi giỏi) do nhịp của chương 2 đến
+5 lo, từ bản 23: xem mục «Cốt truyện».
 
 ### Bàn nhiều đồ không chắn đường bóng
 

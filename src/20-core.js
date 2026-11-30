@@ -198,12 +198,14 @@ function startLevel(L) {
       else if (!story() && L > S.best.level) { S.best.level = L; saveBest(); }
     }
     if (lvl.boss) banner('MÀN ' + L + ' · TRÙM', lvl.boss.def.name, 2.2);
-    else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target), 2);
+    else banner('MÀN ' + L, lvl.name + ' · chỉ tiêu $' + fmt(run.target) + (story() ? storyPaceNote() : ''), story() && storyPaceNote() ? 2.6 : 2);
     onLevel(L);
     /* a free number that found the tray full: say where it went */
     const G = S.gift;
     if (G && (G.fuse || G.cash) && !S.sim) popup(FW / 2, FH - 44, 'QUÀ ĐẦU MÀN' + (G.fuse ? ': gộp vào khay' : '') + (G.cash ? (G.fuse ? ' và' : ':') + ' +$' + fmt(G.cash) : ''), SUN, 14, 2.4);
     if (lvl.boss) lvBossIntro();
+    /* the first time the story raised a target because the table before went fast */
+    else if (live() && story() && storyPaceNote() && !(S.prof.tut.pace >= 1)) { learnt('pace'); say('Bạn qua màn trước nhanh nên chỉ tiêu màn này tăng thêm. Chậm lại thì nó lùi dần về mức thường', 6.5, true); }
     /* the first time a card's bumper found no room in the upper table and was folded into another */
     else if (live() && lvl.stacked && !(S.prof.tut.stack >= 1)) { learnt('stack'); say('Nửa trên bàn đã kín: bumper mới gộp vào bumper cũ cho mạnh hơn, để chừa đường cho bóng lên', 5.5, true); }
     else if (live() && lvl.pegStacked && !(S.prof.tut.pegStack >= 1)) { learnt('pegStack'); say('Hết chỗ cho chốt mới: chúng gộp vào chốt có sẵn. Chốt có số là chốt tính nhiều lần', 5.5, true); }

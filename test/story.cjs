@@ -403,6 +403,51 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   check('a run that has every card gets money for the card it cannot choose, and the game goes on', r.empty[0] === 'play' && r.empty[1] === 1 && r.empty[2] === true && r.empty[3] === 'HẾT THẺ' && r.empty[4] === null && /nhận \$\S+ thay cho thẻ/.test(r.empty[5]), r.empty);
   check('an offer of two cards shows two', r.two[0] === 'upgrade' && r.two[1] === 2 && r.two[2] === 'true,true,false', r.two);
 
+  /* ---------- chapters two to five keep pace too, but only upwards ---------- */
+  r = await ev(() => {
+    const P = __pb, a = {}, ST = P.STORY, E = P.ECON, st = P.S.prof.story;
+    P.goMenu(); P.S.uiLock = 0; P.storyNew(); T.read();
+    delete P.S.prof.tut.pace;
+    const curve = (L) => { let t = E.T1; for (let i = 2; i <= L; i++) t *= E.INFL * (E.D + E.bump * Math.pow(E.bumpK, i - 2) + ST.creep * Math.min(i - 2, ST.cap)); return t; };
+    const q = () => P.run.story;
+    /* table L is cleared in t seconds, and the next one is laid */
+    const step = (L, t, boss) => { q().last = { L, t, boss: !!boss }; T.at(L + 1); T.read(); return q().up.k; };
+    a.aims = [P.storyAim(11), P.storyAim(50), P.storyAim(51), +P.storyAim(30).toFixed(2)];
+    /* chapter one, however fast */
+    T.at(5); T.read(); a.ch1 = [step(5, 2), P.storyTarget(6) / curve(6), P.storyPaceNote()];
+    /* table 11 in six seconds */
+    T.at(11); T.read(); a.t11 = [q().up.k, P.S.banner.b];
+    a.t12 = [step(11, 6), Math.pow(15 / 6, ST.beta), P.storyTarget(12) / curve(12), q().up.d, P.S.banner.b, P.run.target / P.storyTarget(12), P.S.prof.tut.pace];
+    /* ...and table 12 at just the pace of the story: nothing changes */
+    a.t13 = [step(12, P.storyAim(12)) / a.t12[0], q().up.d, P.S.banner.b];
+    /* however fast, a target goes up by so much at once and no more; a boss's table says nothing about the pace */
+    T.at(29); T.read(); a.cap = [step(29, 1), ST.fmax, P.getLvl().bossLv === true];
+    a.boss = [step(30, 2, true), q().up.d, P.storyPaceNote()];
+    /* slower than the pace: back down, by half at most, and never under the written curve */
+    a.down = [step(31, 60) / a.boss[0], Math.pow(P.storyAim(31) / 60, ST.beta), q().up.d, P.storyPaceNote()];
+    a.floor = [step(32, 82.5), P.storyTarget(33) / curve(33), step(33, 200)];
+    /* a lost run goes back to the chapter's first table as it was, with what its pace had made of it */
+    T.at(19); T.read(); step(19, 3); a.k21 = step(20, 4, true); a.cp = [st.cp.level, st.cp.story.up.k];
+    a.k22 = step(21, 6);
+    P.run.revives = 0; P.run.timeLeft = 0.05; P.run.clockOn = true; P.S.paused = false; T.until(() => P.S.screen === 'over', 5);
+    P.S.uiLock = 0; document.getElementById('eMain').click();
+    a.retry = [P.run.level, q().up.k, P.run.target / (curve(21) * a.k21 * ST.ease), P.storyEase(21)];
+    P.chooseUpgrade(0); P.S.paused = true; T.read();
+    /* the paced part takes over from where the pace had put the last table */
+    T.at(49); T.read(); a.k50 = step(49, 4);
+    q().last = { L: 50, t: 9, boss: true }; T.at(51); T.read();
+    a.hand = [P.storyTarget(51) / (curve(50) * a.k50 * E.INFL * ST.flat), q().tg.L];
+    return a;
+  });
+  check('the story expects a table of chapter two to take 15 seconds and the last of chapter five 35; past that, 46', JSON.stringify(r.aims) === '[15,35,46,' + (15 + 19 * 20 / 39).toFixed(2) * 1 + ']', r.aims);
+  check('chapter one is not paced, however fast its tables go', r.ch1[0] === 1 && near(r.ch1[1], 1, 1e-9) && r.ch1[2] === '', r.ch1);
+  check('a table of chapter two cleared in six seconds puts the next target well above the written curve, and the banner says why', r.t11[0] === 1 && !/qua nhanh/.test(r.t11[1]) && near(r.t12[0], r.t12[1], 1e-9) && r.t12[0] > 2 && near(r.t12[2], r.t12[0], 1e-9) && r.t12[3] === 1 && /chỉ tiêu \$\S+ \(tăng vì bạn qua nhanh\)$/.test(r.t12[4]) && near(r.t12[5], 1, 0.06) && r.t12[6] === 1, r);
+  check('a table cleared at the pace of the story changes nothing', near(r.t13[0], 1, 1e-9) && r.t13[1] === 0 && !/qua nhanh/.test(r.t13[2]), r.t13);
+  check('a target goes up by two and a half times at once and no more, and a boss\'s table does not count', r.cap[0] === r.cap[1] && r.cap[2] === true && r.boss[0] === r.cap[0] && r.boss[1] === 0 && r.boss[2] === '', [r.cap, r.boss]);
+  check('a slow table brings it back down, and never under the written curve', near(r.down[0], r.down[1], 1e-9) && r.down[0] < 0.52 && r.down[2] === -1 && r.down[3] === '' && r.floor[0] === 1 && near(r.floor[1], 1, 1e-9) && r.floor[2] === 1, [r.down, r.floor]);
+  check('a lost run goes back to its chapter\'s first table with the pace it had there, and the usual help', r.k21 === 2.5 && JSON.stringify(r.cp) === '[21,2.5]' && r.k22 > 6 && r.retry[0] === 21 && r.retry[1] === 2.5 && near(r.retry[2], 1, 0.06) && r.retry[3] === 0.5, r);
+  check('the paced part takes over from the target the pace had made of table 50', r.k50 === 2.5 && near(r.hand[0], 1, 1e-9) && r.hand[1] === 51, r);
+
   /* ---------- the endless mode is what the timed mode was ---------- */
   await ev(() => { __pb.goMenu(); }); await page.waitForTimeout(300);
   await tapEl('#bPlay'); await page.waitForTimeout(400);
