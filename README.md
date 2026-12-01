@@ -11,14 +11,15 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 
 ## Bốn chế độ / Four modes
 
-- **Cốt truyện**: một truyện dài 200 màn trong 20 chương, hiện đã có 10 chương đầu (100 màn); các chương sau ra
-  từng đợt 5 chương. Luật của Vô tận nhưng có hồi kết, và khay cùng thẻ theo người chơi suốt cả truyện. Mỗi chương
+- **Cốt truyện**: một truyện dài 500 màn trong 50 chương (mười phần, mỗi phần năm chương), hiện đã có 20 chương
+  đầu (200 màn); các chương sau ra từng đợt 10 chương. Luật của Vô tận nhưng có hồi kết, và khay cùng thẻ theo người
+  chơi suốt cả truyện. Mỗi chương
   10 màn, có kiểu sân riêng và một ông trùm ở màn cuối; truyện kể bằng tranh kiểu truyện tranh ở đầu chương, lúc gặp
   trùm và lúc hạ được hắn. Thua thì chơi lại từ đầu chương, và mỗi lần thua làm lần sau dễ hơn. Xem mục «Cốt truyện»
   bên dưới.
 - **Vô tận** (trước đây tên là «Chơi»): mỗi màn 60 giây, 3 bóng cùng lúc, tự tay gạt. Đủ chỉ tiêu thì qua màn và chọn
   1 trong 3 nâng cấp; chỉ tiêu tăng mãi cho tới khi thua, và đây là chế độ tính kỷ lục. Cứ 10 màn sân đổi sang kiểu
-  của chương kế tiếp trong truyện, và ông trùm của màn 10, 20, 30… cũng là ông trùm của chương đó (mười ông, hết
+  của chương kế tiếp trong truyện, và ông trùm của màn 10, 20, 30… cũng là ông trùm của chương đó (hai mươi ông, hết
   vòng thì quay lại).
   Sau mỗi 5 màn có một **bàn thưởng** 25 giây không thể thua (toàn chong chóng, sân lò xo, trại heo đất,
   mưa bóng): tiền bóng kiếm được đổ vào két, két đầy tới đâu mở rương tới đó (tiền, thêm một quả bóng to,
@@ -42,7 +43,7 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
 ## Có gì trong game
 
 - Nâng cấp, bóng đặc biệt và đồ chơi trên sân; mỗi màn một cách bày bàn khác.
-- 157 thành tích trong 8 nhóm (mỗi cái 1 đến 6 sao) và 21 hạng, từ Tập sự qua Huyền thoại tới Tối thượng; bảng kỷ
+- 159 thành tích trong 8 nhóm (mỗi cái 1 đến 6 sao) và 21 hạng, từ Tập sự qua Huyền thoại tới Tối thượng; bảng kỷ
   lục và kỷ lục quả bóng to nhất của từng chế độ. Tất cả lưu ngay trên máy người chơi.
 - Mỗi cú nảy phát một nốt nhạc: 67 bài dân ca và nhạc cổ điển đã thuộc về công chúng, mở dần theo
   số cú nảy ở Cốt truyện và Vô tận; trong đó có 9 làn điệu dân ca Việt Nam (Trống cơm, Lý cây bông, Cò lả,
@@ -61,7 +62,16 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   nghìn tỷ, và năm thế lực ở Thành phố Số mỗi bên giữ một mảnh đất: Bà Trùm Địa Ốc (Công Trường Tháp Vàng), Ông
   Hoàng Quảng Cáo (Phố Biển Hiệu), Máy Xèng Một Tay (Sòng Bài Nổi), Tay Buôn Tiền Ảo (Chợ Tiền Ảo), Ngân Hàng Nuốt
   Chửng (Tháp Ngân Hàng).
-- *Phần 3 và 4 (chương 11 đến 20)* chưa viết. Hết chương 10 game hiện trang «Còn tiếp» và giữ nguyên lượt chơi.
+- *Phần 3: Hạm đội Vàng (chương 11 đến 15).* Ngân hàng đổ, két của cả thành phố bị bán thanh lý và chở ra biển.
+  Chuộc lại cần một triệu tỷ: Lão Hải Quan (Bến Cảng), Mụ Buôn Lậu (Chợ Nổi), Ngài Vô Danh (Đảo Không Thuế), Bà Bảo
+  Hiểm Bão (Hải Đăng Bảo Hiểm), Đô Đốc Râu Vàng (Tàu Vàng). Két về bến, nhưng vàng trong két hoá ra là chì mạ vàng.
+- *Phần 4: Sa mạc Mỏ Vàng (chương 16 đến 20).* Đi tìm vàng thật, giá một tỷ tỷ: Vua Dầu Mỏ (Trạm Xăng Cuối), Lái
+  Buôn Đứng Giữa (Chợ Lạc Đà), Nữ Hoàng Kim Cương (Hầm Kim Cương), Kim Tự Tháp Đa Cấp (Thành Phố Ảo Ảnh), Máy Đào Vô
+  Độ (Mỏ Vàng Không Đáy). Cái mỏ không có đáy vì có kẻ ở trên mây cứ đặt giá cao thêm.
+- *Phần 5 đến 10 (chương 21 đến 50)* đã có dàn ý, chưa viết: Thành phố trên mây (kẻ đặt giá), Xứ Băng (tiền bị đóng
+  băng), Rừng Già (cây tiền), Nhà Máy Tự Động (máy tính lãi), Vũ Trụ (hố đen nuốt tiền), Xưởng In Tiền (ông trùm
+  cuối cùng là Lòng Tham, một tấm gương vàng soi ra chính Bi). Câu kết của cả truyện: tiền để nảy, không phải để
+  giữ. Hết chương 20 game hiện trang «Còn tiếp» và giữ nguyên lượt chơi.
 
 Mọi nhân vật và tên gọi đều là bịa: không có người, đội bóng hay nhãn hiệu thật nào.
 
@@ -81,7 +91,7 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   cũng không. Thua một lượt thì về màn đầu chương với hệ số của lúc đó, kèm mức giảm như cũ. Lần đầu chỉ tiêu bị
   đẩy lên game nói rõ lý do, và băng tên màn ghi «tăng vì bạn qua nhanh». Sang màn 51, phần đi theo người chơi cả
   hai chiều nối tiếp từ đúng chỉ tiêu của màn 50.
-- **Từ màn 51, độ khó đi theo người chơi** (`storyPace`, `storyCleared`). Một lượt chơi mang khay và thẻ qua 200 màn
+- **Từ màn 51, độ khó đi theo người chơi** (`storyPace`, `storyCleared`). Một lượt chơi mang khay và thẻ qua 500 màn
   có thể mạnh hay yếu hơn mọi đường độ khó viết sẵn cả nghìn lần. Nên từ màn 51 chỉ tiêu của một màn bằng chỉ tiêu màn
   trước nhân với một bước: 1,38 lần (`STORY.flat`: tốc độ lớn lên của một bot chọn thẻ ngẫu nhiên, nên bot như vậy
   đứng quanh mốc) nếu màn trước qua trong 46 giây (`STORY.aim`), lớn hơn nếu qua nhanh hơn, nhỏ hơn nếu chậm hơn (luỹ
@@ -90,6 +100,14 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   tính theo đồng hồ của màn; màn nào phải dùng hiệp phụ thì coi như chậm hơn mọi màn khác. Máu trùm cũng vậy: trùm
   trước ngã trong 18 giây (`STORY.bossAim`) thì trùm sau giữ nguyên hệ số, ngã nhanh hơn thì trùm sau trâu hơn
   (`run.story.bq`).
+- **Bước chuẩn tự chỉnh theo lượt chơi** (`run.story.fl`, `STORY.gamma`, từ bản 25). Con số 1,38 là của bot chọn thẻ
+  ngẫu nhiên; qua 450 màn, một lượt chơi lớn nhanh hay chậm hơn thế sẽ lệch khỏi mốc 46 giây mãi mãi (đo trên 500
+  màn: không có phần này, mỗi màn mất 38 đến 45 giây tuỳ lượt). Nên bước chuẩn cũng nhích theo từng màn, bằng luỹ
+  thừa 0,1 của cùng tỉ số, trong khoảng 1 đến 2,2: lượt nào qua nhanh mãi thì «đúng nhịp» của lượt đó thành một bước
+  lớn hơn. Có nó, 500 màn mất 44 đến 49 giây một màn.
+- **Trần của con số** (`STORY.top` = 1e290). Kiểu số của trình duyệt hết chỗ ở 1,8e308. Chỉ tiêu của màn 500 mà bot
+  đo được nằm quanh 1e224 đến 1e243; nếu có lượt nào vẫn chạm trần thì chỉ tiêu đứng lại ở đó chứ không thành vô
+  cực.
 - **Mốc đầu chương.** Lúc màn đầu của một chương bắt đầu, cả lượt chơi được chụp lại (`S.prof.story.cp`). Hết giờ
   mà hết hiệp phụ thì quay về đó, kèm ba thứ: chọn thêm 1 thẻ từ Hiếm trở lên (thẻ này nhập luôn vào mốc), chỉ tiêu
   giảm, và ít nhất 1 hiệp phụ. Ở 50 màn đầu, mỗi lần đã thua trong chương nhân chỉ tiêu của cả chương với 0,5
@@ -98,9 +116,10 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   màn cuối chương dễ hơn gần 60 lần. Từ màn 51, mỗi lần thua nhân 0,5 vào chỉ tiêu của màn đầu chương, tức là vào
   chỗ mà nhịp độ khó bắt đầu tính lại; các màn sau lại đi theo người chơi. Nhờ vậy không ai bị kẹt.
 - **Thẻ và hiệp phụ trong một truyện dài.** Ba thẻ không có giới hạn (Số to, Bumper cộng mạnh hơn, Rổ vàng) ở Cốt
-  truyện chỉ lấy được 40 lần mỗi thẻ (`STORY.pick`), để mọi con số nằm rất xa giới hạn của kiểu số. Hết thẻ để mời
-  thì người chơi nhận tiền thay cho thẻ rồi đi tiếp. Từ màn 51, hạ trùm chỉ tặng hiệp phụ cho lượt chơi đang giữ
-  dưới 3 hiệp phụ (`STORY.lives`): hai mươi ông trùm mà ông nào cũng tặng thì lượt chơi không thể thua được nữa.
+  truyện chỉ lấy được 100 lần mỗi thẻ (`STORY.pick`; hồi truyện dự tính 200 màn là 40 lần), để mọi con số nằm trong
+  giới hạn của kiểu số: bot chơi 500 màn nhận khoảng 500 thẻ và lấy ba thẻ này 43 đến 100 lần. Hết thẻ để mời thì
+  người chơi nhận tiền thay cho thẻ rồi đi tiếp. Từ màn 51, hạ trùm chỉ tặng hiệp phụ cho lượt chơi đang giữ dưới 3
+  hiệp phụ (`STORY.lives`): năm mươi ông trùm mà ông nào cũng tặng thì lượt chơi không thể thua được nữa.
 - **Chơi tiếp.** Màn đang chơi cũng được chụp lại lúc nó bắt đầu, lúc mở màn chọn thẻ, lúc vào bàn thưởng và lúc mở
   rương (`live`), nên về menu hay tắt game rồi vào lại là chơi tiếp đúng chỗ đó.
 - **Hết những chương đang có.** Hạ trùm của chương cuối cùng đang có thì lượt chơi được giữ nguyên (`wait`: màn đã
@@ -116,7 +135,7 @@ Mọi nhân vật và tên gọi đều là bịa: không có người, đội b
   nó: một cái cho mỗi chương, «Một mạch» (qua một chương từ chương 3 trở đi mà không thua lần nào) và «Không vấp lần
   nào» (trọn Phần 1 mà không thua).
 
-Số đo từ bot chơi trọn 100 màn đang có, với luật mua của bản 22 và nhịp của bản 23. Bot chọn thẻ ngẫu nhiên thua
+Số đo từ bot chơi trọn 100 màn đầu, với luật mua của bản 22 và nhịp của bản 23. Bot chọn thẻ ngẫu nhiên thua
 khoảng 2 lần ở Phần 1 (24 lượt; cũng là con số lúc chưa có nhịp, 42 lượt), gần hết ở chương 4 và 5, chỗ dốc nhất của
 đường viết sẵn, và 0,4 lần ở Phần 2. Bot vụng tay hơn thua khoảng 3 lần ở Phần 1 và 0,1 lần ở Phần 2 (10 lượt). Bot
 ưu tiên các thẻ mạnh (10 lượt) thua 0,4 lần trong cả 100 màn; với nó một màn của chương 2 / 3 / 4 / 5 mất 15 / 24 /
@@ -126,6 +145,14 @@ khoảng 2 lần ở Phần 1 (24 lượt; cũng là con số lúc chưa có nh�
 đến 10 không thua lần nào. (Cận dưới 0,85 của bước độ khó ở Phần 2 là do các số này: ở 1,12 bot vụng thua 1,9 lần
 trong 50 màn của Phần 2.)
 
+Bản 25, bot chơi trọn 200 màn đang có (4 lượt chọn thẻ ngẫu nhiên, 3 lượt vụng tay hơn, 3 lượt ưu tiên thẻ mạnh):
+cả 10 lượt tới hết chương 20, mất 150 đến 170 phút theo đồng hồ của game. Ở màn 101 đến 200 một màn mất trung bình
+45 đến 49 giây, 8 trên 10 lượt không thua lần nào và 2 lượt thua đúng 1 lần; chỉ tiêu của màn 200 nằm quanh 1e89
+đến 1e97. Một lượt ưu tiên thẻ mạnh thua 12 lần ở Phần 2 (màn 51 đến 100); đo lại 10 lượt như vậy trên 100 màn đầu
+thì thua 1,1 lần một lượt khi có bước chuẩn tự chỉnh và 1,7 lần khi không có, nên đó là một lượt xui chứ không phải
+do luật mới. Khung 500 màn đo trên các chương giữ chỗ (lặp lại hai mươi ông trùm đang có): bot đi hết 500 màn trong
+khoảng 400 phút, không thua lần nào sau màn 50.
+
 **Truyện tranh** (`src/73-comic.js`, nội dung ở `src/74-story-data.js`). Một trang là tối đa ba khung, mỗi lần chạm
 hiện thêm một khung. Một khung là dữ liệu: một phông nền (`CM_BG`: phố, mặt sân, sở thuế, sàn chứng khoán, ngõ, cung
 điện, công trường, phố biển hiệu, sòng bài, chợ tiền ảo, ngân hàng, nền phẳng có tia, bóng tối) và một danh sách thứ
@@ -134,19 +161,27 @@ trùm trên sân), `say` / `shout` / `think` (bong bóng thoại tự xuống d�
 dẫn), `sfx`, `sign`, `note` (tờ giấy: lá thư, mẫu đơn), `coins`, `hoop`, `bump`, `star`, và `fn` cho thứ gì chưa có
 sẵn. Mỗi khung có chữ thay thế cho trình đọc màn hình. Thêm một trang: thêm một mục vào `STORY_PAGES` (khoá `c`k:
 mở chương, `b`k: gặp trùm, `o`k: hạ trùm, `tbc`k: trang «Còn tiếp» sau chương k khi truyện chưa viết xong, `end`:
-trang cuối của cả truyện).
+trang cuối của cả truyện). Mười chương đầu vẽ tay từng trang; từ chương 11 các trang dựng theo khuôn từ dữ liệu của
+chương (xem «Thêm một đợt chương»), với mười phông nền nữa: bến cảng, chợ nổi, đảo, hải đăng trong bão, boong tàu,
+trạm xăng, chợ lạc đà, hầm kim cương, thành phố ảo ảnh, miệng mỏ.
 
-**Sân theo chương** (`src/72-themes.js`). Mười bảng màu kèm hoạ tiết mờ trên mặt sân: sổ kẻ dòng và con dấu, bảng
+**Sân theo chương** (`src/72-themes.js`, từ chương 11: `court()` trong `src/76-story-more.js`, ghép từ 13 hoạ tiết
+`PAT`). Mười sân đầu là bảng màu kèm hoạ tiết mờ trên mặt sân: sổ kẻ dòng và con dấu, bảng
 nến chứng khoán, tường gạch và đèn lồng, đá lát chéo và vương miện, bản vẽ và cần cẩu, ống đèn neon, chất bài và
 vòng quay, mạch điện và đường tên lửa, vân đá và cửa két. Cốt truyện dùng sân của chương; Vô tận và Sảng khoái đổi
 sân mỗi 10 màn (`themeIx`). Thêm một kiểu sân: thêm một mục vào `THEMES`.
 
-**Thêm một đợt chương.** Thêm các ông trùm vào `LV_BOSSES` (`src/69-stages.js`), các kiểu sân vào `THEMES`, tên
-chương vào `CHAPTERS` và các trang `c`k / `b`k / `o`k cùng trang `tbc` mới vào `STORY_PAGES`, thêm thành tích
-`st`k; `STORY.chapters` tự lấy theo `CHAPTERS`, và người đã xong các chương cũ đi tiếp bằng lượt chơi được giữ.
-Tăng `BUILD` (số «bản» ở cuối menu) mỗi lần phát hành.
+**Thêm một đợt chương** (`src/76-story-more.js`). Từ chương 11, một chương là một lần gọi `chapter({...})`: `id` và
+`name`; `court` (màu mặt sân, màu viền, các hoạ tiết); `boss` (tên, hình dáng `look`, câu lúc bước ra `in`, câu lúc
+thua `out`, các chiêu); `hello` (câu của ông trùm nghe được từ cuối chương trước); `open` (năm câu của trang mở
+chương); `reply` và `hint` (trang gặp trùm); `win` (trang hạ trùm). Chương cuối của một phần có thêm `home` (tấm biển)
+và `next` (lời dẫn sang phần sau). Hàm đó tự thêm ông trùm vào `LV_BOSSES`, sân vào `THEMES`, tên vào `CHAPTERS` và
+dựng ba trang `c`k / `b`k / `o`k; trang «Còn tiếp» tự dời về sau chương cuối cùng đang có. Việc còn lại: một phông
+nền trong `CM_BG` nếu chương cần cảnh mới, một cái mũ trong `HAT_MORE` nếu ông trùm cần, thành tích `st`k cho chương
+cuối mỗi phần. `STORY.chapters` tự lấy theo `CHAPTERS`, và người đã xong các chương cũ đi tiếp bằng lượt chơi được
+giữ. Tăng `BUILD` (số «bản» ở cuối menu) mỗi lần phát hành.
 
-`node test/story.cjs` kiểm 82 điều về cả phần này; `node test/comicshots.cjs` chụp mọi trang truyện và mười kiểu sân
+`node test/story.cjs` kiểm 86 điều về cả phần này; `node test/comicshots.cjs` chụp mọi trang truyện và mọi kiểu sân
 (ảnh ra `test/out-comic`).
 
 ### Late game: số mua lớn theo khay, hiệp phụ không gây dựng lại từ đầu
@@ -297,7 +332,7 @@ nhiên cũng vậy.
 |---|---|
 | `index.html` | toàn bộ game trong một file; GitHub Pages phục vụ file này từ nhánh `main` |
 | `src/` | mã nguồn: `shell.html`, `style.css` và các phần `NN-*.js`, ghép theo thứ tự tên |
-| `src/71-story.js` … `75-story-kit.js` | Cốt truyện: luật, tiến độ và số «bản» (`71`), mười kiểu sân (`72`), bút vẽ truyện tranh (`73`), nội dung truyện (`74`), đội hình mẫu do `test/storykit.cjs` sinh ra (`75`) |
+| `src/71-story.js` … `76-story-more.js` | Cốt truyện: luật, tiến độ và số «bản» (`71`), mười kiểu sân đầu (`72`), bút vẽ truyện tranh (`73`), nội dung chương 1 đến 10 (`74`), đội hình mẫu do `test/storykit.cjs` sinh ra (`75`), chương 11 trở đi viết bằng dữ liệu: trùm, sân, phông nền, trang truyện theo khuôn (`76`) |
 | `src/67-arena-data.js` | nội dung Đấu Trùm dạng dữ liệu: sân, dàn trùm, đồ, đòn của trùm, chiêu, nâng cấp |
 | `build.sh` | ghép `src/` thành `dist/index.html` rồi chép ra `index.html` |
 | `test/` | kịch bản Playwright: `input.cjs`, `arena.cjs`, `stages.cjs` (bàn thưởng, màn trùm, cú bổng, thẻ bóng), `ranks.cjs` (hạng, thành tích, quả bóng to nhất), `cards.cjs` (thẻ nào cũng có tác dụng), `joymode.cjs` (Sảng khoái: 1 bóng, bàn thưởng, màn trùm), `story.cjs` (Cốt truyện, truyện tranh, sân theo chương), `late.cjs` (số mua lớn theo khay, hiệp phụ) và `fx.cjs` (bóng mang nhiều hiệu ứng) kiểm thử tương tác; `storykit.cjs` sinh đội hình mẫu của Cốt truyện; `heat.cjs` vẽ heatmap bóng, `tune.cjs` cho bot chơi cả lượt để cân bằng, `autoflip.cjs` đo tay gạt tự động để lọt bao nhiêu bóng; `run.cjs sim`, `joy.cjs`, `arenasim.cjs`, `arenaroad.cjs` cho bot chơi thử để cân bằng; `feelshots.cjs` chụp một trận đấu trùm |

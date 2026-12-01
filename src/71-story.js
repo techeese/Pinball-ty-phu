@@ -18,9 +18,9 @@
    Measured with bots that pick cards at random: see the README. */
 /* the number of this release, shown at the foot of the menu so that a player can tell which one is on the screen
    (put up by one with every release) */
-const BUILD = 24;
+const BUILD = 25;
 const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0.93,
-  /* The story is written to be 20 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
+  /* The story is written to be 50 chapters long (`planned`); CHAPTERS says how many of them there are yet, and sets
      `chapters`. The first `fixed` tables keep the curve above. After them a table's target is paced by the player:
      `flat` times harder than the last if the last was cleared in `aim` seconds, more if it went faster and less if it
      went slower, by the power `beta`, never outside gmin..gmax. (`flat` is how fast a bot that takes cards at random
@@ -36,14 +36,15 @@ const STORY = { chapters: 5, per: 10, creep: 0.013, cap: 30, ease: 0.5, slope: 0
      endless cards be taken, which keeps every number far inside what a number can hold. `lives`: a boss gives an
      extra period only to a run that holds fewer than this many (twenty bosses would otherwise leave a run that
      cannot be lost). */
-  planned: 20, fixed: 50, flat: 1.38, aim: 46, beta: 0.8, gmin: 0.85, gmax: 3, bossAim: 18, pick: { tier: 40, addUp: 40, hoopMul: 40 }, lives: 3,
+  planned: 50, fixed: 50, flat: 1.38, aim: 46, beta: 0.8, gmin: 0.85, gmax: 3, bossAim: 18, pick: { tier: 100, addUp: 100, hoopMul: 100 }, lives: 3, top: 1e290,
   /* The written part has a pace too, from its second chapter on (table `from`), but only upwards: a table cleared
      faster than `aim1` (seconds: at table `from`, rising evenly to the second number at table `fixed`) puts the next
      target above the written curve, by the same power `beta` of the ratio, at most `fmax` times at once; a slower one
      brings it back down, by `fmin` at most, and never below the curve. So the curve stays what it was for a run that
      finds it hard, and stops being a walk for one that does not: before this, bots that picked the strongest cards
      cleared four tables in ten of the third chapter in under eight seconds. */
-  from: 11, aim1: [15, 35], fmin: 0.5, fmax: 2.5, kmax: 1e9 };
+  from: 11, aim1: [15, 35], fmin: 0.5, fmax: 2.5, kmax: 1e9,
+  gamma: 0.1, flatMin: 1, flatMax: 2.2 };
 /* how many seconds a table is expected to take */
 function storyAim(L) { return L > STORY.fixed ? STORY.aim : lerp(STORY.aim1[0], STORY.aim1[1], clamp((L - STORY.from) / (STORY.fixed - STORY.from), 0, 1)); }
 /* how far above the written curve the run's own pace has put its targets (1: not at all) */
@@ -73,9 +74,19 @@ function storyPace(L) {
   /* (what the table before asked for, with whatever its chapter's lost runs took off it: a run that needed that help
      to get this far is not met with the full weight again) */
   const pv = storyTarget(prev);
-  let g = STORY.flat;
-  if (last && last.L === prev && !last.boss) g = clamp(STORY.flat * Math.pow(STORY.aim / clamp(last.t, 6, 120), STORY.beta), STORY.gmin, STORY.gmax);
-  q.tg = { L, v: pv * ECON.INFL * g };
+  /* (the run's own `flat`: where its tables keep coming in slower than the aim, the step that counts as "on the aim"
+     comes down a little each time, and up where they keep coming in faster. Without this a run whose growth has slowed,
+     because its cards have run out hundreds of tables in, would settle at a time past the aim and stay there) */
+  let fl = q.fl > 0 ? q.fl : STORY.flat, g = fl;
+  if (last && last.L === prev && !last.boss) {
+    const k = STORY.aim / clamp(last.t, 6, 120);
+    g = clamp(fl * Math.pow(k, STORY.beta), STORY.gmin, STORY.gmax);
+    if (STORY.gamma) fl = clamp(fl * Math.pow(k, STORY.gamma), STORY.flatMin, STORY.flatMax);
+  }
+  q.fl = fl;
+  /* (no target is ever let near the end of what a number can hold; bots that take the doubling card first end the 500
+     tables at about 1e243) */
+  q.tg = { L, v: Math.min(pv * ECON.INFL * g, Math.max(pv, STORY.top)) };
 }
 /* a word for a table's banner when the run's own pace has put its target up */
 function storyPaceNote() { const u = run.story.up; return u && u.L === run.level && run.level <= STORY.fixed && u.d > 0 ? ' (tăng vì bạn qua nhanh)' : ''; }

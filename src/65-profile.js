@@ -198,6 +198,9 @@ ACH.push(
   { id: 'st8', g: 7, pts: 3, name: 'Nổ hũ', desc: 'Cốt truyện: qua chương 8, hạ Máy Xèng Một Tay.' },
   { id: 'st9', g: 7, pts: 3, name: 'Về mặt đất', desc: 'Cốt truyện: qua chương 9, hạ Tay Buôn Tiền Ảo.' },
   { id: 'st10', g: 7, pts: 4, name: 'Cả ngõ về tay', desc: 'Cốt truyện: qua chương 10, hạ Ngân Hàng Nuốt Chửng. Hết Phần 2.' },
+  /* (from here on one for each part of five chapters) */
+  { id: 'st15', g: 7, pts: 4, name: 'Két về bến', desc: 'Cốt truyện: qua chương 15, hạ Đô Đốc Râu Vàng. Hết Phần 3.' },
+  { id: 'st20', g: 7, pts: 4, name: 'Vàng thật', desc: 'Cốt truyện: qua chương 20, hạ Máy Đào Vô Độ. Hết Phần 4.' },
 );
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;

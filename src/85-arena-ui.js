@@ -326,6 +326,7 @@ function drawBoss(c, o) {
       c.strokeStyle = PUNCH; c.lineWidth = 2; c.strokeRect(-9, top - 16, 18, 13);
       c.strokeStyle = '#ff6a3d'; c.lineWidth = 4; c.beginPath(); c.moveTo(-13, top + 5); c.lineTo(13, top + 5); c.stroke();
       break;
+    default: if (HAT_MORE[lk.hat]) HAT_MORE[lk.hat](c, r, top, lk);     /* (the hats of the later chapters: 76-story-more.js) */
   }
 
   /* face */
