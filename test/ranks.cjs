@@ -77,7 +77,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   while ((m = re.exec(src))) awarded.add(m[1]);
   for (const mode of ['normal', 'joy', 'boss']) for (const q of D.ladders[mode]) awarded.add(q[1]);
   /* (the story awards a chapter's achievement by its number: award('st' + k)) */
-  if (/award\('st' \+ k\)/.test(src)) for (let k = 1; k <= 20; k++) if (D.ach.some((a) => a.id === 'st' + k)) awarded.add('st' + k);
+  if (/award\('st' \+ k\)/.test(src)) for (let k = 1; k <= 50; k++) if (D.ach.some((a) => a.id === 'st' + k)) awarded.add('st' + k);
   check('no achievement is awarded that is not on the list', [...awarded].every((id) => ids.indexOf(id) >= 0), [...awarded].filter((id) => ids.indexOf(id) < 0));
   check('every achievement can be had: by a count, or awarded somewhere in the game', D.ach.every((a) => a.stat || awarded.has(a.id)), D.ach.filter((a) => !a.stat && !awarded.has(a.id)).map((a) => a.id));
   const bumped = new Set(); const re2 = /(?:bump|peak)\('(\w+)'/g;

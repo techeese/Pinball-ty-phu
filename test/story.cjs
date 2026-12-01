@@ -1,4 +1,4 @@
-/* Checks for the story mode (twenty chapters of fifty so far), its comic, the courts' looks and the renamed endless mode.  node story.cjs */
+/* Checks for the story mode (all fifty chapters), its comic, the courts' looks and the renamed endless mode.  node story.cjs */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -42,7 +42,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
 
   /* ---------- the menu ---------- */
   let r = await ev(() => { const g = (id) => document.getElementById(id); return [g('bTale').textContent, g('bPlay').textContent, !!g('bJoy'), !!g('bBoss'), g('bTale').querySelector('.new').textContent, document.querySelectorAll('#ovMenu .modes .btn').length, g('mVer').textContent, __pb.BUILD, (() => { const v = g('mVer').getBoundingClientRect(), l = g('bSetM').getBoundingClientRect(), m = g('ovMenu').getBoundingClientRect(); return v.height > 0 && v.top > l.top + l.height * 0.6 && v.bottom < m.bottom - 40; })()]; });
-  check('the menu offers four modes: the story (marked new), the endless mode, the joy mode and Đấu Trùm', /^MỚICỐT TRUYỆN20 chương · 200 màn$/.test(r[0]) && /^VÔ TẬNtính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 4, r);
+  check('the menu offers four modes: the story (marked new), the endless mode, the joy mode and Đấu Trùm', /^MỚICỐT TRUYỆN50 chương · 500 màn$/.test(r[0]) && /^VÔ TẬNtính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 4, r);
   check('and says under its links which release this is', r[6] === 'bản ' + r[7] && r[7] >= 21 && r[8] === true, r);
 
   /* ---------- the tale opens ---------- */
@@ -184,7 +184,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.then = [P.S.screen, P.run.level, st.owed];
     return a;
   });
-  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/20 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.25 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
+  check('a lost run that is left for the menu gets its new try, card and all, when the player comes back', r.tries === '0,2,0,0,0' && r.menu[0] && /chương 2\/50 · Sở Thuế/.test(r.menu[1]) && r.menu[2] === 1 && r.in[0] === 'upgrade' && r.in[1] === 'TIẾP SỨC' && r.in[2] === 11 && r.in[3] === 0.25 && r.then[0] === 'play' && r.then[1] === 11 && r.then[2] === 0, r);
   r = await ev(() => {
     const P = __pb; P.S.paused = true; T.at(13); T.read(); P.run.revives = 1; P.run.timeLeft = 0.05; P.run.clockOn = true; P.S.paused = false;
     T.until(() => P.S.screen === 'revive' || P.S.screen === 'over', 5);
@@ -307,37 +307,35 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   check('beating him closes part two and nothing else: on to the cards', JSON.stringify(r.pages) === '["CHƯƠNG 10 · HẾT PHẦN 2"]' && JSON.stringify(r.mid) === '["upgrade",false,10,null,true]', [r.pages, r.mid]);
   check('part three opens at the port, on a court of its own, and its first boss is the customs man', r.ch11[0] && r.ch11[1] === 'PHẦN 3 · CHƯƠNG 11 · BẾN CẢNG' && r.ch11[2] === 101 && r.ch11[3] === 101 && r.ch11[4] === 10 && r.ch11[5] === 'Bến Cảng' && r.b11[0] && r.b11[1] === 'CHƯƠNG 11 · TRÙM: LÃO HẢI QUAN' && r.b11[2] === 'Lão Hải Quan' && r.b11[3] === 10, [r.ch11, r.b11]);
 
-  /* ---------- the last chapter there is yet ---------- */
+  /* ---------- the end of the tale ---------- */
   r = await ev(() => {
     const P = __pb, a = {}, st = P.S.prof.story, K = P.STORY.chapters;
     a.K = K; a.planned = P.STORY.planned;
     T.at(K * 10); a.bK = [T.comicUp(), document.getElementById('cmCap').textContent, P.getLvl().boss.def.name, P.themeIx(), P.CHAPTERS[K - 1].name]; T.read();
-    const tray = T.tray(), cards = P.run.upList.join();
     const o = P.getLvl().boss; P.S.paused = false; P.bossHurt(o, o.hp * 100, { nx: 0, ny: 1 });
     T.until(() => T.comicUp(), 20);
-    a.pages = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); P.comicEnd(); }
+    a.pages = []; a.btns = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); a.btns.push(P.STORY_PAGES[n ? 'end' : 'o' + K].btn); P.comicEnd(); }
     const g = (id) => document.getElementById(id).textContent;
-    a.end = [P.S.screen, P.run.storyWon, st.done, st.ch, st.live, st.cp, !!P.S.prof.ach['st' + K], document.getElementById('ovEnd').classList.contains('on'), g('eT1'), g('eMain'), document.getElementById('eAlt').hidden, g('eT2'), g('eStats')];
-    a.wait = [st.wait && st.wait.level, st.wait && st.wait.tiles.filter(Boolean).map((t) => t.v).join() === tray, st.wait && st.wait.upList.join() === cards, st.wait && st.wait.storyWon === undefined];
+    a.end = [P.S.screen, P.run.storyWon, st.done, st.ch, st.live, st.cp, !!P.S.prof.ach['st' + K], document.getElementById('ovEnd').classList.contains('on'), g('eT1'), g('eMain'), document.getElementById('eAlt').hidden, g('eT2'), g('eStats'), g('eAlt'), st.wait];
     P.S.uiLock = 0; document.getElementById('eMain').click();
     a.menu = [P.S.demo, g('taleSub')];
     P.S.uiLock = 0; P.storyEnter();
     a.card = [document.getElementById('ovStory').classList.contains('on'), g('stTitle'), g('bStory'), g('bStoryAlt'), document.getElementById('bStoryAlt').hidden, g('stBody')];
     P.S.uiLock = 0; document.getElementById('bStoryAlt').click();
-    a.sure = [g('stTitle'), g('bStory'), g('bStoryAlt'), !!st.wait];
+    a.sure = [g('stTitle'), g('bStory'), g('bStoryAlt')];
     P.S.uiLock = 0; document.getElementById('bStory').click();
-    a.back = [document.getElementById('ovStory').classList.contains('on'), P.S.demo, !!st.wait, st.ch];
+    a.back = [document.getElementById('ovStory').classList.contains('on'), P.S.demo, st.ch, st.done];
     P.renderProf('hs'); a.hs = document.getElementById('pfBody') ? document.getElementById('pfBody').textContent : '';
     return a;
   });
   const K = r.K;
-  check('the story is twenty chapters of fifty so far; its last boss has his page, his court and his name', K === 20 && r.planned === 50 && r.bK[0] && r.bK[1] === 'CHƯƠNG 20 · TRÙM: MÁY ĐÀO VÔ ĐỘ' && r.bK[2] === 'Máy Đào Vô Độ' && r.bK[3] === K - 1 && r.bK[4] === 'Mỏ Vàng Không Đáy', r.bK);
-  check('beating him ends what there is of the tale: his page, a page that says there is more to come, then the result', JSON.stringify(r.pages) === '["CHƯƠNG 20 · HẾT PHẦN 4","CÒN TIẾP"]' && r.end[0] === 'over' && r.end[1] === 1 && r.end[2] === 0 && r.end[3] === K && r.end[4] === null && r.end[5] === null && r.end[6] === true && r.end[7], r);
-  check('the result does not call it finished: twenty chapters of fifty, and no offer to start over', r.end[8] === 'CÒN TIẾP…' && r.end[9] === 'VỀ MENU' && r.end[10] === true && /qua cả 20 chương đang có\. Truyện dài 50 chương/.test(r.end[11]) && /lượt chơi này được giữ nguyên/.test(r.end[11]) && /200 màn, 20 ông trùm/.test(r.end[12]) && !/phá đảo/i.test(r.end[12]), r.end);
-  check('the run is kept as it stood, tray and cards, for the chapters still to be written', JSON.stringify(r.wait) === '[200,true,true,true]', r.wait);
-  check('the menu says how far the tale has been taken, and a tap explains instead of starting anything', r.menu[0] && r.menu[1] === 'đã qua 20/50 chương · còn tiếp' && r.card[0] && r.card[1] === 'Còn tiếp…' && r.card[2] === 'ĐÃ HIỂU' && r.card[3] === 'Chơi lại từ màn 1' && r.card[4] === false && /được giữ nguyên/.test(r.card[5]), [r.menu, r.card]);
-  check('starting over is asked twice, because it gives the kept run up; backing out keeps it', r.sure[0] === 'Chơi lại từ đầu?' && r.sure[1] === 'QUAY LẠI' && r.sure[2] === 'Chơi lại từ màn 1' && r.sure[3] && JSON.stringify(r.back) === '[false,true,true,' + K + ']', [r.sure, r.back]);
-  check('the records say the same', /Đã qua cả 20 chương/.test(r.hs) && !/phá đảo/i.test(r.hs), r.hs.slice(0, 200));
+  check('the story is all fifty chapters; its last boss has his page, his court and his name', K === 50 && r.planned === 50 && r.bK[0] && r.bK[1] === 'CHƯƠNG 50 · TRÙM: LÒNG THAM' && r.bK[2] === 'Lòng Tham' && r.bK[3] === K - 1 && r.bK[4] === 'Phòng Gương Vàng', r.bK);
+  check('beating him ends the tale: his page, the last page of all, then the result', JSON.stringify(r.pages) === '["CHƯƠNG 50 · HẾT PHẦN 10","HẾT TRUYỆN"]' && JSON.stringify(r.btns) === '["TIẾP","XEM KẾT QUẢ"]' && r.end[0] === 'over' && r.end[1] === 2 && r.end[2] === 1 && r.end[3] === K && r.end[4] === null && r.end[5] === null && r.end[6] === true && r.end[7], r);
+  check('the result calls it finished: all fifty chapters, a count of endings, and an offer to start over', r.end[8] === 'PHÁ ĐẢO!' && r.end[9] === 'VỀ MENU' && r.end[10] === false && r.end[13] === 'Chơi lại cốt truyện từ đầu' && /đi hết cả 50 chương của truyện/.test(r.end[11]) && /500 màn, 50 ông trùm/.test(r.end[12]) && /Số lần phá đảo1/.test(r.end[12]), r.end);
+  check('no run is kept when there is nothing left to go on to', r.end[14] === null, r.end[14]);
+  check('the menu says the tale is done, and a tap offers to tell it again', r.menu[0] && r.menu[1] === 'đã phá đảo · chơi lại từ đầu' && r.card[0] && r.card[1] === 'Đã phá đảo' && r.card[2] === 'ĐÃ HIỂU' && r.card[3] === 'Chơi lại từ màn 1' && r.card[4] === false && /đã qua cả 50 chương của truyện/.test(r.card[5]), [r.menu, r.card]);
+  check('starting over is asked once more, and backing out changes nothing', r.sure[0] === 'Chơi lại từ đầu?' && r.sure[1] === 'QUAY LẠI' && r.sure[2] === 'Chơi lại từ màn 1' && JSON.stringify(r.back) === '[false,true,' + K + ',1]', [r.sure, r.back]);
+  check('the records say the same', /Đã phá đảo 1 lần/.test(r.hs), r.hs.slice(0, 200));
 
   /* ---------- chapters that are added later ---------- */
   r = await ev(() => {
@@ -356,7 +354,18 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.pages = []; for (let n = 0; n < 4 && T.comicUp(); n++) { a.pages.push(document.getElementById('cmCap').textContent); P.comicEnd(); }
     const g = (id) => document.getElementById(id).textContent;
     a.end5 = [P.S.screen, P.run.storyWon, g('eT1'), st.wait && st.wait.level, st.ch];
+    a.endTxt = [g('eMain'), document.getElementById('eAlt').hidden, g('eT2'), g('eStats')];
+    a.kept = [st.wait && st.wait.tiles.filter(Boolean).map((t) => t.v).join() === tray, st.wait && st.wait.upList.join() === cards, st.wait && st.wait.storyWon === undefined];
     P.S.uiLock = 0; document.getElementById('eMain').click();
+    a.menu5 = [P.S.demo, g('taleSub')];
+    P.S.uiLock = 0; P.storyEnter();
+    a.card5 = [document.getElementById('ovStory').classList.contains('on'), g('stTitle'), g('bStory'), g('bStoryAlt'), document.getElementById('bStoryAlt').hidden, g('stBody')];
+    P.S.uiLock = 0; document.getElementById('bStoryAlt').click();
+    a.sure5 = [g('stTitle'), g('bStory'), g('bStoryAlt'), !!st.wait];
+    P.S.uiLock = 0; document.getElementById('bStory').click();
+    a.back5 = [document.getElementById('ovStory').classList.contains('on'), P.S.demo, !!st.wait, st.ch];
+    P.renderProf('hs'); a.hs5 = document.getElementById('pfBody') ? document.getElementById('pfBody').textContent : '';
+    P.goMenu();
     P.STORY.chapters = all;
     P.renderMenu();
     a.sub = g('taleSub');
@@ -368,6 +377,11 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     return a;
   });
   check('a telling that ends at the fifth chapter keeps its run', JSON.stringify(r.pages) === '["CHƯƠNG 5 · HẾT PHẦN 1"]' && JSON.stringify(r.end5) === '["over",1,"CÒN TIẾP…",50,5]' && r.sub5 === 'chơi tiếp · chương 1, màn 1', r);
+  check('its result does not call it finished: five chapters of fifty, and no offer to start over', r.endTxt[0] === 'VỀ MENU' && r.endTxt[1] === true && /qua cả 5 chương đang có\. Truyện dài 50 chương/.test(r.endTxt[2]) && /lượt chơi này được giữ nguyên/.test(r.endTxt[2]) && /50 màn, 5 ông trùm/.test(r.endTxt[3]) && !/phá đảo/i.test(r.endTxt[3]), r.endTxt);
+  check('the run is kept as it stood, tray and cards, for the chapters still to be written', JSON.stringify(r.kept) === '[true,true,true]', r.kept);
+  check('the menu says how far the tale has been taken, and a tap explains instead of starting anything', r.menu5[0] && r.menu5[1] === 'đã qua 5/50 chương · còn tiếp' && r.card5[0] && r.card5[1] === 'Còn tiếp…' && r.card5[2] === 'ĐÃ HIỂU' && r.card5[3] === 'Chơi lại từ màn 1' && r.card5[4] === false && /được giữ nguyên/.test(r.card5[5]), [r.menu5, r.card5]);
+  check('starting over is asked twice there, because it gives the kept run up; backing out keeps it', r.sure5[0] === 'Chơi lại từ đầu?' && r.sure5[1] === 'QUAY LẠI' && r.sure5[2] === 'Chơi lại từ màn 1' && r.sure5[3] && JSON.stringify(r.back5) === '[false,true,true,5]', [r.sure5, r.back5]);
+  check('the records say the same of it, beside the ending already counted', /Đã phá đảo 1 lần\. Đã qua cả 5 chương đang có trong 50 chương/.test(r.hs5), r.hs5.slice(0, 200));
   check('when more chapters are there, the menu says the next one is open', r.sub === 'chương 6 đã mở · màn 51', r.sub);
   check('and a tap goes straight on: the cards of the table that was won, then chapter six, with the tray and cards that were kept', JSON.stringify(r.on) === '[false,"upgrade",50,true,true,null,50,"HẠ TRÙM · MÀN 50",true]' && r.ch6[0] && r.ch6[1] === 'PHẦN 2 · CHƯƠNG 6 · CÔNG TRƯỜNG THÁP VÀNG' && r.ch6[2] === 51 && r.ch6[3] === 5 && r.ch6[4] === 51 && r.ch6[5] === 1, [r.on, r.ch6]);
   r = await ev(() => {
@@ -489,16 +503,16 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     a.names = P.THEMES.map((t) => t.name).join('|'); a.chapters = P.CHAPTERS.map((c) => c.name).join('|');
     a.demo = (P.goMenu(), P.themeIx());
     const at = (mode, L) => { P.startGame(mode); P.S.paused = true; P.run.level = L - 1; P.startLevel(L); P.S.paused = true; T.read(); const i = P.themeIx(); P.render(); return i; };
-    a.endless = [1, 10, 11, 20, 21, 35, 41, 50, 51, 61, 75, 88, 99, 101, 115, 200, 201, 215].map((L) => at('normal', L));
-    P.S.joyFree = true; a.joy = [1, 11, 25, 51, 100, 101, 201].map((L) => at('joy', L)); P.S.joyFree = false;
+    a.endless = [1, 10, 11, 20, 21, 35, 41, 50, 51, 61, 75, 88, 99, 101, 115, 200, 201, 215, 500, 501, 515].map((L) => at('normal', L));
+    P.S.joyFree = true; a.joy = [1, 11, 25, 51, 100, 101, 201, 499, 501].map((L) => at('joy', L)); P.S.joyFree = false;
     a.ids = P.THEMES.map((t) => t.id).join(); a.floors = new Set(P.THEMES.map((t) => t.floor)).size;
     P.startGame('boss'); P.S.paused = true; a.arena = P.themeIx(); P.render();
     P.goMenu();
     return a;
   });
-  check('there is a court for every chapter, named for it, each with a floor of its own', r.names === r.chapters && r.names.split('|').length === 20 && /^Phố Rổ\|Sở Thuế\|/.test(r.names) && /\|Tháp Ngân Hàng\|Bến Cảng\|Chợ Nổi\|Đảo Không Thuế\|Hải Đăng Bảo Hiểm\|Tàu Vàng\|Trạm Xăng Cuối\|Chợ Lạc Đà\|Hầm Kim Cương\|Thành Phố Ảo Ảnh\|Mỏ Vàng Không Đáy$/.test(r.names) && /^street,office,floor,alley,palace,site,neon,casino,bazaar,bank,port,float,isle,light,deck,gas,camel,gems,mirage,mine$/.test(r.ids) && r.floors === 20, r);
-  check('the endless mode moves to the next court every ten levels and comes round after the last', JSON.stringify(r.endless) === '[0,0,1,1,2,3,4,4,5,6,7,8,9,10,11,19,0,1]', r.endless);
-  check('so does the joy mode; the menu\'s table and Đấu Trùm keep the first', JSON.stringify(r.joy) === '[0,1,2,5,9,10,0]' && r.demo === 0 && r.arena === 0, r);
+  check('there is a court for every chapter, named for it, each with a floor of its own', r.names === r.chapters && r.names.split('|').length === 50 && /^Phố Rổ\|Sở Thuế\|/.test(r.names) && /\|Tháp Ngân Hàng\|Bến Cảng\|/.test(r.names) && /\|Mỏ Vàng Không Đáy\|Sân Bay Hạng Nhất\|/.test(r.names) && /\|Hội Giữ Tiền\|Phòng Gương Vàng$/.test(r.names) && /^street,office,floor,alley,palace,site,neon,casino,bazaar,bank,port,float,isle,light,deck,gas,camel,gems,mirage,mine,airport,/.test(r.ids) && /,mintgate,engrave,zeros,club,mirror$/.test(r.ids) && new Set(r.ids.split(',')).size === 50 && r.floors === 50, r);
+  check('the endless mode moves to the next court every ten levels and comes round after the last', JSON.stringify(r.endless) === '[0,0,1,1,2,3,4,4,5,6,7,8,9,10,11,19,20,21,49,0,1]', r.endless);
+  check('so does the joy mode; the menu\'s table and Đấu Trùm keep the first', JSON.stringify(r.joy) === '[0,1,2,5,9,10,20,49,0]' && r.demo === 0 && r.arena === 0, r);
 
   /* ---------- every page of the tale ---------- */
   r = await ev(() => {
@@ -519,13 +533,13 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     }
     return out;
   });
-  { const keys = r.keys.split(','), want = ['end', 'tbc20']; for (let k = 1; k <= 20; k++) want.push('c' + k, 'b' + k, 'o' + k);
-    check('the tale has its pages: a chapter opening, a boss stepping in and a boss beaten for each of twenty chapters, a page for «to be continued» and an ending', keys.length === want.length && want.every((k) => keys.indexOf(k) >= 0) && r.n >= 145 && !r.bad.length && !r.blank.length && !r.long.length, r); }
+  { const keys = r.keys.split(','), want = ['end']; for (let k = 1; k <= 50; k++) want.push('c' + k, 'b' + k, 'o' + k);
+    check('the tale has its pages: a chapter opening, a boss stepping in and a boss beaten for each of fifty chapters, and an ending; no «to be continued» any more', keys.length === want.length && want.every((k) => keys.indexOf(k) >= 0) && r.n >= 360 && !r.bad.length && !r.blank.length && !r.long.length, r); }
   check('every panel draws, says something, and keeps its balloons short', r.bad.length === 0 && r.blank.length === 0 && r.long.length === 0, r);
 
   /* ---------- a save that is not what it should be ---------- */
   r = await ev(() => { const P = __pb; return [P.storyFromSave(null), P.storyFromSave({ ch: 99, cp: 'x', live: { m: {}, tiles: [], story: {}, level: 3 }, tries: [1, 'a', -4], seen: [1], done: -2, owed: 7 }), P.storyFromSave(7)].map((b) => [b.ch, b.cp, b.live && b.live.level, b.tries.join(), JSON.stringify(b.seen), b.done, b.owed || 0]); });
-  check('a story read from a damaged save is put right instead of trusted', JSON.stringify(r[0]) === '[0,null,null,"0,0,0,0,0","{}",0,0]' && JSON.stringify(r[1]) === '[20,null,3,"1,0,0,0,0","{}",0,1]' && JSON.stringify(r[2]) === JSON.stringify(r[0]), r);
+  check('a story read from a damaged save is put right instead of trusted', JSON.stringify(r[0]) === '[0,null,null,"0,0,0,0,0","{}",0,0]' && JSON.stringify(r[1]) === '[50,null,3,"1,0,0,0,0","{}",0,1]' && JSON.stringify(r[2]) === JSON.stringify(r[0]), r);
   r = await ev(() => { const P = __pb; return [P.storyFromSave({ v: 2, ch: 20, done: 3, wait: { m: {}, tiles: [], story: {}, level: 100 }, tries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 4] }), P.storyFromSave({ ch: 5, done: 3 })].map((b) => [b.v, b.ch, b.done, b.wait && b.wait.level, b.tries.join()]); });
   check('a save of the long story keeps its count of endings and its kept run; one of the short story does not count as an ending', JSON.stringify(r[0]) === '[2,20,3,100,"0,0,0,0,0,0,0,0,0,4"]' && JSON.stringify(r[1]) === '[2,5,0,null,"0,0,0,0,0"]', r);
 
@@ -533,7 +547,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   r = await ev(() => {
     const P = __pb, out = [];
     P.storyNew(); T.read();
-    for (const L of [3, 14, 27, 38, 49, 50, 51, 55, 60, 66, 77, 80, 88, 90, 99, 100, 101, 110, 126, 133, 150, 155, 164, 179, 188, 200]) {
+    for (const L of [3, 14, 27, 38, 49, 50, 51, 55, 60, 66, 77, 80, 88, 90, 99, 100, 101, 110, 126, 133, 150, 155, 164, 179, 188, 200, 201, 250, 263, 300, 318, 350, 372, 400, 427, 450, 481, 499, 500]) {
       try {
         T.at(L); T.read(); P.S.paused = false;
         for (let i = 0; i < P.run.tiles.length; i++) if (P.run.tiles[i] && P.inPlay() < P.run.m.maxBalls) P.launchTile(i);
@@ -543,7 +557,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     P.S.paused = true; P.goMenu(); P.renderMenu();
     return out;
   });
-  check('tables of every chapter draw, each on its chapter\'s court', JSON.stringify(r) === '["3:0","14:1","27:2","38:3","49:4","50:4","51:5","55:5","60:5","66:6","77:7","80:7","88:8","90:8","99:9","100:9","101:10","110:10","126:12","133:13","150:14","155:15","164:16","179:17","188:18","200:19"]', r);
+  check('tables of every chapter draw, each on its chapter\'s court', JSON.stringify(r) === '["3:0","14:1","27:2","38:3","49:4","50:4","51:5","55:5","60:5","66:6","77:7","80:7","88:8","90:8","99:9","100:9","101:10","110:10","126:12","133:13","150:14","155:15","164:16","179:17","188:18","200:19","201:20","250:24","263:26","300:29","318:31","350:34","372:37","400:39","427:42","450:44","481:48","499:49","500:49"]', r);
 
   /* ---------- a bot plays the whole story ---------- */
   r = await ev(() => {
@@ -553,10 +567,10 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
     return { won: res.won, level: res.level, lost: res.lost, stall: res.stall ? res.stall.L : 0, kills: P.run.bossKills, real: P.run.real, same: JSON.stringify([P.S.prof.story.ch, P.S.prof.story.done, !!P.S.prof.story.wait, P.S.prof.st.maxBall_story]) === before,
       mean: Math.round(mean), cards: P.run.upList.length, picks: [P.cnt('tier'), P.cnt('addUp'), P.cnt('hoopMul')], big: Math.max(P.run.maxBall, P.run.target), sim: [P.S.simStory.ch, !!P.S.simStory.wait, P.S.simStory.done] };
   });
-  check('a bot plays the story from its first table to the end of the twentieth chapter', r.won === true && r.level === 200 && r.stall === 0 && r.lost.length <= 16, r);
+  check('a bot plays the story from its first table to the end of the fiftieth chapter', r.won === true && r.level === 500 && r.stall === 0 && r.lost.length <= 20, r);
   check('past table 50 its tables take most of the clock without running it out, whatever its run is like', r.mean >= 30 && r.mean <= 57, r.mean);
-  check('its numbers stay far inside what a number can hold, and the endless cards inside their limit', r.big < 1e180 && r.picks.every((n) => n <= 100) && r.cards >= 190, [r.big, r.picks, r.cards]);
-  check('its run is kept at the end like a player\'s, and nothing of it is written into the player\'s story', r.real === false && r.same && JSON.stringify(r.sim) === '[20,true,0]', r);
+  check('its numbers stay far inside what a number can hold, and the endless cards inside their limit', r.big <= 1e290 && r.picks.every((n) => n <= 100) && r.cards >= 480, [r.big, r.picks, r.cards]);
+  check('its ending is counted in its own story, and nothing of it is written into the player\'s', r.real === false && r.same && JSON.stringify(r.sim) === '[50,false,1]', r);
   check('no page errors', errors.length === 0, errors);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await browser.close(); server.close();

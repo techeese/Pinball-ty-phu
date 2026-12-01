@@ -201,6 +201,12 @@ ACH.push(
   /* (from here on one for each part of five chapters) */
   { id: 'st15', g: 7, pts: 4, name: 'Két về bến', desc: 'Cốt truyện: qua chương 15, hạ Đô Đốc Râu Vàng. Hết Phần 3.' },
   { id: 'st20', g: 7, pts: 4, name: 'Vàng thật', desc: 'Cốt truyện: qua chương 20, hạ Máy Đào Vô Độ. Hết Phần 4.' },
+  { id: 'st25', g: 7, pts: 4, name: 'Bảng giá về đất', desc: 'Cốt truyện: qua chương 25, hạ Nữ Hoàng Độc Quyền. Hết Phần 5.' },
+  { id: 'st30', g: 7, pts: 4, name: 'Rã đông', desc: 'Cốt truyện: qua chương 30, hạ Vua Thắt Lưng. Hết Phần 6.' },
+  { id: 'st35', g: 7, pts: 4, name: 'Rừng xanh trở lại', desc: 'Cốt truyện: qua chương 35, hạ Cây Tiền Ngàn Năm. Hết Phần 7.' },
+  { id: 'st40', g: 7, pts: 4, name: 'Dạy máy chữ «đủ»', desc: 'Cốt truyện: qua chương 40, hạ Bộ Não Tối Ưu. Hết Phần 8.' },
+  { id: 'st45', g: 7, pts: 4, name: 'Tiền thất lạc', desc: 'Cốt truyện: qua chương 45, hạ Hố Đen Nuốt Tiền. Hết Phần 9.' },
+  { id: 'st50', g: 7, pts: 6, name: 'Tiền để nảy', desc: 'Cốt truyện: qua chương 50, hạ Lòng Tham. Hết cả truyện, 500 màn.' },
 );
 const ACH_BY_ID = {}, ACH_BY_STAT = {};
 let STAR_MAX = 0;
