@@ -43,13 +43,30 @@ body{
 .btn.joy.locked:active{transform:none;box-shadow:none}
 .btn.joy.nope{animation:nope .34s}
 @keyframes nope{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
-.modes{display:flex;gap:10px;width:100%;max-width:340px;align-items:stretch}
-.modes .btn{flex:1 1 0;min-width:0;font-size:15.5px;padding:12px 8px 10px}
-.modes .btn small{font-size:11.5px;line-height:1.15;margin-top:5px;text-wrap:balance}
-.modes .btn.joy .lk{margin-right:5px;vertical-align:-4px}
+/* the menu: one large button for the endless mode, and the other modes as a short list under it */
+.btn.play{width:100%;max-width:340px;font-size:40px;letter-spacing:.04em;padding:14px 20px 11px;border-radius:24px;box-shadow:0 8px 0 var(--punch)}
+.btn.play small{font:800 13px/1.1 var(--body);letter-spacing:.02em;margin-top:7px}
+.btn.play:active{transform:translateY(6px);box-shadow:0 2px 0 var(--punch)}
+.modes{display:grid;gap:7px;width:100%;max-width:340px}
+.mode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;min-height:43px;padding:6px 10px 5px 14px;border-radius:14px;
+  border:2.5px solid rgba(255,248,234,.8);background:rgba(16,21,74,.8);color:var(--paper);font-family:var(--body);text-align:left;cursor:pointer;touch-action:manipulation}
+.mode .mn{display:flex;align-items:center;gap:7px;font:400 15.5px/1 var(--display);color:var(--mc);white-space:nowrap}
+.mode small{font:600 12px/1.2 var(--body);color:rgba(255,248,234,.88);text-align:right;text-wrap:balance}
+.mode .go{font:400 21px/1 var(--display);color:rgba(255,248,234,.55);padding-bottom:3px}
+.mode:active{transform:translateY(2px);background:rgba(255,248,234,.14)}
+.mode:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.mode.tale{--mc:var(--sun)}
+.mode.boss{--mc:#ff8fb4}
+.mode.joy{--mc:var(--mint)}
+.mode .lk{display:inline-flex}
+.mode .lk svg{width:16px;height:16px}
+.mode.joy.locked{border-style:dashed;border-color:rgba(255,246,230,.5)}
+.mode.joy.locked .mn{color:rgba(255,248,234,.78)}
+.mode.joy.locked:active{transform:none;background:rgba(16,21,74,.8)}
+.mode.joy.nope{animation:nope .34s}
+.mode .new{font:800 9.5px/1 var(--body);font-style:normal;letter-spacing:.03em;color:var(--ink);background:var(--sun);border-radius:6px;padding:3px 5px 2px}
 .btn.boss{position:relative;background:var(--punch);color:var(--paper);box-shadow:0 6px 0 var(--court)}
 .btn.boss:active{box-shadow:0 1px 0 var(--court)}
-.modes .btn.tale,.modes .btn.endless{font-size:17px;padding:15px 8px 13px}
 .btn.tale{position:relative;box-shadow:0 6px 0 var(--punch)}
 .btn.tale:active{box-shadow:0 1px 0 var(--punch)}
 .btn.endless{background:var(--paper);box-shadow:0 6px 0 var(--punch)}
@@ -117,7 +134,12 @@ body{
 
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 /* profile card on the menu, the profile screen, toasts */
-#ovMenu{gap:11px}
+#ovMenu{gap:10px}
+#ovMenu .logo .l1{font-size:27px}
+#ovMenu .logo .l2{font-size:60px}
+#ovMenu .how{padding:10px 14px;gap:5px;font-size:14.5px}
+#ovMenu .how li{grid-template-columns:23px 1fr;gap:9px}
+#ovMenu .how li::before{width:23px;height:23px;font-size:12px;line-height:21px}
 .prof{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:11px 12px 10px 14px;font-family:var(--body);cursor:pointer;touch-action:manipulation}
 .prof .go{font:400 30px/1 var(--display);color:var(--punch);padding-bottom:4px}
 .prof:active{transform:translate(2px,3px);box-shadow:3px 3px 0 var(--punch)}

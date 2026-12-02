@@ -72,7 +72,7 @@ function setHand(on, quiet) {
   S.dirty = true;
   if (!quiet && !S.sim) {
     S.hintLock = 0;
-    if (on) say('TỰ GẠT: bấm nửa trái hoặc nửa phải màn hình để gạt, gõ thẳng vào trùm để ném bồi. Tự tay gạt thì mọi đòn mạnh gấp rưỡi', 6, true);
+    if (on) say('TỰ GẠT: ' + (oneHand() ? 'chạm vào sân để gạt cả hai tay' : 'bấm nửa trái hoặc nửa phải màn hình để gạt') + ', gõ thẳng vào trùm để ném bồi. Tự tay gạt thì mọi đòn mạnh gấp rưỡi', 6, true);
     else say('AUTO: tay gạt tự đánh và tự nhắm vào trùm. Gõ chỗ nào trên sân cũng là ném bồi', 4, true);
     if (S.prof) saveBest();
   }

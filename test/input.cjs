@@ -67,6 +67,31 @@ const LOG = [];
   await page.keyboard.up(' ');
   check('arrow key and space bar work the flippers', k1 === 1 && k2[0] === 1 && k2[1] === 1 && (await st(() => __pb.flips[0].press + __pb.flips[1].press)) === 0, [k1, k2]);
 
+  /* one-hand play: a setting; with it a touch on either half, or either flipper key, works both flippers */
+  await page.evaluate(() => document.getElementById('bOne').click());
+  await page.mouse.move(...P(100, 400)); await page.mouse.down(); await page.waitForTimeout(120);
+  const o1 = await st(() => [__pb.oneHand(), __pb.flips[0].press, __pb.flips[1].press, __pb.flips[0].down, __pb.flips[1].down]);
+  await page.mouse.up(); await page.waitForTimeout(60);
+  const o1u = await st(() => [__pb.flips[0].press, __pb.flips[1].press]);
+  check('with one-hand play on, a press on the left half raises both flippers, and letting go lowers both', o1[0] === true && o1[1] === 1 && o1[2] === 1 && o1[3] === true && o1[4] === true && o1u[0] === 0 && o1u[1] === 0, [o1, o1u]);
+  await page.mouse.move(...P(330, 720)); await page.mouse.down(); await page.waitForTimeout(100);
+  const o2 = await st(() => [__pb.flips[0].press, __pb.flips[1].press]);
+  await page.mouse.up();
+  await page.touchscreen.tap(...P(80, 300));
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(60);
+  const o3 = await st(() => [__pb.flips[0].press, __pb.flips[1].press]);
+  await page.keyboard.up('ArrowRight');
+  check('so does a press on the right half, and so does either arrow key; nothing is left stuck', o2[0] === 1 && o2[1] === 1 && o3[0] === 1 && o3[1] === 1 && (await st(() => __pb.flips[0].press + __pb.flips[1].press)) === 0, [o2, o3]);
+  /* the setting changed while a key is held: whatever was held is let go, and its release counts for nothing */
+  await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(60);
+  await page.evaluate(() => document.getElementById('bOne').click());
+  const o4 = await st(() => [__pb.oneHand(), __pb.flips[0].press, __pb.flips[1].press]);
+  await page.keyboard.up('ArrowLeft'); await page.waitForTimeout(40);
+  await page.mouse.move(...P(100, 400)); await page.mouse.down(); await page.waitForTimeout(100);
+  const o5 = await st(() => [__pb.flips[0].press, __pb.flips[1].press]);
+  await page.mouse.up(); await page.waitForTimeout(40);
+  check('turned off again, even with a key held, no flipper stays up and each half works its own flipper as before', o4[0] === false && o4[1] === 0 && o4[2] === 0 && o5[0] === 1 && o5[1] === 0 && (await st(() => __pb.flips[0].press + __pb.flips[1].press)) === 0, [o4, o5]);
+
   await page.waitForTimeout(1500);
   const snd1 = await st(() => __pb.Sfx.stats().played);
   check('sounds are issued during play', snd1 > 3, snd1);

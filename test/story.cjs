@@ -38,11 +38,22 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   await page.waitForTimeout(400);
   await ev(() => localStorage.clear());
   await page.reload(); await page.waitForTimeout(500);
+  /* the one-hand setting is kept with the save */
+  let r1 = await ev(() => { const g = (id) => document.getElementById(id), a = [__pb.oneHand(), g('howFlip').textContent]; g('bOne').click(); a.push(__pb.oneHand(), g('bOne').textContent, g('bOne').classList.contains('on'), g('pOne').textContent, g('howFlip').textContent, JSON.parse(localStorage.getItem('pinball-ty-phu-v1')).prof.one); return a; });
+  await page.reload(); await page.waitForTimeout(500);
+  r1.push(await ev(() => [__pb.oneHand(), document.getElementById('howFlip').textContent]));
+  check('one-hand play is a setting, off at first; turned on, it says so in the settings and in the how-to, and it is still on after the game is opened again', r1[0] === false && /trái hoặc phải/.test(r1[1]) && r1[2] === true && r1[3] === 'Chơi một tay: BẬT' && r1[4] === true && /cả hai tay/.test(r1[5]) && r1[6] === 'Chạm vào sân để gạt cả hai tay' && r1[7] === true && r1[8][0] === true && r1[8][1] === 'Chạm vào sân để gạt cả hai tay', r1);
+  await ev(() => localStorage.clear());
+  await page.reload(); await page.waitForTimeout(500);
   await helpers();
 
   /* ---------- the menu ---------- */
-  let r = await ev(() => { const g = (id) => document.getElementById(id); return [g('bTale').textContent, g('bPlay').textContent, !!g('bJoy'), !!g('bBoss'), g('bTale').querySelector('.new').textContent, document.querySelectorAll('#ovMenu .modes .btn').length, g('mVer').textContent, __pb.BUILD, (() => { const v = g('mVer').getBoundingClientRect(), l = g('bSetM').getBoundingClientRect(), m = g('ovMenu').getBoundingClientRect(); return v.height > 0 && v.top > l.top + l.height * 0.6 && v.bottom < m.bottom - 40; })()]; });
-  check('the menu offers four modes: the story (marked new), the endless mode, the joy mode and Đấu Trùm', /^MỚICỐT TRUYỆN50 chương · 500 màn$/.test(r[0]) && /^VÔ TẬNtính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 4, r);
+  let r = await ev(() => { const g = (id) => document.getElementById(id); return [g('bTale').textContent, g('bPlay').textContent, !!g('bJoy'), !!g('bBoss'), g('bTale').querySelector('.new').textContent, document.querySelectorAll('#ovMenu .modes .mode').length, g('mVer').textContent, __pb.BUILD, (() => { const v = g('mVer').getBoundingClientRect(), l = g('bSetM').getBoundingClientRect(), m = g('ovMenu').getBoundingClientRect(); return v.height > 0 && v.top > l.top + l.height * 0.6 && v.bottom < m.bottom - 40; })()]; });
+  check('the menu offers four modes: the endless mode as its one large button, and the story (marked new), Đấu Trùm and the joy mode in a list', /^CỐT TRUYỆNMỚI50 chương · 500 màn›$/.test(r[0]) && /^CHƠIVÔ TẬN · tính giờ, chơi tới khi thua$/.test(r[1]) && r[2] && r[3] && r[4] === 'MỚI' && r[5] === 3, r);
+  { const m = await ev(() => { const g = (id) => document.getElementById(id), q = (id) => { const b = g(id).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }, P = __pb, a = { play: q('bPlay'), rows: ['bTale', 'bBoss', 'bJoy'].map(q), font: [parseFloat(getComputedStyle(g('bPlay')).fontSize), parseFloat(getComputedStyle(g('bTale').querySelector('.mn')).fontSize)], order: [...document.querySelectorAll('#ovMenu .modes .mode')].map((b) => b.id).join() };
+      a.fresh = g('taleNew').hidden; P.S.prof.story.ch = 3; P.renderMenu(); a.begun = [g('taleNew').hidden, g('taleSub').textContent]; P.S.prof.story.ch = 0; P.renderMenu(); a.again = g('taleNew').hidden; return a; });
+    check('the large button says CHƠI, stands above the list, and is about twice as tall as a row of it, in letters more than twice the size', m.play[0] < m.rows[0][0] && m.rows[0][0] < m.rows[1][0] && m.rows[1][0] < m.rows[2][0] && m.play[2] >= 1.8 * Math.max(m.rows[0][2], m.rows[1][2], m.rows[2][2]) && m.rows.every((q) => q[2] >= 40 && Math.abs(q[1] - m.play[1]) <= 2) && m.font[0] >= 2.2 * m.font[1] && m.order === 'bTale,bBoss,bJoy', m);
+    check('the story is marked new only until it has been begun', m.fresh === false && m.begun[0] === true && m.again === false, m); }
   check('and says under its links which release this is', r[6] === 'bản ' + r[7] && r[7] >= 21 && r[8] === true, r);
 
   /* ---------- the tale opens ---------- */
@@ -495,7 +506,7 @@ function check(name, ok, info) { if (ok) { pass++; console.log('PASS ' + name); 
   await ev(() => { __pb.goMenu(); }); await page.waitForTimeout(300);
   await tapEl('#bPlay'); await page.waitForTimeout(400);
   r = await ev(() => { const P = __pb; P.S.paused = true; const a = [P.run.mode, P.story(), P.recMode(), P.run.level, P.targetFor(20), P.targetFor(40)]; T.at(5); a.push(P.S.best.level, !!P.S.prof.ach.n5, P.hsList('normal').length); P.goMenu(); a.push(document.getElementById('playSub').textContent, document.getElementById('mBest').textContent); return a; });
-  check('the endless mode starts from its button and keeps the books the timed mode kept', r[0] === 'normal' && r[1] === false && r[2] === 'normal' && r[3] === 1 && r[6] === 5 && r[7] === true && r[8] === 1 && r[9] === 'kỷ lục: màn 5' && /Vô tận màn 5/.test(r[10]), r);
+  check('the endless mode starts from its button and keeps the books the timed mode kept', r[0] === 'normal' && r[1] === false && r[2] === 'normal' && r[3] === 1 && r[6] === 5 && r[7] === true && r[8] === 1 && r[9] === 'VÔ TẬN · kỷ lục: màn 5' && /Vô tận màn 5/.test(r[10]), r);
 
   /* ---------- the looks of the court ---------- */
   r = await ev(() => {

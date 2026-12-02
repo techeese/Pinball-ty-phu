@@ -62,6 +62,8 @@ const S = {
 let run = null, lvl = null, ballSeq = 1;
 const balls = [], pend = [];
 const flips = [mkFlip(1), mkFlip(-1)];
+/* the one-hand setting: a touch anywhere on the court, or either flipper key, works both flippers at once */
+function oneHand() { return !!(S.prof && S.prof.one); }
 function mkFlip(side) {
   return { side, px: side > 0 ? FL.lx : FL.rx, py: FL.y, len: FL.len, a: FL.rest, w: 0, press: 0, auto: 0, down: false, botCd: 0, botDelay: 0 };
 }
@@ -139,7 +141,7 @@ function loadBest() {
       if (p && typeof p === 'object') {
         const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
         const rows = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && x.l > 0).slice(0, HS_MAX) : []);
-        S.prof.ach = obj(p.ach); S.prof.st = obj(p.st); S.prof.tut = obj(p.tut);
+        S.prof.ach = obj(p.ach); S.prof.st = obj(p.st); S.prof.tut = obj(p.tut); S.prof.one = p.one === true;
         /* earlier saves counted notes inside the song record and used tune -1 for "no tune" */
         const sg = obj(p.song);
         const ci = songFromSave(sg);
@@ -1043,7 +1045,7 @@ function tutorial(rdt) {
     if (small < 0 || t.v < run.tiles[small].v) small = i;
   }
   if (run.level === 1 && !tu.launched) { if (first >= 0) coach('tap', 'Chạm vào một số để thả bóng', first, 0, true); return; }
-  if (run.level === 1 && !tu.flipped && !idle) { setHint('Chạm TRÁI hoặc PHẢI màn hình để gạt', 0.25, true); return; }
+  if (run.level === 1 && !tu.flipped && !idle) { setHint(oneHand() ? 'Chạm vào sân để gạt cả hai tay' : 'Chạm TRÁI hoặc PHẢI màn hình để gạt', 0.25, true); return; }
   if (!(pt.buy >= 2) && canBuy()) { coach('buy', 'Đủ tiền rồi: bấm nút vàng để mua thêm 1 bóng'); return; }
   /* merging: whenever the tray is full, and in a quiet moment once there are more numbers than can be up at once */
   const full = freeSlot() < 0, pair = hasPair();

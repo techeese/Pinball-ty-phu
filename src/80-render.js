@@ -483,6 +483,12 @@ function drawBonusGlow(c) {
 function drawTapZones(c) {
   const a = 0.16 + 0.1 * Math.sin(S.rt * 5);
   c.save();
+  if (oneHand()) {
+    const x = WL + 8, w = FW - 2 * WL - 16;
+    c.globalAlpha = a; rr(c, x, 388, w, 110, 16); c.fillStyle = PAPER; c.fill();
+    c.globalAlpha = 0.9; txt(c, 'CHẠM ĐỂ GẠT', x + w / 2, 443, 22, PAPER, INK, 5, FD, 400);
+    c.restore(); return;
+  }
   for (const s of [0, 1]) {
     const x = s ? FW / 2 + 6 : WL + 8, w = FW / 2 - WL - 14;
     c.globalAlpha = a; rr(c, x, 388, w, 110, 16); c.fillStyle = PAPER; c.fill();

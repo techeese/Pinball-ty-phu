@@ -215,7 +215,7 @@ for (const a of ACH) {
   if (a.stat) (ACH_BY_STAT[a.stat] = ACH_BY_STAT[a.stat] || []).push(a);
 }
 
-function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, song: { cur: 0, auto: true, on: true }, arena: null, story: blankStory() }; }
+function blankProf() { return { ach: {}, st: {}, hs: { normal: [], joy: [] }, tut: {}, one: false, song: { cur: 0, auto: true, on: true }, arena: null, story: blankStory() }; }
 /* nothing a test bot or the menu's background table does counts for the player */
 function live() { return !S.sim && !S.demo; }
 function stars() { let n = 0; for (const a of ACH) if (S.prof.ach[a.id]) n += a.pts; return n; }

@@ -131,7 +131,9 @@ function renderMenu() {
   const w = storyWhere(), sd = S.prof.story.done;
   $('taleSub').textContent = w.live ? 'chơi tiếp · chương ' + w.ch + ', màn ' + w.L : w.more ? 'chương ' + w.ch + ' đã mở · màn ' + w.L : w.ch ? 'chương ' + w.ch + '/' + STORY.chapters + ' · ' + CHAPTERS[w.ch - 1].name
     : w.done ? (w.wait ? 'đã qua ' + STORY.chapters + '/' + STORY.planned + ' chương · còn tiếp' : 'đã phá đảo · chơi lại từ đầu') : STORY.chapters + ' chương · ' + storyLast() + ' màn';
-  $('playSub').textContent = bn > 1 ? 'kỷ lục: màn ' + bn : 'tính giờ, chơi tới khi thua';
+  $('playSub').textContent = 'VÔ TẬN · ' + (bn > 1 ? 'kỷ lục: màn ' + bn : 'tính giờ, chơi tới khi thua');
+  $('taleNew').hidden = !!(w.live || w.more || w.ch || w.done || S.prof.story.ch > 0 || sd > 0);
+  $('howFlip').innerHTML = oneHand() ? 'Chạm <b>vào sân</b> để gạt cả hai tay' : 'Chạm <b>trái</b> hoặc <b>phải</b> màn hình để gạt';
   $('mVer').textContent = 'bản ' + BUILD;
   const parts = [];
   if (bn > 1) parts.push('Vô tận màn ' + bn);
@@ -364,6 +366,10 @@ function renderSet() {
   $('bSong').classList.toggle('on', on);
   $('pSong').textContent = on ? 'Mỗi cú nảy phát một nốt của bài «' + songCur().name + '». Đổi bài ở Hồ sơ, mục Bài hát.'
     : 'Cú nảy kêu như trước, cao dần theo combo. Cú nảy ở Cốt truyện và Vô tận vẫn được đếm để mở bài mới.';
+  const one = oneHand();
+  $('bOne').textContent = 'Chơi một tay: ' + (one ? 'BẬT' : 'TẮT');
+  $('bOne').classList.toggle('on', one);
+  $('pOne').textContent = one ? 'Chạm chỗ nào trên sân cũng gạt cả hai tay gạt cùng lúc.' : 'Bật lên thì chạm chỗ nào trên sân cũng gạt cả hai tay: hợp khi cầm máy một tay.';
   $('bAuto').hidden = !inJoy;
   if (inJoy) { $('bAuto').textContent = 'Tay gạt tự động: ' + (run.m.auto ? 'BẬT' : arena() ? 'TẮT (tự gạt, đòn ×' + trimNum(AE.handK) + ')' : 'TẮT'); $('bAuto').classList.toggle('on', !!run.m.auto); }
   $('bTut').textContent = 'Bật lại chỉ dẫn lúc chơi';
@@ -452,7 +458,7 @@ function renderHelp() {
   $('bTutReset').textContent = 'Xem lại các chỉ dẫn đó';
   $('hJoyAt').textContent = joyTier().at; $('hJoyTier').textContent = joyTier().n; $('hJoyQ').textContent = LVB.jq;
   $('hEase').textContent = Math.round((1 - STORY.ease) * 100); $('hRevT').textContent = ECON.reviveT;
-  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives; $('hBuyDiv').textContent = ECON.buyDiv; $('hBuyMin').textContent = ECON.buyDivMin; $('hStA1').textContent = STORY.aim1[0]; $('hStA2').textContent = STORY.aim1[1];
+  $('hStN').textContent = storyLast(); $('hStC').textContent = STORY.chapters; $('hStP').textContent = STORY.planned; $('hStMore').hidden = STORY.chapters >= STORY.planned; $('hStF').textContent = STORY.fixed + 1; $('hStK').textContent = STORY.pick.tier; $('hStL').textContent = STORY.lives; $('hBuyDiv').textContent = ECON.buyDiv; $('hBuyMin').textContent = ECON.buyDivMin; $('hStA1').textContent = STORY.aim1[0]; $('hStA2').textContent = STORY.aim1[1];
   $('hTiers').textContent = TIERS.length; $('hTop').textContent = TIERS[TIERS.length - 1].n;
   if (box.childNodes.length) return;
   /* three little pictures of what the tray can do */
@@ -542,12 +548,13 @@ function onDown(e) {
     }
     if (hitRect(g.buy, p, 3)) { doBuy(); return; }
   }
-  const side = p.x < LW / 2 ? 0 : 1;
+  const side = oneHand() ? 2 : p.x < LW / 2 ? 0 : 1;
   if (soft() && !bossLv() && p.y < HUD_H + FH) nudgeAt(p.x, p.y - HUD_H);
   /* a boss level of the timed mode plays like Đấu Trùm on AUTO: the flippers work themselves, and a tap anywhere on the
      court throws a quick ball at the boss */
   if (bossLv() && p.y < HUD_H + FH) { courtTap(p.x, p.y - HUD_H); return; }
-  flips[side].press++;
+  if (side !== 1) flips[0].press++;
+  if (side !== 0) flips[1].press++;
   if (balls.length) run.tut.flipped = true;
   ptrs.set(e.pointerId, { kind: 'flip', side });
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
@@ -563,7 +570,7 @@ function onUp(e, cancel) {
   const q = ptrs.get(e.pointerId);
   if (!q) return;
   ptrs.delete(e.pointerId);
-  if (q.kind === 'flip') { flips[q.side].press = Math.max(0, flips[q.side].press - 1); return; }
+  if (q.kind === 'flip') { for (const f of [0, 1]) if (q.side !== 1 - f) flips[f].press = Math.max(0, flips[f].press - 1); return; }
   const d = S.drag;
   S.drag = null;
   if (!d || cancel || S.screen !== 'play' || S.paused) return;
@@ -593,6 +600,7 @@ function onKey(e, down) {
   if (k === 'ArrowLeft' || k === 'a' || k === 'A' || k === 'z' || k === 'Z') side = 0;
   else if (k === 'ArrowRight' || k === 'd' || k === 'D' || k === 'm' || k === 'M' || k === '/') side = 1;
   else if (k === ' ') side = 2;
+  if (side >= 0 && oneHand()) side = 2;
   const playing = !S.demo && !S.paused && S.screen === 'play';
   if (side >= 0) {
     if (down && !playing) return;
@@ -654,6 +662,13 @@ function bindUi() {
   $('bReroll').addEventListener('click', () => { if (lockOk()) doReroll(); });
   $('bResume').addEventListener('click', () => { Sfx.ui(); setPaused(false); });
   $('bSound').addEventListener('click', () => { toggleMute(); renderSet(); });
+  /* one hand or two: whatever is held down at the moment is let go, so that no flipper is left up by a press counted
+     under the other rule */
+  $('bOne').addEventListener('click', () => {
+    S.prof.one = !S.prof.one; saveBest(); Sfx.step();
+    flips[0].press = flips[1].press = 0; for (const k of Object.keys(keyDown)) delete keyDown[k]; for (const [id, q] of ptrs) if (q.kind === 'flip') ptrs.delete(id);
+    renderSet(); renderMenu();
+  });
   $('bSndTest').addEventListener('click', () => {
     if (Sfx.isMuted()) Sfx.setMuted(false);
     Sfx.init(); Sfx.chime(); saveBest();
@@ -955,7 +970,7 @@ function start(data) {
       lvBossHp, lvBossDef, buildBossLevel, lvBossDown, lvBossBuzzer, dmgK, rollOffer, offerRare, timeUp, doRevive, chooseUpgrade, levelClear, pocket, lvCash, buyBase, cardOk, timed, heat: HEAT, heatRun, autoProbe, lvBossSim, lvBossPower, courtTap, AUTO_SK, ARENA_SK, lobStart, LOB, OPEN_Y, spawnBall, drainBall, launchTile, doBuy, hasBall, mkObj, lobPass, hitFlip, bonusChests, bonusUp, payOf, magnetPull, explode, buildLevel, applyUp, blankRun, addTile, simLaunch, UP_BY_ID, unit, setRun: (r) => { run = r; },
       get STAR_MAX() { return STAR_MAX; }, ACH_GROUP, ACH_BY_ID, BALL_ACH, MODE_NAME, CHIP_W, ballRec, ballBegin, ballResume, ballSave, onBall, onCard, onLevel, onMoney, tierInfo, renderProf, newRun, live, trayFeats,
       retroAwards, arenaSyncStats, startFever, doMerge, tierUp, drawBallChip, ballGauge, tierLine, ballLine, renderPause,
-      STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, buyTop, storyAim, storyUp, storyPaceNote, fxList, fxHas, fxMain, fxJoin, fxName, newBall, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
+      oneHand, STORY, STORY_PAGES, CHAPTERS, CM, comicNext, comicEnd, drawPanel, storyTell, THEMES, themeIx, storyFromSave, storyEase, storyLast, storyTarget, storyPace, storyCleared, storySnap, storyKit, storyAgain, STORY_KITS, BUILD, buyTop, storyAim, storyUp, storyPaceNote, fxList, fxHas, fxMain, fxJoin, fxName, newBall, baseVal, topTile, swapSlot, buyDiv, buyMode, freeSlot, canMerge, hasPair, sellValue, doSell, canBuy, launchTile, tileById, simShop, storyOnLevel, storyBoosted, panelText, loadBest, saveBest, renderMenu, renderEnd, renderUp, hsList, storyBossIntro, story, recMode, chapterOf, blankStory, storyState, storyNew, storyEnter, storyResume, storyRetry, storyFail, storyFinish, storyBossDown, storyWhere, storyAutoSave, comic, snapshot, restore, gameOver,
       hitObject, triggerObj, comboK, feverK, gravity, netCooldown, buyCost, buyVal, addBase, giftTile, stackObj, stackPeg, settlePegs, cardHeld, inPlay, cnt, upDesc, RAR, COOL_T, pend };
   }
   requestAnimationFrame(frame);

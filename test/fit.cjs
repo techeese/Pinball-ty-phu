@@ -21,6 +21,11 @@ const path = require('path');
     }
     return Math.round(worst) + ' (' + who + ')';
   }, id);
+  /* the menu of a first visit carries the five-line how-to: the tallest it gets */
+  console.log('menu (first visit) overflow:', await fit('ovMenu'));
+  await page.evaluate(() => { const P = __pb; P.S.prof.one = true; const st = P.S.prof.story; st.ch = 11; st.live = { level: 118, m: {}, tiles: [], story: {} }; P.renderMenu(); });
+  console.log('menu (first visit, one hand, a story under way) overflow:', await fit('ovMenu'), await page.evaluate(() => [document.getElementById('taleSub').textContent, document.getElementById('howFlip').textContent, document.getElementById('bTale').getBoundingClientRect().height | 0]));
+  await page.evaluate(() => { const P = __pb; P.S.prof.one = false; const st = P.S.prof.story; st.ch = 0; st.live = null; P.renderMenu(); });
   await page.click('#bPlay'); await page.waitForTimeout(300);
   await page.evaluate(() => {
     for (const a of __pb.ACH) __pb.award(a.id);

@@ -16,7 +16,7 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   10 màn, có kiểu sân riêng và một ông trùm ở màn cuối; truyện kể bằng tranh kiểu truyện tranh ở đầu chương, lúc gặp
   trùm và lúc hạ được hắn. Thua thì chơi lại từ đầu chương, và mỗi lần thua làm lần sau dễ hơn. Xem mục «Cốt truyện»
   bên dưới.
-- **Vô tận** (trước đây tên là «Chơi»): mỗi màn 60 giây, 3 bóng cùng lúc, tự tay gạt. Đủ chỉ tiêu thì qua màn và chọn
+- **Vô tận**: nút to nhất trên menu, ghi «CHƠI» (từ bản 27; ba chế độ còn lại là ba dòng nhỏ hơn bên dưới). Mỗi màn 60 giây, 3 bóng cùng lúc, tự tay gạt. Đủ chỉ tiêu thì qua màn và chọn
   1 trong 3 nâng cấp; chỉ tiêu tăng mãi cho tới khi thua, và đây là chế độ tính kỷ lục. Cứ 10 màn sân đổi sang kiểu
   của chương kế tiếp trong truyện, và ông trùm của màn 10, 20, 30… cũng là ông trùm của chương đó (năm mươi ông, hết
   vòng thì quay lại).
@@ -48,6 +48,8 @@ them, the hoop banks them as money; buy more balls and merge equal numbers.
   số cú nảy ở Cốt truyện và Vô tận; trong đó có 9 làn điệu dân ca Việt Nam (Trống cơm, Lý cây bông, Cò lả,
   Xoè hoa, Lý ngựa ô, Inh lả ơi, Lý cây đa, Qua cầu gió bay, Cây trúc xinh). Tắt được trong Cài đặt.
 - Chỉ dẫn ngay lúc chơi cho việc mua bóng, gộp số và bán số.
+- **Chơi một tay** (công tắc trong Cài đặt, từ bản 27): chạm chỗ nào trên sân, hay bấm phím gạt nào, cũng làm cả
+  hai tay gạt cùng đánh. Mọi thứ khác giữ nguyên; kỷ lục và thành tích vẫn tính như thường.
 - Hình vẽ bằng Canvas, âm thanh tổng hợp bằng WebAudio: không có file ảnh hay file âm thanh nào.
 
 ### Cốt truyện
@@ -206,7 +208,15 @@ nền trong `CM_BG` nếu chương cần cảnh mới, một cái mũ trong `HAT
 cuối mỗi phần. `STORY.chapters` tự lấy theo `CHAPTERS`, và người đã xong các chương cũ đi tiếp bằng lượt chơi được
 giữ. Tăng `BUILD` (số «bản» ở cuối menu) mỗi lần phát hành.
 
-`node test/story.cjs` kiểm 91 điều về cả phần này (trong đó một bot chơi trọn 500 màn, mất vài phút); `node test/comicshots.cjs` chụp mọi trang truyện và mọi kiểu sân
+**Menu và chơi một tay (bản 27).** Menu có một nút lớn `#bPlay` («CHƠI», vào Vô tận) và danh sách `.modes` gồm ba
+nút `.mode` (Cốt truyện, Đấu Trùm, Sảng khoái), mỗi nút một dòng: tên bên trái, tình trạng bên phải. Nhãn «MỚI» của
+Cốt truyện tắt khi người chơi đã bắt đầu truyện. Chơi một tay là `S.prof.one` (lưu cùng hồ sơ), đọc qua
+`oneHand()`: trong `onDown` và `onKey` (`src/90-ui.js`) nó đổi «bên trái/bên phải» thành «cả hai», và các lời chỉ
+dẫn nói về việc gạt đổi chữ theo. Đổi công tắc thì mọi phím và ngón tay đang giữ được coi như đã thả, để không tay
+gạt nào bị kẹt ở trên. `test/input.cjs` kiểm phần này (111 điều cả thảy), `test/fit.cjs` đo thêm menu của lần mở
+đầu tiên, lúc nó cao nhất.
+
+`node test/story.cjs` kiểm 94 điều về cả phần này (trong đó một bot chơi trọn 500 màn, mất vài phút); `node test/comicshots.cjs` chụp mọi trang truyện và mọi kiểu sân
 (ảnh ra `test/out-comic`).
 
 ### Late game: số mua lớn theo khay, hiệp phụ không gây dựng lại từ đầu
